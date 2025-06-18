@@ -57,7 +57,7 @@ export interface ResourceListProps<R extends Resource, Extra = unknown, Link = s
     uniqueOrderSortSearchParam?: string | null;
 
     /* Filter that are displayed in the search bar and inside table columns */
-    getFilters?: () => SearchBarColumn[];
+    getFilters?: (values: Record<string, any>) => SearchBarColumn[];
     getSorters?: () => SorterColumn[];
 
     /**
