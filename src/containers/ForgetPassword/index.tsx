@@ -8,9 +8,8 @@ import { usePasswordResetConfirmation, usePasswordResetRequest } from './hooks';
 
 export function ForgetPassword() {
     const { token: themeToken } = theme.useToken();
-    const { pathname, search, hash } = useLocation();
+    const { pathname, hash } = useLocation();
     const resetToken = new URLSearchParams(hash.slice(1)).get('token');
-    const clientId = new URLSearchParams(search).get('client_id') || undefined;
 
     return (
         <Flex
@@ -30,13 +29,9 @@ export function ForgetPassword() {
                         <Trans>Reset your password</Trans>
                     </Typography.Title>
                     {resetToken ? (
-                        <ConfirmPasswordReset
-                            key={resetToken}
-                            token={resetToken}
-                            requestPath={`${pathname}${search}`}
-                        />
+                        <ConfirmPasswordReset key={resetToken} token={resetToken} requestPath={pathname} />
                     ) : (
-                        <RequestPasswordReset clientId={clientId} />
+                        <RequestPasswordReset />
                     )}
                     <Link to="/signin" replace>
                         <Trans>Back to sign in</Trans>
@@ -47,8 +42,8 @@ export function ForgetPassword() {
     );
 }
 
-function RequestPasswordReset({ clientId }: { clientId?: string }) {
-    const { state, requestPasswordReset } = usePasswordResetRequest(clientId);
+function RequestPasswordReset() {
+    const { state, requestPasswordReset } = usePasswordResetRequest();
 
     if (state === 'sent') {
         return (

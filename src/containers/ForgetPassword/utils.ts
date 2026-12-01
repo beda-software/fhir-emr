@@ -21,10 +21,10 @@ function passwordResetConfig(operation: 'request-password-reset' | 'confirm-pass
     } satisfies AxiosRequestConfig;
 }
 
-export function postPasswordResetRequest(email: string, clientId?: string) {
+export function postPasswordResetRequest(email: string) {
     return aidboxService<unknown, unknown>({
         ...passwordResetConfig('request-password-reset'),
-        data: { email, client_id: clientId },
+        data: { email, client_id: config.clientId },
     });
 }
 
