@@ -20,7 +20,6 @@ import { CodeGrantAuth } from 'src/containers/App/auth';
 import { DefaultUserWithNoRoles } from 'src/containers/App/DefaultUserWithNoRoles';
 import { restoreUserSession } from 'src/containers/App/utils';
 import { PublicAppointment } from 'src/containers/Appointment/PublicAppointment';
-import { ForgetPassword } from 'src/containers/ForgetPassword';
 import { DocumentPrint } from 'src/containers/PatientDetails/DocumentPrint';
 import { getToken, parseOAuthState, setToken } from 'src/services/auth';
 
@@ -38,29 +37,13 @@ interface EMRProps {
 }
 
 export function EMR(props: EMRProps) {
-    return (
-        <div data-testid="emr-container">
-            <MenuLayout.Provider value={props.menuLayout}>
-                <FooterLayout.Provider value={props.footer ?? defaultFooterLayout}>
-                    <BrowserRouter>
-                        <Routes>
-                            <Route path="/forgot-password" element={<ForgetPassword />} />
-                            <Route path="*" element={<SessionEMR {...props} />} />
-                        </Routes>
-                    </BrowserRouter>
-                </FooterLayout.Provider>
-            </MenuLayout.Provider>
-        </div>
-    );
-}
-
-function SessionEMR(props: EMRProps) {
     const {
         authenticatedRoutes,
         anonymousRoutes,
         populateUserInfoSharedState,
         UserWithNoRolesComponent,
         menuLayout,
+        footer,
         getAuthenticatedClinicalContext,
     } = props;
 
@@ -96,9 +79,15 @@ function SessionEMR(props: EMRProps) {
     };
 
     return (
-        <RenderRemoteData remoteData={userResponse} renderLoading={Spinner}>
-            {renderRoutes}
-        </RenderRemoteData>
+        <div data-testid="emr-container">
+            <MenuLayout.Provider value={menuLayout}>
+                <FooterLayout.Provider value={footer ? footer : defaultFooterLayout}>
+                    <RenderRemoteData remoteData={userResponse} renderLoading={Spinner}>
+                        {(user) => <BrowserRouter>{renderRoutes(user)}</BrowserRouter>}
+                    </RenderRemoteData>
+                </FooterLayout.Provider>
+            </MenuLayout.Provider>
+        </div>
     );
 }
 

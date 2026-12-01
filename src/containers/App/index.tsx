@@ -8,6 +8,7 @@ import { defaultMenuLayout } from 'src/components/BaseLayout/Sidebar/SidebarTop/
 import { AIChart } from 'src/containers/AIChart';
 import { PublicAppointment } from 'src/containers/Appointment/PublicAppointment';
 import { EncounterList } from 'src/containers/EncounterList';
+import { ForgetPassword } from 'src/containers/ForgetPassword';
 import { FormList } from 'src/containers/FormList';
 import { MagicSearchPage } from 'src/containers/MagicSearchPage';
 import { PatientDetails } from 'src/containers/PatientDetails';
@@ -77,6 +78,7 @@ export function App(props: AppProps) {
     const defaultAnonymousRoutes = (
         <>
             <Route path="/signin" element={<SignIn />} />
+            <Route path="/forgot-password" element={<ForgetPassword />} />
             <Route path="/reset-password/:code" element={<SetPassword />} />
             <Route
                 path="/appointment/book"
