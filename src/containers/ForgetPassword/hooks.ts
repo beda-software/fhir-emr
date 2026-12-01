@@ -1,6 +1,8 @@
 import { useState } from 'react';
 
-import { getNativePasswordResetUrl, postPasswordReset } from './utils';
+import { isFailure, isSuccess } from '@beda.software/remote-data';
+
+import { postPasswordResetConfirmation, postPasswordResetRequest } from './utils';
 
 type RequestState = 'ready' | 'submitting' | 'error' | 'sent';
 type ConfirmationState = 'ready' | 'submitting' | 'error' | 'invalid';
@@ -11,12 +13,8 @@ export function usePasswordResetRequest(clientId?: string) {
     async function requestPasswordReset({ email }: { email: string }) {
         setState('submitting');
 
-        try {
-            const response = await postPasswordReset('request-password-reset', { email, client_id: clientId });
-            setState(response.ok ? 'sent' : 'error');
-        } catch {
-            setState('error');
-        }
+        const response = await postPasswordResetRequest(email, clientId);
+        setState(isSuccess(response) ? 'sent' : 'error');
     }
 
     return { state, requestPasswordReset };
@@ -28,18 +26,19 @@ export function usePasswordResetConfirmation(token: string) {
     async function confirmPasswordReset() {
         setState('submitting');
 
-        try {
-            const response = await postPasswordReset('confirm-password-reset', { token });
-            if (!response.ok) {
-                setState(response.status === 400 ? 'invalid' : 'error');
-                return;
-            }
-
-            const { resetUrl } = await response.json();
-            window.location.replace(getNativePasswordResetUrl(resetUrl));
-        } catch {
-            setState('error');
+        const response = await postPasswordResetConfirmation(token);
+        if (isFailure(response)) {
+            const invalidLink = typeof response.error !== 'string' && response.error.status === 400;
+            setState(invalidLink ? 'invalid' : 'error');
+            return;
         }
+
+        if (!response.data) {
+            setState('error');
+            return;
+        }
+
+        window.location.replace(response.data);
     }
 
     return { state, confirmPasswordReset };
