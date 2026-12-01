@@ -2013,3 +2013,51 @@ msgstr "Sie haben derzeit keinen Zugriff auf die Patientendaten. Um Zugriff zu e
 #: src/components/AudioRecorder/index.tsx:105
 msgid "Your browser does not support the audio element"
 msgstr "Ihr Browser unterstützt das Audio-Element nicht"
+
+#: src/containers/ForgetPassword/index.tsx:42
+msgid "Back to sign in"
+msgstr "Zurück zur Anmeldung"
+
+#: src/containers/ForgetPassword/index.tsx:105
+msgid "Continue"
+msgstr "Weiter"
+
+#: src/containers/ForgetPassword/index.tsx:99
+msgid "Continue to choose a new password."
+msgstr "Fahren Sie fort, um ein neues Passwort festzulegen."
+
+#: src/containers/ForgetPassword/index.tsx:102
+msgid "Couldn’t open the reset page. Please try again."
+msgstr "Die Seite zum Zurücksetzen des Passworts konnte nicht geöffnet werden. Bitte versuchen Sie es erneut."
+
+#: src/containers/ForgetPassword/index.tsx:78
+msgid "Couldn’t request a reset link. Please try again."
+msgstr "Der Link zum Zurücksetzen des Passworts konnte nicht angefordert werden. Bitte versuchen Sie es erneut."
+
+#: src/containers/ForgetPassword/index.tsx:72
+msgid "Enter a valid email address."
+msgstr "Geben Sie eine gültige E-Mail-Adresse ein."
+
+#: src/containers/ForgetPassword/index.tsx:66
+msgid "Enter the email address you use to sign in."
+msgstr "Geben Sie die E-Mail-Adresse ein, mit der Sie sich anmelden."
+
+#: src/containers/ForgetPassword/index.tsx:58
+msgid "If an account exists for that email address, you’ll receive a password reset link."
+msgstr "Wenn zu dieser E-Mail-Adresse ein Konto existiert, erhalten Sie einen Link zum Zurücksetzen des Passworts."
+
+#: src/containers/ForgetPassword/index.tsx:110
+msgid "Request a new link"
+msgstr "Neuen Link anfordern"
+
+#: src/containers/ForgetPassword/index.tsx:30
+msgid "Reset your password"
+msgstr "Passwort zurücksetzen"
+
+#: src/containers/ForgetPassword/index.tsx:81
+msgid "Send reset link"
+msgstr "Link zum Zurücksetzen senden"
+
+#: src/containers/ForgetPassword/index.tsx:95
+msgid "This reset link is invalid or has expired."
+msgstr "Dieser Link zum Zurücksetzen des Passworts ist ungültig oder abgelaufen."

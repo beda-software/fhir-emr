@@ -4,6 +4,7 @@ export * from './Appointment';
 export * from './DocumentsList';
 export * from './EncounterDetails';
 export * from './EncounterList';
+export * from './ForgetPassword';
 export * from './HealthcareServiceList';
 export * from './InvoiceDetails';
 export * from './InvoiceList';

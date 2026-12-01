@@ -2173,3 +2173,51 @@ msgstr ""
 #: src/components/AudioRecorder/index.tsx:105
 msgid "Your browser does not support the audio element"
 msgstr ""
+
+#: src/containers/ForgetPassword/index.tsx:42
+msgid "Back to sign in"
+msgstr ""
+
+#: src/containers/ForgetPassword/index.tsx:105
+msgid "Continue"
+msgstr ""
+
+#: src/containers/ForgetPassword/index.tsx:99
+msgid "Continue to choose a new password."
+msgstr ""
+
+#: src/containers/ForgetPassword/index.tsx:102
+msgid "Couldn’t open the reset page. Please try again."
+msgstr ""
+
+#: src/containers/ForgetPassword/index.tsx:78
+msgid "Couldn’t request a reset link. Please try again."
+msgstr ""
+
+#: src/containers/ForgetPassword/index.tsx:72
+msgid "Enter a valid email address."
+msgstr ""
+
+#: src/containers/ForgetPassword/index.tsx:66
+msgid "Enter the email address you use to sign in."
+msgstr ""
+
+#: src/containers/ForgetPassword/index.tsx:58
+msgid "If an account exists for that email address, you’ll receive a password reset link."
+msgstr ""
+
+#: src/containers/ForgetPassword/index.tsx:110
+msgid "Request a new link"
+msgstr ""
+
+#: src/containers/ForgetPassword/index.tsx:30
+msgid "Reset your password"
+msgstr ""
+
+#: src/containers/ForgetPassword/index.tsx:81
+msgid "Send reset link"
+msgstr ""
+
+#: src/containers/ForgetPassword/index.tsx:95
+msgid "This reset link is invalid or has expired."
+msgstr ""
