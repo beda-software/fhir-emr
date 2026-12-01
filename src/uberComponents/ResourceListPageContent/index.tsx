@@ -9,6 +9,7 @@ import { isFailure, isLoading, isSuccess } from '@beda.software/remote-data';
 
 import { PageContainerContent } from 'src/components/BaseLayout/PageContainer/PageContainerContent';
 import { SearchBar } from 'src/components/SearchBar';
+import { useSearchBar } from 'src/components/SearchBar/hooks';
 import { isTableFilter } from 'src/components/SearchBar/utils';
 import { SpinIndicator } from 'src/components/Spinner';
 import { Table } from 'src/components/Table';
@@ -18,7 +19,7 @@ import { S } from './styles';
 import { getRecordActionsColumn, ResourcesListPageReport } from '../ResourceListPage';
 import { HeaderNavigationAction, HeaderQuestionnaireAction, WebExtra } from '../ResourceListPage/actions';
 import { BatchActions } from '../ResourceListPage/BatchActions';
-import { useResourceListPage, useSearchBarForGenericFilters, useTableSorter } from '../ResourceListPage/hooks';
+import { useResourceListPage, useTableSorter } from '../ResourceListPage/hooks';
 import {
     isNavigationAction,
     isQuestionnaireAction,
@@ -52,7 +53,9 @@ export function ResourceListPageContent<R extends Resource>({
 }: ResourceListPageContentProps<R> & { tableProps?: TableProps<R> }) {
     const allSorters = getSorters?.() ?? [];
 
-    const { columnsFilterValues, onChangeColumnFilter, onResetFilters } = useSearchBarForGenericFilters(getFilters);
+    const { columnsFilterValues, onChangeColumnFilter, onResetFilters } = useSearchBar(
+        getFilters ? { getFilters } : { columns: [] },
+    );
     const tableFilterValues = useMemo(
         () => columnsFilterValues.filter((filter) => isTableFilter(filter)),
         [JSON.stringify(columnsFilterValues)],
