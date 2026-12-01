@@ -1,33 +1,24 @@
 import { Trans, t } from '@lingui/macro';
-import { Alert, Button, Card, Flex, Form, Input, Typography, theme } from 'antd';
+import { Alert, Button, Flex, Form, Input, Typography } from 'antd';
 import { Link, useLocation } from 'react-router-dom';
 
 import logo from 'src/images/logo.svg';
 
+import { S } from './ForgetPassword.styles';
 import { usePasswordResetConfirmation, usePasswordResetRequest } from './hooks';
 
 export function ForgetPassword() {
-    const { token: themeToken } = theme.useToken();
     const { pathname, hash } = useLocation();
     const resetToken = new URLSearchParams(hash.slice(1)).get('token');
 
     return (
-        <Flex
-            component="main"
-            align="start"
-            justify="center"
-            style={{
-                minHeight: '100vh',
-                background: themeToken.colorBgLayout,
-                padding: `${themeToken.paddingXL}px ${themeToken.padding}px`,
-            }}
-        >
-            <Card style={{ width: '100%', maxWidth: 420 }}>
+        <S.Container>
+            <S.Card>
                 <Flex vertical gap="middle" align="start">
                     <img src={logo} width={148} alt="Beda EMR" />
-                    <Typography.Title level={1} style={{ margin: 0, fontSize: themeToken.fontSizeHeading3 }}>
+                    <S.Title level={1}>
                         <Trans>Reset your password</Trans>
-                    </Typography.Title>
+                    </S.Title>
                     {resetToken ? (
                         <ConfirmPasswordReset key={resetToken} token={resetToken} requestPath={pathname} />
                     ) : (
@@ -37,8 +28,8 @@ export function ForgetPassword() {
                         <Trans>Back to sign in</Trans>
                     </Link>
                 </Flex>
-            </Card>
-        </Flex>
+            </S.Card>
+        </S.Container>
     );
 }
 
@@ -60,7 +51,7 @@ function RequestPasswordReset() {
             <Typography.Text>
                 <Trans>Enter the email address you use to sign in.</Trans>
             </Typography.Text>
-            <Form layout="vertical" requiredMark={false} onFinish={requestPasswordReset} style={{ width: '100%' }}>
+            <S.Form layout="vertical" requiredMark={false} onFinish={requestPasswordReset}>
                 <Form.Item
                     name="email"
                     label={t`Email`}
@@ -76,7 +67,7 @@ function RequestPasswordReset() {
                         <Trans>Send reset link</Trans>
                     </Button>
                 </Flex>
-            </Form>
+            </S.Form>
         </>
     );
 }
