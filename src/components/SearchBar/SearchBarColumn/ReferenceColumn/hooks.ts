@@ -59,7 +59,7 @@ export function useReferenceColumn(props: SearchBarColumnReferenceTypeProps) {
 
     const onOptionChange = (value: PropsValue<LoadResourceOption>) => {
         const singleValue = value as SingleValue<LoadResourceOption>;
-        onChange(singleValue ? singleValue : undefined, columnFilterValue.column.id);
+        onChange(singleValue ?? null, columnFilterValue.column.id);
     };
 
     const depsUrl = `${resourceType}?${buildQueryParams(searchParams as any)}`;
