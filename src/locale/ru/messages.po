@@ -1,16 +1,5 @@
-# #-#-#-#-#  1.po  #-#-#-#-#
-# #-#-#-#-#  1.po  #-#-#-#-#
-# #-#-#-#-#  1.po  #-#-#-#-#
-# , fuzzy
-# , fuzzy
-# , fuzzy
-# , fuzzy
 msgid ""
 msgstr ""
-"#-#-#-#-#  1.po  #-#-#-#-#: \n"
-"#-#-#-#-#  1.po  #-#-#-#-#: \n"
-"#-#-#-#-#  1.po  #-#-#-#-#: \n"
-"#-#-#-#-#  1.po  #-#-#-#-#: \n"
 "POT-Creation-Date: 2026-05-01 12:37+0400\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
@@ -23,86 +12,6 @@ msgstr ""
 "Last-Translator: \n"
 "Language-Team: \n"
 "Plural-Forms: \n"
-"#-#-#-#-#  2.po  #-#-#-#-#: \n"
-"POT-Creation-Date: 2026-05-01 12:37+0400\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=utf-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"X-Generator: @lingui/cli\n"
-"Language: ru\n"
-"Project-Id-Version: \n"
-"Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: \n"
-"Last-Translator: \n"
-"Language-Team: \n"
-"Plural-Forms: \n"
-"#-#-#-#-#  3.po  #-#-#-#-#: \n"
-"POT-Creation-Date: 2026-05-01 12:37+0400\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=utf-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"X-Generator: @lingui/cli\n"
-"Language: ru\n"
-"#-#-#-#-#  2.po  #-#-#-#-#: \n"
-"POT-Creation-Date: 2026-05-01 12:37+0400\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=utf-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"X-Generator: @lingui/cli\n"
-"Language: ru\n"
-"Project-Id-Version: \n"
-"Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: \n"
-"Last-Translator: \n"
-"Language-Team: \n"
-"Plural-Forms: \n"
-"#-#-#-#-#  3.po  #-#-#-#-#: \n"
-"POT-Creation-Date: 2026-05-01 12:37+0400\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=utf-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"X-Generator: @lingui/cli\n"
-"Language: ru\n"
-"#-#-#-#-#  2.po  #-#-#-#-#: \n"
-"POT-Creation-Date: 2026-05-01 12:37+0400\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=utf-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"X-Generator: @lingui/cli\n"
-"Language: ru\n"
-"Project-Id-Version: \n"
-"Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: \n"
-"Last-Translator: \n"
-"Language-Team: \n"
-"Plural-Forms: \n"
-"#-#-#-#-#  3.po  #-#-#-#-#: \n"
-"POT-Creation-Date: 2026-05-01 12:37+0400\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=utf-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"X-Generator: @lingui/cli\n"
-"Language: ru\n"
-"#-#-#-#-#  2.po  #-#-#-#-#: \n"
-"POT-Creation-Date: 2026-05-01 12:37+0400\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=utf-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"X-Generator: @lingui/cli\n"
-"Language: ru\n"
-"Project-Id-Version: \n"
-"Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: \n"
-"Last-Translator: \n"
-"Language-Team: \n"
-"Plural-Forms: \n"
-"#-#-#-#-#  3.po  #-#-#-#-#: \n"
-"POT-Creation-Date: 2026-05-01 12:37+0400\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=utf-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"X-Generator: @lingui/cli\n"
-"Language: ru\n"
 
 #. js-lingui-explicit-id
 #: src/containers/QuestionnaireList/index.tsx:22
@@ -301,6 +210,10 @@ msgstr "Активный"
 msgid "Active Medications"
 msgstr ""
 
+#: src/containers/AIChart/AIChartDashboard.tsx:20
+msgid "Active problems"
+msgstr ""
+
 #: src/containers/PatientDetails/PatientOverviewDynamic/components/StandardCard/prepare.tsx:183
 msgid "Activities"
 msgstr ""
@@ -312,6 +225,10 @@ msgstr ""
 #: src/controls/Group/RepeatableGroups/index.tsx:87
 #~ msgid "Add {text}"
 #~ msgstr ""
+
+#: src/containers/AIChart/AIChartDashboard.tsx:90
+msgid "Add a widget to build the AI chart for this patient"
+msgstr ""
 
 #: src/controls/Group/RepeatableGroups/index.tsx:87
 #~ msgid "Add another answer"
@@ -367,6 +284,10 @@ msgstr "Добавить пациенда"
 msgid "Add questionnaire"
 msgstr "Добавить опросник"
 
+#: src/containers/AIChart/AIChartDashboard.tsx:64
+msgid "Add widget"
+msgstr ""
+
 #: src/containers/QuestionnaireBuilder/QuestionnaireItemSettings/controls.tsx:86
 msgid "Adjust Last Option Right"
 msgstr ""
@@ -374,6 +295,13 @@ msgstr ""
 #: src/containers/FormList/index.tsx:37
 #: src/containers/QuestionnaireList/index.tsx:38
 msgid "AI builder"
+msgstr ""
+
+#: src/containers/AIChart/AIChartDashboard.tsx:55
+#: src/containers/AIChart/index.tsx:51
+#: src/containers/PatientList/index.tsx:95
+#: src/containers/PatientList/index.tsx:133
+msgid "AI Chart"
 msgstr ""
 
 #: src/containers/PatientDetails/PatientOverviewDynamic/components/SummaryCard/index.tsx:31
@@ -390,6 +318,7 @@ msgstr ""
 msgid "Aidbox Forms Builder"
 msgstr ""
 
+#: src/containers/AIChart/AIChartDashboard.tsx:22
 #: src/containers/PatientDetails/PatientResources/utils.tsx:113
 msgid "Allergies"
 msgstr ""
@@ -407,6 +336,12 @@ msgstr ""
 #: src/containers/MedicationManagementDetail/index.tsx:61
 msgid "Amount"
 msgstr ""
+
+#: src/controls/ImageAnnotation/AnnotationImage.tsx:45
+#: src/controls/ImageAnnotation/index.tsx:51
+#: src/readonly-controls/ImageAnnotation/index.tsx:39
+#~ msgid "Annotation"
+#~ msgstr ""
 
 #: src/containers/Scheduling/ScheduleCalendar/components/AppointmentDetailsModal/index.tsx:105
 msgid "Appointment"
@@ -490,6 +425,10 @@ msgstr ""
 msgid "Birth date"
 msgstr "Дата рождения"
 
+#: src/containers/AIChart/observationChart.ts:40
+msgid "Blood pressure"
+msgstr "Артериальное давление"
+
 #: src/containers/PatientDetails/PatientOverviewDynamic/containers/GeneralIInformationDashboardContainer/hooks.ts:41
 msgid "BMI"
 msgstr ""
@@ -509,6 +448,10 @@ msgstr ""
 #: src/containers/PatientDetails/PatientWearables/index.tsx:48
 msgid "Calories"
 msgstr ""
+
+#: src/containers/SignIn/hooks.ts:49
+msgid "Can not sign in: secure browser cryptography is unavailable. Use HTTPS and try again."
+msgstr "Не удаётся войти: защищённая криптография браузера недоступна. Используйте HTTPS и повторите попытку."
 
 #: src/components/BaseQuestionnaireResponseForm/FormFooter.tsx:87
 #: src/containers/DocumentsList/ChooseDocumentToCreateModal/index.tsx:89
@@ -534,7 +477,7 @@ msgstr ""
 
 #: src/containers/PatientDetails/PatientDetailsTabs/index.tsx:18
 #: src/containers/PatientList/index.tsx:94
-#: src/containers/PatientList/index.tsx:131
+#: src/containers/PatientList/index.tsx:132
 msgid "Chart"
 msgstr ""
 
@@ -551,6 +494,10 @@ msgstr ""
 #: src/components/SearchBar/SearchBarMobile/index.tsx:52
 msgid "Clear filters"
 msgstr ""
+
+#: src/controls/ImageAnnotation/index.tsx:121
+#~ msgid "Click on the diagram to place a marker"
+#~ msgstr ""
 
 #: src/controls/UploadFileControl/index.tsx:32
 #~ msgid "Click or drag file to this area to upload"
@@ -691,8 +638,16 @@ msgstr ""
 msgid "CRP"
 msgstr ""
 
+#: src/containers/AIChart/AIChartDashboard.tsx:21
+msgid "Current medications"
+msgstr ""
+
 #: src/utils/relative-date.ts:25
 msgid "d.o."
+msgstr ""
+
+#: src/containers/AIChart/index.tsx:23
+msgid "Dashboard"
 msgstr ""
 
 #: src/components/PatientEncounter/index.tsx:90
@@ -761,9 +716,17 @@ msgstr ""
 msgid "Describe what to adjust in the questionnaire"
 msgstr ""
 
+#: src/containers/AIChart/AIChartDashboard.tsx:62
+msgid "Describe what you want to see on the patient chart"
+msgstr ""
+
 #: src/containers/QuestionnaireBuilder/QuestionnaireItemSettings/controls.tsx:479
 msgid "Description:"
 msgstr ""
+
+#: src/containers/AIChart/observationChart.ts:50
+msgid "Diastolic"
+msgstr "Диастолическое"
 
 #: src/containers/QuestionnaireBuilder/QuestionnaireItemSettings/controls.tsx:505
 msgid "Display"
@@ -829,8 +792,8 @@ msgstr ""
 #: src/containers/HealthcareServiceList/index.tsx:66
 #: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:253
 #: src/containers/PatientDetails/PatientOverviewDynamic/components/EditPatient/index.tsx:23
-#: src/containers/PatientList/index.tsx:96
-#: src/containers/PatientList/index.tsx:133
+#: src/containers/PatientList/index.tsx:97
+#: src/containers/PatientList/index.tsx:135
 #: src/containers/PractitionerDetails/PractitionerOverview/index.tsx:71
 #: src/containers/Scheduling/ScheduleCalendar/components/AppointmentDetailsModal/index.tsx:87
 msgid "Edit"
@@ -881,7 +844,7 @@ msgstr ""
 msgid "End date"
 msgstr "Конец периода"
 
-#: src/containers/MagicSearchPage/index.tsx:120
+#: src/containers/MagicSearchPage/MagicSearchBar.tsx:48
 msgid "Enter your search query"
 msgstr ""
 
@@ -969,8 +932,8 @@ msgid "Form successfully saved"
 msgstr ""
 
 #: src/containers/PatientDetails/PatientDetailsTabs/index.tsx:21
-#: src/containers/PatientList/index.tsx:95
-#: src/containers/PatientList/index.tsx:132
+#: src/containers/PatientList/index.tsx:96
+#: src/containers/PatientList/index.tsx:134
 msgid "Forms"
 msgstr ""
 
@@ -987,6 +950,10 @@ msgstr ""
 #: src/containers/PatientDetails/PatientOverviewDynamic/components/GeneralInformationDashboard/index.tsx:22
 #: src/containers/PractitionerDetails/PractitionerOverview/index.tsx:65
 msgid "General Information"
+msgstr ""
+
+#: src/containers/AIChart/AIChartDashboard.tsx:65
+msgid "Generating..."
 msgstr ""
 
 #: src/containers/PatientDetails/PatientOrders/index.tsx:147
@@ -1111,6 +1078,10 @@ msgstr ""
 msgid "Intensity of Menstrual Bleeding"
 msgstr ""
 
+#: src/containers/MagicSearchPage/utils.tsx:226
+msgid "Invalid expression"
+msgstr ""
+
 #: src/components/BaseLayout/Sidebar/SidebarTop/context.tsx:27
 #: src/components/BaseLayout/Sidebar/SidebarTop/context.tsx:44
 #: src/components/BaseLayout/Sidebar/SidebarTop/context.tsx:49
@@ -1138,6 +1109,10 @@ msgstr ""
 msgid "Last name"
 msgstr ""
 
+#: src/containers/AIChart/AIChartDashboard.tsx:23
+msgid "Latest vital signs"
+msgstr ""
+
 #: src/containers/PatientDetails/HMBDiagnostic/config.tsx:67
 msgid "Light"
 msgstr ""
@@ -1154,11 +1129,11 @@ msgstr ""
 msgid "Loading..."
 msgstr ""
 
-#: src/containers/SignIn/index.tsx:98
+#: src/containers/SignIn/index.tsx:91
 msgid "Log in"
 msgstr ""
 
-#: src/containers/SignIn/index.tsx:139
+#: src/containers/SignIn/index.tsx:128
 msgid "Log in as demo patient"
 msgstr ""
 
@@ -1186,10 +1161,6 @@ msgstr ""
 msgid "Magic Search"
 msgstr ""
 
-#: src/components/DashboardCard/creatinine.tsx:96
-#~ msgid "Max"
-#~ msgstr ""
-
 #: src/containers/InvoiceDetails/index.tsx:96
 msgid "Medical Services Invoice"
 msgstr ""
@@ -1215,10 +1186,6 @@ msgstr ""
 #: src/containers/PatientDetails/HMBDiagnostic/config.tsx:85
 msgid "Mild"
 msgstr ""
-
-#: src/components/DashboardCard/creatinine.tsx:95
-#~ msgid "Min"
-#~ msgstr ""
 
 #: src/containers/PatientDetails/HMBDiagnostic/config.tsx:68
 #: src/containers/PatientDetails/HMBDiagnostic/config.tsx:86
@@ -1267,7 +1234,13 @@ msgstr ""
 msgid "No"
 msgstr ""
 
+#: src/controls/ImageAnnotation/index.tsx:145
+#: src/readonly-controls/ImageAnnotation/index.tsx:48
+#~ msgid "No annotations"
+#~ msgstr ""
+
 #: src/components/ResourceTable/index.tsx:65
+#: src/containers/AIChart/AIChartViewChart.tsx:32
 #: src/containers/PatientDetails/PatientWearables/index.tsx:87
 #: src/containers/QuestionnaireBuilder/QuestionnaireItemSettings/controls.tsx:497
 #: src/uberComponents/ResourceListPage/index.tsx:232
@@ -1320,8 +1293,8 @@ msgstr ""
 msgid "On Hold"
 msgstr ""
 
-#: src/containers/SignIn/index.tsx:52
-#: src/containers/SignIn/index.tsx:104
+#: src/containers/SignIn/index.tsx:49
+#: src/containers/SignIn/index.tsx:97
 msgid "On the next page, please, use one of the following credentials"
 msgstr ""
 
@@ -1334,6 +1307,10 @@ msgstr ""
 #: src/containers/PractitionerList/index.tsx:56
 msgid "Open"
 msgstr "Открыть"
+
+#: src/containers/AIChart/index.tsx:54
+msgid "Open patient chart"
+msgstr ""
 
 #: src/containers/QuestionnaireBuilder/QuestionnaireItemSettings/controls.tsx:165
 msgid "Option {0}"
@@ -1395,8 +1372,8 @@ msgstr ""
 msgid "Passed assessment"
 msgstr ""
 
-#: src/containers/SignIn/index.tsx:83
-#: src/containers/SignIn/index.tsx:123
+#: src/containers/SignIn/index.tsx:80
+#: src/containers/SignIn/index.tsx:116
 msgid "Password"
 msgstr ""
 
@@ -1430,8 +1407,8 @@ msgstr "Пациент сохранен"
 #: src/components/BaseLayout/Sidebar/SidebarTop/context.tsx:38
 #: src/components/BaseLayout/Sidebar/SidebarTop/context.tsx:47
 #: src/containers/PatientDetails/PatientHeader/index.tsx:34
-#: src/containers/PatientList/index.tsx:102
-#: src/containers/PatientList/index.tsx:138
+#: src/containers/PatientList/index.tsx:103
+#: src/containers/PatientList/index.tsx:140
 msgid "Patients"
 msgstr "Пациенты"
 
@@ -1453,10 +1430,6 @@ msgstr ""
 msgid "PCT"
 msgstr ""
 
-#: src/containers/PatientDetails/HMBDiagnostic/config.tsx:112
-#~ msgid "Period Pain Score"
-#~ msgstr ""
-
 #: src/containers/PatientDetails/HMBDiagnostic/config.tsx:114
 msgid "Period Pain Severity & Score"
 msgstr ""
@@ -1469,6 +1442,10 @@ msgstr ""
 #: src/containers/QuestionnaireBuilder/QuestionnaireItemSettings/controls.tsx:42
 msgid "Phone widget"
 msgstr ""
+
+#: src/controls/ImageAnnotation/index.tsx:145
+#~ msgid "Place a marker on the diagram to add an annotation"
+#~ msgstr ""
 
 #: src/containers/App/DefaultUserWithNoRoles.tsx:21
 msgid "Please ask administrator to add a role for your user"
@@ -1563,8 +1540,16 @@ msgstr ""
 msgid "Reaction"
 msgstr ""
 
-#: src/controls/Group/GroupCard/index.tsx:85
-#~ msgid "Remove"
+#: src/containers/AIChart/AIChartDashboard.tsx:24
+msgid "Recent encounters"
+msgstr ""
+
+#: src/containers/AIChart/RemoveWidgetButton.tsx:7
+msgid "Remove"
+msgstr ""
+
+#: src/controls/ImageAnnotation/index.tsx:59
+#~ msgid "Remove annotation"
 #~ msgstr ""
 
 #: src/containers/QuestionnaireBuilder/QuestionnaireItemSettings/index.tsx:54
@@ -1658,7 +1643,7 @@ msgstr ""
 msgid "SDC IDE"
 msgstr ""
 
-#: src/containers/MagicSearchPage/index.tsx:150
+#: src/containers/MagicSearchPage/MagicSearchBar.tsx:25
 msgid "Search"
 msgstr ""
 
@@ -1689,11 +1674,12 @@ msgstr ""
 msgid "Search orders"
 msgstr ""
 
-#: src/containers/MagicSearchPage/index.tsx:150
+#: src/containers/MagicSearchPage/MagicSearchBar.tsx:26
 msgid "Searching..."
 msgstr ""
 
-#: src/containers/PatientDetails/PatientOverviewDynamic/components/StandardCard/index.tsx:42
+#: src/containers/AIChart/AIChartWidget.tsx:78
+#: src/containers/PatientDetails/PatientOverviewDynamic/components/StandardCard/index.tsx:44
 msgid "See all"
 msgstr ""
 
@@ -1753,6 +1739,10 @@ msgstr ""
 #: src/components/SearchBar/SearchBarMobile/index.tsx:49
 msgid "Show results"
 msgstr ""
+
+#: src/containers/SignIn/index.tsx:36
+msgid "Sign-in did not complete. Please try again."
+msgstr "Вход не был завершён. Пожалуйста, попробуйте снова."
 
 #: src/containers/QuestionnaireBuilder/QuestionnaireItemSettings/controls.tsx:50
 msgid "Slider"
@@ -1885,6 +1875,10 @@ msgstr ""
 msgid "System"
 msgstr ""
 
+#: src/containers/AIChart/observationChart.ts:49
+msgid "Systolic"
+msgstr "Систолическое"
+
 #: src/controls/GroupTable/index.tsx:56
 #~ msgid "Table View"
 #~ msgstr ""
@@ -1906,11 +1900,11 @@ msgstr ""
 msgid "Text with macro"
 msgstr ""
 
-#: src/containers/App/index.tsx:100
+#: src/containers/App/index.tsx:102
 msgid "Thank you for filling out the questionnaire. Now you can close this page."
 msgstr ""
 
-#: src/containers/App/index.tsx:99
+#: src/containers/App/index.tsx:101
 msgid "Thank you!"
 msgstr ""
 
@@ -2000,6 +1994,10 @@ msgstr ""
 #~ msgid "True"
 #~ msgstr ""
 
+#: src/containers/AIChart/AIChartDashboard.tsx:68
+msgid "Try:"
+msgstr ""
+
 #: src/containers/Scheduling/available-time.ts:14
 msgid "Tuesday"
 msgstr ""
@@ -2056,8 +2054,8 @@ msgstr ""
 msgid "User with no roles in the system"
 msgstr ""
 
-#: src/containers/SignIn/index.tsx:55
-#: src/containers/SignIn/index.tsx:107
+#: src/containers/SignIn/index.tsx:52
+#: src/containers/SignIn/index.tsx:100
 msgid "Username"
 msgstr ""
 
@@ -2100,7 +2098,7 @@ msgstr ""
 msgid "Week"
 msgstr ""
 
-#: src/containers/SignIn/index.tsx:39
+#: src/containers/SignIn/index.tsx:32
 msgid "Welcome to"
 msgstr ""
 
@@ -2122,6 +2120,10 @@ msgstr ""
 #: src/components/AudioRecorder/index.tsx:105
 msgid "Your browser does not support the audio element"
 msgstr ""
+
+#: src/components/SignOutTexts/hooks.ts:11
+msgid "Your session has expired. Please sign in again."
+msgstr "Ваш сеанс истёк. Пожалуйста, войдите снова."
 
 #: src/containers/ForgetPassword/index.tsx:42
 msgid "Back to sign in"

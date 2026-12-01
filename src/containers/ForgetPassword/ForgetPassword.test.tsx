@@ -17,7 +17,10 @@ vi.mock('src/containers/App/DefaultUserWithNoRoles', () => ({}));
 vi.mock('src/containers/App/utils', () => ({ restoreUserSession: vi.fn() }));
 vi.mock('src/containers/Appointment/PublicAppointment', () => ({}));
 vi.mock('src/containers/PatientDetails/DocumentPrint', () => ({}));
-vi.mock('src/services/auth', () => ({ getToken: vi.fn() }));
+vi.mock('src/services/auth', async () => ({
+    ...(await vi.importActual<typeof import('src/services/auth')>('src/services/auth')),
+    getToken: vi.fn(),
+}));
 
 const fetchMock = vi.fn();
 
