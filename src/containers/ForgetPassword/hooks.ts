@@ -7,13 +7,13 @@ import { postPasswordResetConfirmation, postPasswordResetRequest } from './utils
 type RequestState = 'ready' | 'submitting' | 'error' | 'sent';
 type ConfirmationState = 'ready' | 'submitting' | 'error' | 'invalid';
 
-export function usePasswordResetRequest(clientId?: string) {
+export function usePasswordResetRequest() {
     const [state, setState] = useState<RequestState>('ready');
 
     async function requestPasswordReset({ email }: { email: string }) {
         setState('submitting');
 
-        const response = await postPasswordResetRequest(email, clientId);
+        const response = await postPasswordResetRequest(email);
         setState(isSuccess(response) ? 'sent' : 'error');
     }
 
