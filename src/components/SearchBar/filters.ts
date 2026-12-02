@@ -133,7 +133,7 @@ export function resolveFilters(getFilters: GetFilters, stored: FilterValues): Re
         ctx = nextCtx;
     }
 
-    warnOnce(
+    console.warn(
         `SearchBar: filters did not stabilize after ${MAX_RESOLVE_PASSES} passes. ` +
             'Check that getFilters is pure and that filter dependencies do not form a loop.',
     );
@@ -191,7 +191,7 @@ export function applyFilterChange(
     const filterValue = before.columnsFilterValues.find((fv) => fv.column.id === id);
 
     if (!filterValue) {
-        warnOnce(`SearchBar: filter "${id}" is not displayed, the change is ignored`);
+        console.warn(`SearchBar: filter "${id}" is not displayed, the change is ignored`);
 
         return stored;
     }
@@ -217,58 +217,4 @@ export function applyFilterChange(
     }
 
     return resolveFilters(getFilters, next).values;
-}
-
-export function findDependsOnIssues(columns: SearchBarColumn[]): string[] {
-    const issues: string[] = [];
-    const ids = new Set(columns.map((column) => column.id));
-
-    for (const column of columns) {
-        for (const dependencyId of column.dependsOn ?? []) {
-            if (!ids.has(dependencyId)) {
-                issues.push(`SearchBar: filter "${column.id}" depends on unknown filter "${dependencyId}"`);
-            }
-        }
-
-        if (isInDependencyLoop(column.id, columns)) {
-            issues.push(`SearchBar: filter "${column.id}" is part of a dependency loop`);
-        }
-    }
-
-    return issues;
-}
-
-function isInDependencyLoop(id: string, columns: SearchBarColumn[]) {
-    const visited = new Set<string>();
-    const queue = [id];
-
-    while (queue.length) {
-        const current = queue.shift()!;
-
-        for (const column of columns) {
-            if (!column.dependsOn?.includes(current)) {
-                continue;
-            }
-            if (column.id === id) {
-                return true;
-            }
-            if (!visited.has(column.id)) {
-                visited.add(column.id);
-                queue.push(column.id);
-            }
-        }
-    }
-
-    return false;
-}
-
-const reportedWarnings = new Set<string>();
-
-export function warnOnce(message: string) {
-    if (reportedWarnings.has(message)) {
-        return;
-    }
-
-    reportedWarnings.add(message);
-    console.warn(message);
 }

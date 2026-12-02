@@ -1,13 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { Reference } from 'fhir/r4b';
 
-import {
-    applyFilterChange,
-    collectDependentIds,
-    findDependsOnIssues,
-    getColumnDefaultValue,
-    resolveFilters,
-} from '../filters';
+import { applyFilterChange, collectDependentIds, getColumnDefaultValue, resolveFilters } from '../filters';
 import { useSearchBar } from '../hooks';
 import { GetFilters, SearchBarColumn, SearchBarColumnType } from '../types';
 
@@ -188,26 +182,12 @@ describe('Dependent filters: columns that disappear (drop on disappear, default 
     });
 });
 
-describe('Dependent filters: validation and dependsOn mistakes', () => {
+describe('Dependent filters: validation and dependency loops', () => {
     test('an invalid value leaves the state unchanged', () => {
         const getFilters: GetFilters = () => [stringColumn('a')];
         const stored = { a: 'x' };
 
         expect(applyFilterChange(getFilters, stored, 'a', 42 as never)).toBe(stored);
-    });
-
-    test('unknown ids and loops are reported', () => {
-        const issues = findDependsOnIssues([
-            stringColumn('a', { dependsOn: ['b'] }),
-            stringColumn('b', { dependsOn: ['a'] }),
-            stringColumn('c', { dependsOn: ['missing'] }),
-        ]);
-
-        expect(issues).toEqual([
-            'SearchBar: filter "a" is part of a dependency loop',
-            'SearchBar: filter "b" is part of a dependency loop',
-            'SearchBar: filter "c" depends on unknown filter "missing"',
-        ]);
     });
 
     test('clearing does not hang on a loop', () => {

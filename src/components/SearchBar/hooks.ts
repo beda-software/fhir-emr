@@ -4,10 +4,8 @@ import {
     applyFilterChange,
     createDefaultFiltersValues,
     FilterValues,
-    findDependsOnIssues,
     resolveFilters,
     validateColumnFilterValue,
-    warnOnce,
 } from './filters';
 import { ColumnFilterValue, GetFilters, SearchBarColumn, SearchBarData, UseSearchBarProps } from './types';
 
@@ -32,10 +30,6 @@ export function useSearchBar(props: UseSearchBarProps): SearchBarData {
             setStored((prev) => resolveFilters(getFiltersRef.current, prev).values);
         }
     }, [resolved.isStoredOutdated]);
-
-    useEffect(() => {
-        findDependsOnIssues(resolved.columnsFilterValues.map((fv) => fv.column)).forEach(warnOnce);
-    });
 
     const onChangeColumnFilter = useCallback((value: ColumnFilterValue['value'], id: string) => {
         const filterValue = resolvedRef.current.columnsFilterValues.find((fv) => fv.column.id === id);
