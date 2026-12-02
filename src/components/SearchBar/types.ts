@@ -18,12 +18,31 @@ export interface SearchBarProps {
     columns: SearchBarColumn[];
 }
 
+/** Current filter values by column id; only displayed columns are present */
+export interface FilterContext {
+    /** Resolved search values (output of getSearchBarColumnFilterValue), e.g. 'HealthcareService/123' */
+    values: Record<string, FilterSearchValue>;
+    rawValues: Record<string, ColumnFilterValue['value']>;
+}
+
+export type FilterSearchValue = string | string[] | undefined;
+
+/**
+ * Must be pure and cheap (no requests or side effects, same columns for the same values):
+ * it runs on every render, possibly several times.
+ */
+export type GetFilters = (ctx: FilterContext) => SearchBarColumn[];
+
+export type UseSearchBarProps = SearchBarProps | { getFilters: GetFilters };
+
 type SearchBarColumnBase = {
     // if placement is table then id should be matched with table column key
     id: string;
     searchParam?: string;
     // placement = 'search-bar' by default
     placement?: Array<'search-bar' | 'table'>;
+    /** When the search value of any of these filters changes, this filter resets to its default (cascading) */
+    dependsOn?: string[];
 };
 
 export type SearchBarStringColumn = SearchBarColumnBase & {

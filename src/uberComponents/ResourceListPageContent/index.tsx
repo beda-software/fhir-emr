@@ -51,12 +51,11 @@ export function ResourceListPageContent<R extends Resource>({
     tableProps,
     uniqueOrderSortSearchParam,
 }: ResourceListPageContentProps<R> & { tableProps?: TableProps<R> }) {
-    const allFilters = getFilters?.() ?? [];
     const allSorters = getSorters?.() ?? [];
 
-    const { columnsFilterValues, onChangeColumnFilter, onResetFilters } = useSearchBar({
-        columns: allFilters ?? [],
-    });
+    const { columnsFilterValues, onChangeColumnFilter, onResetFilters } = useSearchBar(
+        getFilters ? { getFilters } : { columns: [] },
+    );
     const tableFilterValues = useMemo(
         () => columnsFilterValues.filter((filter) => isTableFilter(filter)),
         [JSON.stringify(columnsFilterValues)],

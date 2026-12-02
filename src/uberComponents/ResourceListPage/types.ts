@@ -3,7 +3,7 @@ import { Bundle, ParametersParameter, Resource } from 'fhir/r4b';
 
 import { SearchParams } from '@beda.software/fhir-react';
 
-import { SearchBarColumn, SorterColumn } from '../../components/SearchBar/types';
+import { GetFilters, SorterColumn } from '../../components/SearchBar/types';
 
 export type RecordType<R extends Resource> = { resource: R; bundle: Bundle; children?: RecordType<R>[] };
 
@@ -56,8 +56,11 @@ export interface ResourceListProps<R extends Resource, Extra = unknown, Link = s
      */
     uniqueOrderSortSearchParam?: string | null;
 
-    /* Filter that are displayed in the search bar and inside table columns */
-    getFilters?: () => SearchBarColumn[];
+    /**
+     * Filters for the search bar and table columns; receives the current filter values,
+     * so a filter can depend on others (see `dependsOn`). Must be pure and cheap.
+     */
+    getFilters?: GetFilters;
     getSorters?: () => SorterColumn[];
 
     /**
