@@ -1,62 +1,54 @@
-import { Resource } from 'fhir/r4b';
+import { Spin } from 'antd';
+import { FhirResource, ParametersParameter, Resource } from 'fhir/r4b';
 import React from 'react';
 
 import { RenderRemoteData, WithId } from '@beda.software/fhir-react';
+import { isLoading, success } from '@beda.software/remote-data';
 
 import { PageContainer } from 'src/components/BaseLayout/PageContainer';
 import { Calendar } from 'src/components/Calendar';
 import { SearchBar } from 'src/components/SearchBar';
 import { useSearchBar } from 'src/components/SearchBar/hooks';
 
-import { CalendarEventQuestionnaireAction } from './actions';
+import { CalendarEventQuestionnaireAction, CreateEventQuestionnaireAction } from './actions';
 import { EventContent } from './EventContent';
 import { useCalendarPage } from './hooks';
-import { ResourceCalendarPageProps } from './types';
+import { RecordActionKind, ResourceCalendarPageProps } from './types';
 import {
     HeaderNavigationAction,
     HeaderQuestionnaireAction,
     isNavigationAction,
     isQuestionnaireAction,
 } from '../ResourceListPage/actions';
+import { ResourceContext } from '../types';
 export { customAction, navigationAction, questionnaireAction } from '../ResourceListPage/actions';
 
 export function ResourceCalendarPage<R extends WithId<Resource>>(props: ResourceCalendarPageProps<R>) {
-    const {
-        headerTitle: title,
-        resourceType,
-        extractPrimaryResources,
-        searchParams,
-        getHeaderActions,
-        getFilters,
-        defaultLaunchContext,
-        event,
-        slot,
-        calendarOptions,
-        setSelectedFilterValues,
-    } = props;
+    const { headerTitle: title, getHeaderActions, getFilters, event, calendarOptions } = props;
+    const defaultLaunchContext = props.defaultLaunchContext ?? [];
     const { columnsFilterValues, onChangeColumnFilter, onResetFilters } = useSearchBar(
         getFilters ? { getFilters } : { columns: [] },
     );
 
     const {
+        calendarResponse,
+        lastCalendarData,
+        filters,
+        selection,
+        setSelection,
         reload,
-        eventResponse,
         eventCreate,
         eventShow,
         eventEdit,
         questionnaireActions,
-        defaultEventQuetionnaireActionProps,
-        handleSelectedDates,
-        selectedDates,
-    } = useCalendarPage(
-        resourceType,
-        extractPrimaryResources,
-        columnsFilterValues,
-        searchParams ?? {},
-        event,
-        slot,
-        setSelectedFilterValues,
-    );
+    } = useCalendarPage(props, columnsFilterValues);
+
+    const getRecordLaunchContext = (record: ResourceContext<R>, kind: RecordActionKind): ParametersParameter[] => [
+        ...defaultLaunchContext,
+        ...(event.getRecordLaunchContext?.(record, kind) ?? [
+            { name: record.resource.resourceType, resource: record.resource as FhirResource },
+        ]),
+    ];
 
     return (
         <PageContainer
@@ -68,7 +60,7 @@ export function ResourceCalendarPage<R extends WithId<Resource>>(props: Resource
                             <HeaderQuestionnaireAction
                                 action={action}
                                 reload={reload}
-                                defaultLaunchContext={defaultLaunchContext ?? []}
+                                defaultLaunchContext={defaultLaunchContext}
                             />
                         </React.Fragment>
                     );
@@ -93,45 +85,52 @@ export function ResourceCalendarPage<R extends WithId<Resource>>(props: Resource
                 ) : null
             }
         >
-            <RenderRemoteData remoteData={eventResponse}>
-                {({ recordResponse, slotRecordResponse }) => (
-                    <>
-                        <Calendar
-                            initialEvents={[...recordResponse, ...(slotRecordResponse ? slotRecordResponse : [])]}
-                            eventContent={EventContent}
-                            eventClick={eventShow.modalOpen}
-                            select={eventCreate.modalOpen}
-                            datesSet={handleSelectedDates}
-                            initialDate={(selectedDates.calendarStart as string).replace('ge', '')}
-                            {...calendarOptions}
-                        />
-                        {eventShow.show && (
-                            <CalendarEventQuestionnaireAction<R>
-                                key="show-details-questionnaire-action"
-                                action={questionnaireActions.show}
-                                readOnly
-                                {...defaultEventQuetionnaireActionProps}
-                            />
-                        )}
-                        {eventCreate.show && (
-                            <CalendarEventQuestionnaireAction<R>
-                                key="create-questionnaire-action"
-                                action={questionnaireActions.create}
-                                onSuccess={questionnaireActions.create.extra?.modalProps?.onCancel}
-                                {...defaultEventQuetionnaireActionProps}
-                            />
-                        )}
-                        {eventEdit.show && (
-                            <CalendarEventQuestionnaireAction<R>
-                                key="edit-questionnaire-action"
-                                action={questionnaireActions.edit}
-                                onSuccess={questionnaireActions.edit.extra?.modalProps?.onCancel}
-                                {...defaultEventQuetionnaireActionProps}
-                            />
-                        )}
-                    </>
-                )}
-            </RenderRemoteData>
+            {lastCalendarData ? (
+                <Spin spinning={isLoading(calendarResponse)}>
+                    <Calendar
+                        events={lastCalendarData.events}
+                        eventContent={EventContent}
+                        eventClick={eventShow.modalOpen}
+                        select={eventCreate.modalOpen}
+                        datesSet={(arg) => setSelection({ start: arg.start, end: arg.end })}
+                        initialDate={selection.start}
+                        {...calendarOptions}
+                        {...lastCalendarData.options}
+                    />
+                </Spin>
+            ) : (
+                <RenderRemoteData remoteData={calendarResponse}>{() => <></>}</RenderRemoteData>
+            )}
+            {eventShow.data && (
+                <CalendarEventQuestionnaireAction
+                    key="show-details-questionnaire-action"
+                    action={questionnaireActions.show}
+                    launchContext={success(getRecordLaunchContext(eventShow.data, 'show'))}
+                    reload={reload}
+                    readOnly
+                />
+            )}
+            {eventCreate.data && (
+                <CreateEventQuestionnaireAction
+                    key="create-questionnaire-action"
+                    action={questionnaireActions.create}
+                    selection={eventCreate.data}
+                    filters={filters}
+                    defaultLaunchContext={defaultLaunchContext}
+                    getCreateLaunchContext={event.getCreateLaunchContext}
+                    reload={reload}
+                    onSuccess={eventCreate.modalClose}
+                />
+            )}
+            {eventEdit.data && (
+                <CalendarEventQuestionnaireAction
+                    key="edit-questionnaire-action"
+                    action={questionnaireActions.edit}
+                    launchContext={success(getRecordLaunchContext(eventEdit.data, 'edit'))}
+                    reload={reload}
+                    onSuccess={eventEdit.modalClose}
+                />
+            )}
         </PageContainer>
     );
 }

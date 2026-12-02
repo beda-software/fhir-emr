@@ -28,8 +28,8 @@ import { InvoiceDetails } from '../InvoiceDetails';
 import { InvoiceList } from '../InvoiceList';
 import { MedicationManagement } from '../MedicationManagement';
 import { MedicationManagementDetail } from '../MedicationManagementDetail';
-import { NewScheduling } from '../NewScheduling';
 import { NotificationPage } from '../NotificationPage';
+import { OrganizationScheduling } from '../OrganizationScheduling';
 import { Prescriptions } from '../Prescriptions';
 import { SetPassword } from '../SetPassword';
 
@@ -47,7 +47,7 @@ export function App(props: AppProps) {
     const defaultAuthenticatedRoutes = (
         <>
             <Route path="/encounters" element={<EncounterList />} />
-            <Route path="/scheduling" element={<NewScheduling />} />
+            <Route path="/scheduling" element={<OrganizationScheduling />} />
             <Route path="/medications" element={<MedicationManagement />} />
             <Route path="/medications/:id/*" element={<MedicationManagementDetail />} />
             <Route path="/prescriptions" element={<Prescriptions />} />

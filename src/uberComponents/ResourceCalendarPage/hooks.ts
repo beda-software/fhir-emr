@@ -1,88 +1,111 @@
-import { Bundle, Resource } from 'fhir/r4b';
-import { useMemo, useState } from 'react';
+import { CalendarOptions, EventInput } from '@fullcalendar/core';
+import { Bundle, Resource, Slot } from 'fhir/r4b';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { parseFHIRDate, formatFHIRDate, SearchParams, WithId, useService } from '@beda.software/fhir-react';
+import { useService, WithId } from '@beda.software/fhir-react';
+import { isSuccess, mapSuccess, RemoteData, sequenceMap, success } from '@beda.software/remote-data';
 
+import { buildFilterContext } from 'src/components/SearchBar/filters';
 import { ColumnFilterValue } from 'src/components/SearchBar/types';
 import { useDebounce } from 'src/utils/debounce';
 
 import { getSlots, getMainResources } from './services';
-import { ResourceCalendarPageProps } from './types';
+import { CalendarSelection, ResourceCalendarPageProps } from './types';
 import {
-    useCalendarEvents,
-    extractPrimaryResourcesFactory,
-    defaultSelectedDates,
     calculateSearchParams,
-    prepareResourceToShowOrEdit,
-    defaultEventQuestionnaireProps,
+    extractPrimaryResourcesFactory,
+    getDateSearchParams,
+    getDefaultSelection,
     prepareEvents,
+    useCalendarEvents,
 } from './utils';
 
+export interface CalendarData {
+    events: EventInput[];
+    options: CalendarOptions;
+}
+
+const emptySlotBundle: Bundle<WithId<Slot>> = { resourceType: 'Bundle', type: 'searchset', entry: [] };
+
 export function useCalendarPage<R extends WithId<Resource>>(
-    resourceType: R['resourceType'],
-    extractPrimaryResources: ((bundle: Bundle) => R[]) | undefined,
+    props: ResourceCalendarPageProps<R>,
     filterValues: ColumnFilterValue[],
-    defaultSearchParams: SearchParams,
-    event: ResourceCalendarPageProps<R>['event'],
-    slot: ResourceCalendarPageProps<R>['slot'],
-    setSelectedFilterValues: ResourceCalendarPageProps<R>['setSelectedFilterValues'],
 ) {
-    const [selectedDates, setSelectedDates] = useState<SearchParams>(defaultSelectedDates);
-    const { eventSearchParams, slotSearchParams, overallSearchParams } = calculateSearchParams<R>(
-        useDebounce(filterValues, 300),
-        defaultSearchParams,
-        selectedDates,
-        event?.searchParamsMapping ?? {},
+    const { resourceType, extractPrimaryResources, searchParams, event, slot, getCalendarOptions } = props;
+    const { setSelectedFilterValues } = props;
+
+    const debouncedFilterValues = useDebounce(filterValues, 300);
+    const filtersKey = JSON.stringify(debouncedFilterValues);
+    const filters = useMemo(() => buildFilterContext(debouncedFilterValues), [filtersKey]);
+
+    useEffect(() => {
+        setSelectedFilterValues?.(debouncedFilterValues);
+    }, [filtersKey]);
+
+    const [selection, setSelection] = useState<CalendarSelection>(getDefaultSelection);
+    const { eventSearchParams, slotSearchParams } = calculateSearchParams(
+        debouncedFilterValues,
+        searchParams ?? {},
+        getDateSearchParams(selection),
+        event.searchParamsMapping ?? {},
         slot?.searchParamsMapping ?? {},
-        setSelectedFilterValues,
     );
-    const { eventCreate, eventShow, eventEdit, questionnaireActions } = useCalendarEvents<R>(
-        event.actions,
-        overallSearchParams,
-    );
+    const { eventCreate, eventShow, eventEdit, questionnaireActions } = useCalendarEvents<R>(event.actions);
+
     const [resourceResponse, resourceManager] = useService(
         async () => getMainResources<R>(resourceType, eventSearchParams),
         [JSON.stringify(eventSearchParams)],
     );
-    const [slotResourceResponse, slotPagerManager] = useService(
-        async () => getSlots(slot?.operationUrl, slotSearchParams),
-        [JSON.stringify(slotSearchParams)],
+    const [slotResourceResponse, slotManager] = useService(
+        async () => (slot ? getSlots(slot.operationUrl, slotSearchParams) : success(emptySlotBundle)),
+        [JSON.stringify(slotSearchParams), Boolean(slot)],
+    );
+    const [calendarOptionsResponse] = useService(
+        async () => (getCalendarOptions ? getCalendarOptions(filters) : success({})),
+        [JSON.stringify(filters.values)],
     );
     const reload = () => {
         resourceManager.reload();
-        slotPagerManager.softReloadAsync();
+        slotManager.reload();
     };
+
     const extractPrimaryResourcesMemoized = useMemo(
         () => extractPrimaryResources ?? extractPrimaryResourcesFactory(resourceType),
         [resourceType, extractPrimaryResources],
     );
-    const eventResponse = useMemo(
-        () => prepareEvents<R>(resourceResponse, slotResourceResponse, extractPrimaryResourcesMemoized, event, slot),
-        [resourceResponse, slotResourceResponse],
-    );
-    const resourceToShowOrEdit = useMemo(
-        () => prepareResourceToShowOrEdit(eventShow, eventCreate, eventEdit),
-        [eventShow, eventCreate, eventEdit],
-    );
-    const defaultEventQuetionnaireActionProps = useMemo(
-        () => defaultEventQuestionnaireProps<R>(reload, resourceToShowOrEdit),
-        [resourceToShowOrEdit],
-    );
-    const handleSelectedDates = (dateInfo: { startStr: string; endStr: string }) =>
-        setSelectedDates({
-            calendarStart: `ge${formatFHIRDate(parseFHIRDate(dateInfo.startStr))}`,
-            calendarEnd: `le${formatFHIRDate(parseFHIRDate(dateInfo.endStr))}`,
-        });
+    const calendarResponse: RemoteData<CalendarData> = useMemo(() => {
+        const eventsResponse = mapSuccess(
+            prepareEvents<R>(resourceResponse, slotResourceResponse, extractPrimaryResourcesMemoized, event, slot),
+            ({ recordResponse, slotRecordResponse }) => [...recordResponse, ...slotRecordResponse],
+        );
+
+        return sequenceMap({ events: eventsResponse, options: calendarOptionsResponse });
+    }, [resourceResponse, slotResourceResponse, calendarOptionsResponse]);
+    const lastCalendarData = useLastSuccess(calendarResponse);
 
     return {
-        eventResponse,
+        calendarResponse,
+        lastCalendarData,
+        filters,
+        selection,
+        setSelection,
         reload,
         eventCreate,
         eventShow,
         eventEdit,
         questionnaireActions,
-        defaultEventQuetionnaireActionProps,
-        handleSelectedDates,
-        selectedDates,
     };
+}
+
+/**
+ * Keeps the data of the last successful response, so the calendar is not unmounted while it reloads
+ */
+function useLastSuccess<T>(response: RemoteData<T>): T | undefined {
+    const lastSuccess = useRef<T | undefined>(undefined);
+
+    if (isSuccess(response)) {
+        lastSuccess.current = response.data;
+    }
+
+    return lastSuccess.current;
 }

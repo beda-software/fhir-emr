@@ -1,60 +1,45 @@
-import { DateSelectArg, EventClickArg } from '@fullcalendar/core';
+import { DateSelectArg, EventClickArg, EventInput } from '@fullcalendar/core';
+import { t } from '@lingui/macro';
 import { Button } from 'antd';
 import { Bundle, Resource, Slot } from 'fhir/r4b';
+import moment from 'moment';
 import React, { useMemo, useState, useCallback } from 'react';
 
-import { formatFHIRDateTime } from 'aidbox-react/lib/utils/date';
-
-import { extractBundleResources, SearchParams, WithId, formatFHIRDate } from '@beda.software/fhir-react';
+import { extractBundleResources, formatFHIRDateTime, SearchParams, WithId } from '@beda.software/fhir-react';
 import { mapSuccess, sequenceMap, RemoteData } from '@beda.software/remote-data';
 
 import { ColumnFilterValue } from 'src/components/SearchBar/types';
 import { getSearchBarColumnFilterValue } from 'src/components/SearchBar/utils';
 
-import {
-    NewEventData,
-    ResourceCalendarPageProps,
-    EventColorMapping,
-    SearchParamsMappingType,
-    EventCreateType,
-    EventShowType,
-    EventEditType,
-} from './types';
+import { CalendarSelection, ResourceCalendarPageProps, EventColorMapping, SearchParamsMappingType } from './types';
+import { QuestionnaireActionType } from '../ResourceListPage/actions';
 import { ResourceContext } from '../types';
 
 export function resourceToCTX<R extends WithId<Resource>>(resource: R, bundle: Bundle<R>): ResourceContext<R> {
-    const resourceData = resource as R;
-    const bundleData = bundle as Bundle;
-    return {
-        resource: resourceData,
-        bundle: bundleData,
-    };
+    return { resource, bundle: bundle as Bundle };
 }
 
+type SearchParamValue = string | number | boolean;
+
+/**
+ * Keys mapped to the same parameter are sent as a repeated parameter (AND), not joined with a comma (OR)
+ */
 export function searchParamsMapping(searchParams: SearchParams, mapping?: SearchParamsMappingType): SearchParams {
-    if (!mapping) {
-        return {};
-    }
+    const result: Record<string, SearchParamValue[]> = {};
 
-    const result: Record<string, string> = {};
-
-    for (const [mappingKey, actualKey] of Object.entries(mapping)) {
+    for (const [mappingKey, actualKey] of Object.entries(mapping ?? {})) {
         const value = searchParams[mappingKey];
 
         if (value === undefined) {
             continue;
         }
 
-        const newValue = Array.isArray(value) ? value.map((v) => v.toString()).join(',') : value.toString();
-
-        if (result[actualKey] !== undefined) {
-            result[actualKey] += `,${newValue}`;
-        } else {
-            result[actualKey] = newValue;
-        }
+        result[actualKey] = [...(result[actualKey] ?? []), ...(Array.isArray(value) ? value : [value])];
     }
 
-    return result;
+    return Object.fromEntries(
+        Object.entries(result).map(([key, values]) => [key, values.length === 1 ? values[0]! : values]),
+    ) as SearchParams;
 }
 
 function getBackgroundColor<R extends Resource>(
@@ -71,31 +56,39 @@ function getBackgroundColor<R extends Resource>(
     return targetValue ? colorMapping[targetValue] : undefined;
 }
 
-export function calculateEvents<R extends Resource>(
+export function calculateEvents<R extends WithId<Resource>>(
     data: ResourceContext<R>[],
     event: ResourceCalendarPageProps<R>['event'],
-) {
-    const { eventColorMapping } = event;
+): EventInput[] {
+    const { eventColorMapping, getEventProps } = event;
     const { titleExpression, startExpression, endExpression } = event.data;
 
-    return data.map((ctx) => ({
-        id: ctx.resource.id,
-        title: titleExpression(ctx),
-        start: startExpression(ctx),
-        end: endExpression(ctx),
-        fullResource: ctx.resource,
-        eventStart: startExpression(ctx),
-        eventEnd: endExpression(ctx),
-        backgroundColor: getBackgroundColor<R>(ctx.resource, eventColorMapping),
-    }));
+    return data.map((ctx) => {
+        const { extendedProps, ...eventProps } = getEventProps?.(ctx) ?? {};
+
+        return {
+            id: ctx.resource.id,
+            title: titleExpression(ctx),
+            start: startExpression(ctx),
+            end: endExpression(ctx),
+            backgroundColor: getBackgroundColor<R>(ctx.resource, eventColorMapping),
+            ...eventProps,
+            extendedProps: {
+                record: ctx,
+                eventStart: startExpression(ctx),
+                eventEnd: endExpression(ctx),
+                ...extendedProps,
+            },
+        };
+    });
 }
 
 export function calculateSlots<R extends Resource>(
     data: ResourceContext<Slot>[],
     slot: ResourceCalendarPageProps<R>['slot'],
-) {
+): EventInput[] {
     if (!slot) {
-        return undefined;
+        return [];
     }
 
     const { eventColorMapping } = slot;
@@ -105,7 +98,6 @@ export function calculateSlots<R extends Resource>(
         start: ctx.resource.start,
         end: ctx.resource.end,
         display: 'background',
-        fullResource: ctx.resource,
         backgroundColor: getBackgroundColor<Slot>(ctx.resource, eventColorMapping),
     }));
 }
@@ -118,7 +110,7 @@ export function extractPrimaryResourcesFactory<R extends Resource>(resourceType:
     };
 }
 
-export function useModal<T = undefined>() {
+export function useModal<T>() {
     const [data, setData] = useState<T | undefined>();
 
     const open = useCallback((value: T) => setData(value), []);
@@ -132,182 +124,131 @@ export function useModal<T = undefined>() {
     };
 }
 
-export function useCalendarEvents<R extends Resource>(
+function withModalProps(
+    action: QuestionnaireActionType,
+    modalProps: NonNullable<NonNullable<QuestionnaireActionType['extra']>['modalProps']>,
+): QuestionnaireActionType {
+    return {
+        ...action,
+        extra: { ...action.extra, modalProps: { ...action.extra?.modalProps, ...modalProps } },
+    };
+}
+
+export function useCalendarEvents<R extends WithId<Resource>>(
     calendarEventActions: ResourceCalendarPageProps<R>['event']['actions'],
-    searchParams: SearchParams,
 ) {
     const { create, show, edit } = calendarEventActions;
-    const newEventModal = useModal<NewEventData>();
-    const eventDetailsModal = useModal<EventClickArg['event']>();
-    const editEventModal = useModal<string>();
+    const newEventModal = useModal<CalendarSelection>();
+    const eventDetailsModal = useModal<ResourceContext<R>>();
+    const editEventModal = useModal<ResourceContext<R>>();
 
-    const updatedCalendarEventDetails = useMemo(
-        () => ({
-            ...show,
-            extra: {
-                modalProps: {
-                    title: show.title,
-                    open: eventDetailsModal.isOpen,
-                    onCancel: eventDetailsModal.close,
-                    footer: [
-                        React.createElement(
-                            Button,
-                            {
-                                key: 'edit',
-                                type: 'primary',
-                                onClick: () => {
-                                    editEventModal.open(eventDetailsModal?.data?.extendedProps?.fullResource);
-                                    eventDetailsModal.close();
-                                },
+    const showAction = useMemo(
+        () =>
+            withModalProps(show, {
+                title: show.title,
+                open: eventDetailsModal.isOpen,
+                onCancel: eventDetailsModal.close,
+                footer: [
+                    React.createElement(
+                        Button,
+                        {
+                            key: 'edit',
+                            type: 'primary',
+                            onClick: () => {
+                                if (eventDetailsModal.data) {
+                                    editEventModal.open(eventDetailsModal.data);
+                                }
+                                eventDetailsModal.close();
                             },
-                            'Edit',
-                        ),
-                    ],
-                },
-            },
-        }),
-        [show, eventDetailsModal.isOpen, eventDetailsModal.close],
+                        },
+                        t`Edit`,
+                    ),
+                ],
+            }),
+        [show, eventDetailsModal.isOpen, eventDetailsModal.data, eventDetailsModal.close, editEventModal.open],
     );
 
-    const updatedCalendarEventCreate = useMemo(
-        () => ({
-            ...create,
-            extra: {
-                modalProps: {
-                    title: create.title,
-                    open: newEventModal.isOpen,
-                    onCancel: newEventModal.close,
-                },
-            },
-        }),
+    const createAction = useMemo(
+        () =>
+            withModalProps(create, { title: create.title, open: newEventModal.isOpen, onCancel: newEventModal.close }),
         [create, newEventModal.isOpen, newEventModal.close],
     );
 
-    const updatedCalendarEventEdit = useMemo(
-        () => ({
-            ...edit,
-            extra: {
-                modalProps: {
-                    title: edit.title,
-                    open: editEventModal.isOpen,
-                    onCancel: editEventModal.close,
-                },
-            },
-        }),
+    const editAction = useMemo(
+        () => withModalProps(edit, { title: edit.title, open: editEventModal.isOpen, onCancel: editEventModal.close }),
         [edit, editEventModal.isOpen, editEventModal.close],
     );
 
     return {
         eventCreate: {
-            modalOpen: (args: DateSelectArg) =>
-                newEventModal.open({ start: args.start, end: args.end, searchParams: searchParams }),
+            modalOpen: (args: DateSelectArg) => newEventModal.open({ start: args.start, end: args.end }),
             modalClose: newEventModal.close,
-            show: newEventModal.isOpen,
             data: newEventModal.data,
         },
         eventShow: {
-            modalOpen: (e: EventClickArg) => eventDetailsModal.open(e.event),
+            modalOpen: (e: EventClickArg) => {
+                const record: ResourceContext<R> | undefined = e.event.extendedProps.record;
+                if (record) {
+                    eventDetailsModal.open(record);
+                }
+            },
             modalClose: eventDetailsModal.close,
-            show: eventDetailsModal.isOpen,
             data: eventDetailsModal.data,
         },
         eventEdit: {
-            modalOpen: (id: string) => editEventModal.open(id),
             modalClose: editEventModal.close,
-            show: editEventModal.isOpen,
             data: editEventModal.data,
         },
         questionnaireActions: {
-            show: updatedCalendarEventDetails,
-            create: updatedCalendarEventCreate,
-            edit: updatedCalendarEventEdit,
+            show: showAction,
+            create: createAction,
+            edit: editAction,
         },
     };
 }
 
-export const defaultSelectedDates = {
-    calendarStart: formatFHIRDate(new Date()),
-    calendarEnd: formatFHIRDate(new Date()),
-};
+export function getDefaultSelection(): CalendarSelection {
+    const start = moment().startOf('day');
 
-export function calculateSearchParams<R extends WithId<Resource>>(
+    return { start: start.toDate(), end: start.clone().add(1, 'day').toDate() };
+}
+
+/** FullCalendar's range end is exclusive, hence `lt` */
+export function getDateSearchParams(selection: CalendarSelection): SearchParams {
+    return {
+        calendarStart: `ge${formatFHIRDateTime(selection.start)}`,
+        calendarEnd: `lt${formatFHIRDateTime(selection.end)}`,
+    };
+}
+
+/**
+ * The page's own search params are sent as is for events; filters and dates go through each mapping.
+ * Slots get only their mapping, since the page's search params are for the main resource.
+ */
+export function calculateSearchParams(
     filterValues: ColumnFilterValue[],
     defaultSearchParams: SearchParams,
-    selectedDates: SearchParams,
+    dateSearchParams: SearchParams,
     eventMapping: SearchParamsMappingType,
     slotMapping: SearchParamsMappingType,
-    setSelectedFilterValues: ResourceCalendarPageProps<R>['setSelectedFilterValues'],
 ) {
-    setSelectedFilterValues?.(filterValues);
-
-    const searchBarSearchParams = {
-        ...Object.fromEntries(
-            filterValues.map((filterValue) => [
-                filterValue.column.searchParam ?? filterValue.column.id,
-                getSearchBarColumnFilterValue(filterValue),
-            ]),
-        ),
-    };
-    const overallSearchParams = {
-        ...searchBarSearchParams,
-        ...defaultSearchParams,
-        ...selectedDates,
-    };
+    const searchBarSearchParams = Object.fromEntries(
+        filterValues.map((filterValue) => [
+            filterValue.column.searchParam ?? filterValue.column.id,
+            getSearchBarColumnFilterValue(filterValue),
+        ]),
+    );
+    const mappableSearchParams = { ...searchBarSearchParams, ...dateSearchParams };
 
     return {
-        eventSearchParams: searchParamsMapping(overallSearchParams, eventMapping),
-        slotSearchParams: searchParamsMapping(overallSearchParams, slotMapping),
-        overallSearchParams,
-    };
-}
-
-export function prepareResourceToShowOrEdit(
-    eventShow: EventShowType,
-    eventCreate: EventCreateType,
-    eventEdit: EventEditType,
-) {
-    if (eventCreate.data) {
-        const searchParams = eventCreate.data.searchParams;
-        const extensions = Object.keys(searchParams).flatMap((spKey) => {
-            const value = searchParams[spKey];
-            if (value === undefined) {
-                return [];
-            } else {
-                if (typeof value === 'string') {
-                    const result = value?.split('/')?.[1] || value;
-                    return [
-                        {
-                            url: `ext:${spKey}`,
-                            valueString: result,
-                        },
-                    ];
-                }
-            }
-        });
-
-        const appointmentData = {
-            resourceType: 'Appointment',
-            start: formatFHIRDateTime(eventCreate.data.start),
-            extension: extensions,
-        };
-
-        return appointmentData;
-    }
-
-    return eventShow.data?.extendedProps?.fullResource || eventEdit.data;
-}
-
-export function defaultEventQuestionnaireProps<R extends Resource>(reload: () => void, resourceToShowOrEdit: any) {
-    return {
-        reload: reload,
-        defaultLaunchContext: [],
-        resource: resourceToShowOrEdit ? (resourceToShowOrEdit as R) : ({ resourceType: 'Appointment' } as R),
+        eventSearchParams: { ...defaultSearchParams, ...searchParamsMapping(mappableSearchParams, eventMapping) },
+        slotSearchParams: searchParamsMapping(mappableSearchParams, slotMapping),
     };
 }
 
 export function prepareEvents<R extends WithId<Resource>>(
-    resourceResponse: RemoteData<Bundle<WithId<R>>, any>,
-    slotResourceResponse: RemoteData<Bundle<WithId<Slot>>, any>,
+    resourceResponse: RemoteData<Bundle<WithId<R>>>,
+    slotResourceResponse: RemoteData<Bundle<WithId<Slot>>>,
     extractPrimaryResources: (bundle: Bundle) => R[],
     event: ResourceCalendarPageProps<R>['event'],
     slot: ResourceCalendarPageProps<R>['slot'],

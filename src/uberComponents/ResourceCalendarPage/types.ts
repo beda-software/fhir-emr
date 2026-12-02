@@ -1,18 +1,17 @@
-import { DateSelectArg, EventClickArg, CalendarOptions } from '@fullcalendar/core';
-import { Resource, Slot } from 'fhir/r4b';
+import { CalendarOptions, EventInput } from '@fullcalendar/core';
+import { ParametersParameter, Resource, Slot } from 'fhir/r4b';
 
-import { SearchParams } from '@beda.software/fhir-react';
+import { RemoteDataResult } from '@beda.software/remote-data';
 
-import { ColumnFilterValue } from 'src/components/SearchBar/types';
+import { ColumnFilterValue, FilterContext } from 'src/components/SearchBar/types';
 
 import { WebExtra, QuestionnaireActionType } from '../ResourceListPage/actions';
 import { ResourceListBaseProps } from '../ResourceListPage/types';
-import { TypedFHIRPathExpression } from '../types';
+import { ResourceContext, TypedFHIRPathExpression } from '../types';
 
-export interface NewEventData {
+export interface CalendarSelection {
     start: Date;
     end: Date;
-    searchParams: SearchParams;
 }
 
 type ResourceColorMapping<R extends Resource> = {
@@ -23,7 +22,10 @@ type ResourceColorMapping<R extends Resource> = {
 
 export type EventColorMapping<R extends Resource> = ResourceColorMapping<R> | undefined;
 
+/** Maps a filter `searchParam` (or `calendarStart` / `calendarEnd`) to the search parameter sent to the server */
 export type SearchParamsMappingType = Record<string, string>;
+
+export type RecordActionKind = 'show' | 'edit';
 
 export type ResourceCalendarPageProps<R extends Resource> = ResourceListBaseProps<R, WebExtra> & {
     headerTitle: string;
@@ -40,6 +42,15 @@ export type ResourceCalendarPageProps<R extends Resource> = ResourceListBaseProp
             edit: QuestionnaireActionType;
         };
         searchParamsMapping?: SearchParamsMappingType;
+        /** Launch context for the create questionnaire; without it only `defaultLaunchContext` is passed */
+        getCreateLaunchContext?: (args: {
+            selection: CalendarSelection;
+            filters: FilterContext;
+        }) => Promise<RemoteDataResult<ParametersParameter[]>>;
+        /** Launch context for the show and edit questionnaires; defaults to the resource under its resource type */
+        getRecordLaunchContext?: (record: ResourceContext<R>, kind: RecordActionKind) => ParametersParameter[];
+        /** Extra FullCalendar event properties, e.g. `classNames` or `extendedProps` */
+        getEventProps?: (record: ResourceContext<R>) => Partial<EventInput>;
     };
     slot?: {
         operationUrl?: string;
@@ -47,26 +58,7 @@ export type ResourceCalendarPageProps<R extends Resource> = ResourceListBaseProp
         eventColorMapping?: ResourceColorMapping<Slot>;
     };
     calendarOptions?: CalendarOptions;
+    /** Calendar options that depend on the filters (e.g. business hours); merged over `calendarOptions` */
+    getCalendarOptions?: (filters: FilterContext) => Promise<RemoteDataResult<CalendarOptions>>;
     setSelectedFilterValues?: (val: ColumnFilterValue[] | undefined) => void;
-};
-
-export type EventCreateType = {
-    modalOpen: (args: DateSelectArg) => void;
-    modalClose: () => void;
-    show: boolean;
-    data: NewEventData | undefined;
-};
-
-export type EventShowType = {
-    modalOpen: (e: EventClickArg) => void;
-    modalClose: () => void;
-    show: boolean;
-    data: EventClickArg['event'] | undefined;
-};
-
-export type EventEditType = {
-    modalOpen: (id: string) => void;
-    modalClose: () => void;
-    show: boolean;
-    data: string | undefined;
 };
