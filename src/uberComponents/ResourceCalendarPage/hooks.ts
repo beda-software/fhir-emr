@@ -36,12 +36,16 @@ export function useCalendarPage<R extends WithId<Resource>>(
     const { setSelectedFilterValues } = props;
 
     const debouncedFilterValues = useDebounce(filterValues, 300);
+    // Filter values are new objects on every render; keyed on their JSON, so these change only when a value does
     const filtersKey = JSON.stringify(debouncedFilterValues);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     const filters = useMemo(() => buildFilterContext(debouncedFilterValues), [filtersKey]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     const filtersLaunchContext = useMemo(() => getFiltersLaunchContext(debouncedFilterValues), [filtersKey]);
 
     useEffect(() => {
         setSelectedFilterValues?.(debouncedFilterValues);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [filtersKey]);
 
     const [selection, setSelection] = useState<CalendarSelection>(getDefaultSelection);
@@ -82,7 +86,7 @@ export function useCalendarPage<R extends WithId<Resource>>(
         );
 
         return sequenceMap({ events: eventsResponse, options: calendarOptionsResponse });
-    }, [resourceResponse, slotResourceResponse, calendarOptionsResponse]);
+    }, [resourceResponse, slotResourceResponse, calendarOptionsResponse, extractPrimaryResourcesMemoized, event, slot]);
     const lastCalendarData = useLastSuccess(calendarResponse);
 
     return {

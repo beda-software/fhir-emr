@@ -156,13 +156,15 @@ export function useCalendarEvents<R extends WithId<Resource>>(
     const newEventModal = useModal<CalendarSelection>();
     const eventDetailsModal = useModal<RecordType<R>>();
     const editEventModal = useModal<RecordType<R>>();
+    const { isOpen: isDetailsOpen, data: details, close: closeDetails } = eventDetailsModal;
+    const { open: openEdit } = editEventModal;
 
     const showAction = useMemo(
         () =>
             withModalProps(show, {
                 title: show.title,
-                open: eventDetailsModal.isOpen,
-                onCancel: eventDetailsModal.close,
+                open: isDetailsOpen,
+                onCancel: closeDetails,
                 footer: [
                     React.createElement(
                         Button,
@@ -170,17 +172,17 @@ export function useCalendarEvents<R extends WithId<Resource>>(
                             key: 'edit',
                             type: 'primary',
                             onClick: () => {
-                                if (eventDetailsModal.data) {
-                                    editEventModal.open(eventDetailsModal.data);
+                                if (details) {
+                                    openEdit(details);
                                 }
-                                eventDetailsModal.close();
+                                closeDetails();
                             },
                         },
                         t`Edit`,
                     ),
                 ],
             }),
-        [show, eventDetailsModal.isOpen, eventDetailsModal.data, eventDetailsModal.close, editEventModal.open],
+        [show, isDetailsOpen, details, closeDetails, openEdit],
     );
 
     const createAction = useMemo(

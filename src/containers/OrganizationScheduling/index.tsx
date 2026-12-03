@@ -1,11 +1,13 @@
 import { t } from '@lingui/macro';
 import { Appointment } from 'fhir/r4b';
+import { useMemo } from 'react';
 
 import { WithId } from '@beda.software/fhir-react';
 
 import { SearchBarColumnType } from 'src/components/SearchBar/types';
 import { inMemorySaveService } from 'src/hooks';
 import { questionnaireAction, ResourceCalendarPage } from 'src/uberComponents/ResourceCalendarPage';
+import { ResourceCalendarPageContentProps } from 'src/uberComponents/ResourceCalendarPage/types';
 import { practitionerRoleDoctor } from 'src/utils/constants';
 
 import { AppointmentBubble } from './AppointmentBubble';
@@ -20,8 +22,23 @@ import {
 } from './utils';
 
 const saveInMemory = { qrfProps: { questionnaireResponseSaveService: inMemorySaveService } };
+const calendarOptions = { eventContent: AppointmentBubble };
 
 export function OrganizationScheduling() {
+    const event = useMemo<ResourceCalendarPageContentProps<WithId<Appointment>>['event']>(
+        () => ({
+            data: appointmentEventData,
+            getEventProps: getAppointmentEventProps,
+            searchParamsMapping: { actor: 'actor', calendarStart: 'date', calendarEnd: 'date' },
+            actions: {
+                show: questionnaireAction(t`Appointment`, 'encounter-create-from-appointment'),
+                create: questionnaireAction(t`New Appointment`, 'new-appointment-prefilled', { extra: saveInMemory }),
+                edit: questionnaireAction(t`Edit Appointment`, 'edit-appointment', { extra: saveInMemory }),
+            },
+        }),
+        [],
+    );
+
     return (
         <ResourceCalendarPage<WithId<Appointment>>
             resourceType="Appointment"
@@ -57,21 +74,10 @@ export function OrganizationScheduling() {
                     },
                 ];
             }}
-            event={{
-                data: appointmentEventData,
-                getEventProps: getAppointmentEventProps,
-                searchParamsMapping: { actor: 'actor', calendarStart: 'date', calendarEnd: 'date' },
-                actions: {
-                    show: questionnaireAction(t`Appointment`, 'encounter-create-from-appointment'),
-                    create: questionnaireAction(t`New Appointment`, 'new-appointment-prefilled', {
-                        extra: saveInMemory,
-                    }),
-                    edit: questionnaireAction(t`Edit Appointment`, 'edit-appointment', { extra: saveInMemory }),
-                },
-            }}
+            event={event}
             getClinicalContext={getClinicalContext}
             getCalendarOptions={loadCalendarOptions}
-            calendarOptions={{ eventContent: AppointmentBubble }}
+            calendarOptions={calendarOptions}
         />
     );
 }

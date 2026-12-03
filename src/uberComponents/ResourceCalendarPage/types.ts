@@ -25,6 +25,7 @@ export type EventColorMapping<R extends Resource> = ResourceColorMapping<R> | un
 export type SearchParamsMappingType = Record<string, string>;
 
 export type ResourceCalendarPageContentProps<R extends Resource> = ResourceListBaseProps<R, WebExtra> & {
+    /** Keep it stable (e.g. `useMemo`): a new object rebuilds every event, like new table columns re-render a table */
     event: {
         data: {
             startExpression: (record: RecordType<R>) => string;
@@ -46,6 +47,7 @@ export type ResourceCalendarPageContentProps<R extends Resource> = ResourceListB
         /** Extra FullCalendar event properties, e.g. `classNames` or `extendedProps` */
         getEventProps?: (record: RecordType<R>) => Partial<EventInput>;
     };
+    /** Keep it stable, like `event` */
     slot?: {
         operationUrl?: string;
         searchParamsMapping?: SearchParamsMappingType;
