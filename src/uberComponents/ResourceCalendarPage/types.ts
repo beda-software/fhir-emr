@@ -37,11 +37,14 @@ export type ResourceCalendarPageContentProps<R extends Resource> = ResourceListB
          * Each questionnaire gets `defaultLaunchContext`, the clinical context, and `filters` (Parameters).
          * Show and edit get `getClinicalContext(record)`; create gets `getClinicalContext(undefined)`
          * and `selection` (Parameters with `start` and `end`).
+         *
+         * The details modal's footer shows `getRecordActions(record)` when given (a submit or `reload` closes the
+         * details), otherwise an Edit button that opens `edit`.
          */
         actions: {
             show: QuestionnaireActionType;
             create: QuestionnaireActionType;
-            edit: QuestionnaireActionType;
+            edit?: QuestionnaireActionType;
         };
         searchParamsMapping?: SearchParamsMappingType;
         /** Extra FullCalendar event properties, e.g. `classNames` or `extendedProps` */

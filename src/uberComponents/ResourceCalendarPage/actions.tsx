@@ -1,4 +1,5 @@
 import { ParametersParameter } from 'fhir/r4b';
+import { ReactNode } from 'react';
 
 import { Modal } from '../../components/Modal';
 import { QuestionnaireActionForm, QuestionnaireActionType } from '../ResourceListPage/actions';
@@ -8,12 +9,13 @@ interface CalendarEventQuestionnaireActionProps {
     launchContext: ParametersParameter[];
     reload: () => void;
     readOnly?: boolean;
+    footer?: ReactNode;
 }
 
 /** A questionnaire action in a modal opened from the calendar; `modalProps` (open, onCancel) come from the page */
 export function CalendarEventQuestionnaireAction(props: CalendarEventQuestionnaireActionProps) {
-    const { action, launchContext, reload, readOnly } = props;
-    const modalProps = { footer: null, destroyOnClose: true, ...action.extra?.modalProps };
+    const { action, launchContext, reload, readOnly, footer = null } = props;
+    const modalProps = { footer, destroyOnClose: true, ...action.extra?.modalProps };
     const close = modalProps.onCancel as (() => void) | undefined;
 
     return (

@@ -1,9 +1,7 @@
 import { DateSelectArg, EventClickArg, EventInput } from '@fullcalendar/core';
-import { t } from '@lingui/macro';
-import { Button } from 'antd';
 import { Bundle, Coding, ParametersParameter, Resource, Slot } from 'fhir/r4b';
 import moment from 'moment';
-import React, { useMemo, useState, useCallback } from 'react';
+import { useMemo, useState, useCallback } from 'react';
 
 import {
     extractBundleResources,
@@ -156,33 +154,15 @@ export function useCalendarEvents<R extends WithId<Resource>>(
     const newEventModal = useModal<CalendarSelection>();
     const eventDetailsModal = useModal<RecordType<R>>();
     const editEventModal = useModal<RecordType<R>>();
-    const { isOpen: isDetailsOpen, data: details, close: closeDetails } = eventDetailsModal;
-    const { open: openEdit } = editEventModal;
 
     const showAction = useMemo(
         () =>
             withModalProps(show, {
                 title: show.title,
-                open: isDetailsOpen,
-                onCancel: closeDetails,
-                footer: [
-                    React.createElement(
-                        Button,
-                        {
-                            key: 'edit',
-                            type: 'primary',
-                            onClick: () => {
-                                if (details) {
-                                    openEdit(details);
-                                }
-                                closeDetails();
-                            },
-                        },
-                        t`Edit`,
-                    ),
-                ],
+                open: eventDetailsModal.isOpen,
+                onCancel: eventDetailsModal.close,
             }),
-        [show, isDetailsOpen, details, closeDetails, openEdit],
+        [show, eventDetailsModal.isOpen, eventDetailsModal.close],
     );
 
     const createAction = useMemo(
@@ -192,7 +172,14 @@ export function useCalendarEvents<R extends WithId<Resource>>(
     );
 
     const editAction = useMemo(
-        () => withModalProps(edit, { title: edit.title, open: editEventModal.isOpen, onCancel: editEventModal.close }),
+        () =>
+            edit
+                ? withModalProps(edit, {
+                      title: edit.title,
+                      open: editEventModal.isOpen,
+                      onCancel: editEventModal.close,
+                  })
+                : undefined,
         [edit, editEventModal.isOpen, editEventModal.close],
     );
 
@@ -213,6 +200,11 @@ export function useCalendarEvents<R extends WithId<Resource>>(
             data: eventDetailsModal.data,
         },
         eventEdit: {
+            /** Closes the details and opens the edit form for the same record */
+            modalOpen: (record: RecordType<R>) => {
+                eventDetailsModal.close();
+                editEventModal.open(record);
+            },
             modalClose: editEventModal.close,
             data: editEventModal.data,
         },

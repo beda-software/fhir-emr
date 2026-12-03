@@ -8,6 +8,7 @@ import { useStartEncounter } from 'src/containers/PatientDetails/PatientOverview
 export interface StartEncounterProps {
     appointmentId: string;
     onClose?: () => void;
+    disabled?: boolean;
 }
 
 export function StartEncounter(props: StartEncounterProps) {
@@ -23,7 +24,7 @@ export function StartEncounter(props: StartEncounterProps) {
             }}
             type="primary"
             loading={isLoading(response)}
-            disabled={isLoading(response)}
+            disabled={props.disabled || isLoading(response)}
         >
             <Trans>Start the encounter</Trans>
         </Button>

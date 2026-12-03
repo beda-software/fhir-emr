@@ -1,4 +1,5 @@
-import { Spin } from 'antd';
+import { t } from '@lingui/macro';
+import { Button, Spin } from 'antd';
 import { ParametersParameter, Resource } from 'fhir/r4b';
 import React from 'react';
 
@@ -22,6 +23,7 @@ import {
     HeaderQuestionnaireAction,
     isNavigationAction,
     isQuestionnaireAction,
+    RecordAction,
 } from '../ResourceListPage/actions';
 import { RecordType } from '../ResourceListPage/types';
 import { getRecordClinicalContextDefault } from '../ResourceListPage/utils';
@@ -57,7 +59,7 @@ export function ResourceCalendarPageContent<R extends WithId<Resource>>(props: R
 }
 
 function useResourceCalendar<R extends WithId<Resource>>(props: ResourceCalendarPageContentProps<R>) {
-    const { getHeaderActions, getFilters, getClinicalContext, calendarOptions } = props;
+    const { getHeaderActions, getRecordActions, getFilters, getClinicalContext, calendarOptions } = props;
     const defaultLaunchContext = props.defaultLaunchContext ?? [];
     const { columnsFilterValues, onChangeColumnFilter, onResetFilters } = useSearchBar(
         getFilters ? { getFilters } : { columns: [] },
@@ -80,6 +82,35 @@ function useResourceCalendar<R extends WithId<Resource>>(props: ResourceCalendar
         contexts.reduce((merged, context) => mergeLaunchContextParameters(merged, context), defaultLaunchContext);
     const getRecordLaunchContext = (record: RecordType<R>) =>
         withDefaults(getClinicalContext?.(record) ?? getRecordClinicalContextDefault(record), [filtersLaunchContext]);
+
+    const reloadAndCloseDetails = () => {
+        reload();
+        eventShow.modalClose();
+    };
+
+    const renderDetailsFooter = (record: RecordType<R>) => {
+        if (getRecordActions) {
+            return getRecordActions(record, { reload: reloadAndCloseDetails }).map((action, index) => (
+                <RecordAction
+                    key={index}
+                    action={action}
+                    resource={record.resource}
+                    reload={reloadAndCloseDetails}
+                    defaultLaunchContext={getRecordLaunchContext(record)}
+                />
+            ));
+        }
+
+        if (questionnaireActions.edit) {
+            return (
+                <Button type="primary" onClick={() => eventEdit.modalOpen(record)}>
+                    {t`Edit`}
+                </Button>
+            );
+        }
+
+        return null;
+    };
 
     const searchBar = columnsFilterValues.length ? (
         <SearchBar
@@ -143,6 +174,7 @@ function useResourceCalendar<R extends WithId<Resource>>(props: ResourceCalendar
                     launchContext={getRecordLaunchContext(eventShow.data)}
                     reload={reload}
                     readOnly
+                    footer={renderDetailsFooter(eventShow.data)}
                 />
             )}
             {eventCreate.data && (
@@ -156,7 +188,7 @@ function useResourceCalendar<R extends WithId<Resource>>(props: ResourceCalendar
                     reload={reload}
                 />
             )}
-            {eventEdit.data && (
+            {eventEdit.data && questionnaireActions.edit && (
                 <CalendarEventQuestionnaireAction
                     key="edit-questionnaire-action"
                     action={questionnaireActions.edit}

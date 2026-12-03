@@ -5,20 +5,18 @@ import { useCallback, useMemo } from 'react';
 import { WithId } from '@beda.software/fhir-react';
 
 import { AppointmentBubble } from 'src/containers/OrganizationScheduling/AppointmentBubble';
+import { getAppointmentRecordActions, saveInMemory } from 'src/containers/OrganizationScheduling/recordActions';
 import {
     appointmentEventData,
     getAppointmentClinicalContext,
     getAppointmentEventProps,
     toBusinessHours,
 } from 'src/containers/OrganizationScheduling/utils';
-import { inMemorySaveService } from 'src/hooks';
 import { questionnaireAction, ResourceCalendarPageContent } from 'src/uberComponents/ResourceCalendarPage';
 import { ResourceCalendarPageContentProps } from 'src/uberComponents/ResourceCalendarPage/types';
 import { RecordType } from 'src/uberComponents/ResourceListPage/types';
 
 import { S } from './styles';
-
-const saveInMemory = { qrfProps: { questionnaireResponseSaveService: inMemorySaveService } };
 
 interface Props {
     practitionerRole: WithId<PractitionerRole>;
@@ -33,7 +31,6 @@ export function PractitionerScheduling({ practitionerRole }: Props) {
             actions: {
                 show: questionnaireAction(t`Appointment`, 'encounter-create-from-appointment'),
                 create: questionnaireAction(t`New Appointment`, 'new-appointment', { extra: saveInMemory }),
-                edit: questionnaireAction(t`Edit Appointment`, 'edit-appointment', { extra: saveInMemory }),
             },
         }),
         [],
@@ -64,10 +61,12 @@ export function PractitionerScheduling({ practitionerRole }: Props) {
                 searchParams={{
                     actor: `PractitionerRole/${practitionerRole.id}`,
                     _include: ['Appointment:patient'],
+                    _revinclude: 'Encounter:appointment',
                     _count: 1000,
                 }}
                 event={event}
                 getClinicalContext={getClinicalContext}
+                getRecordActions={getAppointmentRecordActions}
                 calendarOptions={calendarOptions}
             />
         </>

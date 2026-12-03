@@ -5,12 +5,12 @@ import { useMemo } from 'react';
 import { WithId } from '@beda.software/fhir-react';
 
 import { SearchBarColumnType } from 'src/components/SearchBar/types';
-import { inMemorySaveService } from 'src/hooks';
 import { questionnaireAction, ResourceCalendarPage } from 'src/uberComponents/ResourceCalendarPage';
 import { ResourceCalendarPageContentProps } from 'src/uberComponents/ResourceCalendarPage/types';
 import { practitionerRoleDoctor } from 'src/utils/constants';
 
 import { AppointmentBubble } from './AppointmentBubble';
+import { getAppointmentRecordActions, saveInMemory } from './recordActions';
 import {
     appointmentEventData,
     getAppointmentEventProps,
@@ -21,7 +21,6 @@ import {
     practitionerRoleFilterId,
 } from './utils';
 
-const saveInMemory = { qrfProps: { questionnaireResponseSaveService: inMemorySaveService } };
 const calendarOptions = { eventContent: AppointmentBubble };
 
 export function OrganizationScheduling() {
@@ -33,7 +32,6 @@ export function OrganizationScheduling() {
             actions: {
                 show: questionnaireAction(t`Appointment`, 'encounter-create-from-appointment'),
                 create: questionnaireAction(t`New Appointment`, 'new-appointment-prefilled', { extra: saveInMemory }),
-                edit: questionnaireAction(t`Edit Appointment`, 'edit-appointment', { extra: saveInMemory }),
             },
         }),
         [],
@@ -45,6 +43,7 @@ export function OrganizationScheduling() {
             headerTitle={t`Scheduling`}
             searchParams={{
                 _include: ['Appointment:patient', 'Appointment:actor:PractitionerRole'],
+                _revinclude: 'Encounter:appointment',
                 _count: 1000,
             }}
             getFilters={({ values }) => {
@@ -76,6 +75,7 @@ export function OrganizationScheduling() {
             }}
             event={event}
             getClinicalContext={getClinicalContext}
+            getRecordActions={getAppointmentRecordActions}
             getCalendarOptions={loadCalendarOptions}
             calendarOptions={calendarOptions}
         />

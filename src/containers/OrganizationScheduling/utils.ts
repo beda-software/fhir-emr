@@ -1,5 +1,5 @@
 import { BusinessHoursInput, CalendarOptions } from '@fullcalendar/core';
-import { Appointment, ParametersParameter, Patient, PractitionerRole } from 'fhir/r4b';
+import { Appointment, Encounter, ParametersParameter, Patient, PractitionerRole } from 'fhir/r4b';
 
 import { extractBundleResources, getIncludedResource, parseFHIRReference, WithId } from '@beda.software/fhir-react';
 import { mapSuccess, RemoteDataResult } from '@beda.software/remote-data';
@@ -79,6 +79,15 @@ export function getClinicalContext(record: RecordType<WithId<Appointment>> | und
         ...getAppointmentClinicalContext(resource),
         ...(practitionerRole ? [{ name: 'practitionerRole', resource: practitionerRole }] : []),
     ];
+}
+
+/** The appointment's encounter, from the record bundle (`_revinclude: 'Encounter:appointment'`) */
+export function getAppointmentEncounter({ resource, bundle }: RecordType<WithId<Appointment>>) {
+    const reference = `Appointment/${resource.id}`;
+
+    return extractBundleResources(bundle).Encounter.find(
+        (encounter) => encounter.appointment?.some((appointment) => appointment.reference === reference),
+    ) as WithId<Encounter> | undefined;
 }
 
 function getAppointmentTitle({ resource, bundle }: RecordType<WithId<Appointment>>) {
