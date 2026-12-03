@@ -96,7 +96,9 @@ function useResourceCalendar<R extends WithId<Resource>>(props: ResourceCalendar
                     <HeaderQuestionnaireAction
                         action={action}
                         reload={reload}
-                        defaultLaunchContext={withDefaults([filtersLaunchContext])}
+                        defaultLaunchContext={withDefaults(getClinicalContext?.(undefined) ?? [], [
+                            filtersLaunchContext,
+                        ])}
                     />
                 </React.Fragment>
             );
@@ -149,7 +151,6 @@ function useResourceCalendar<R extends WithId<Resource>>(props: ResourceCalendar
                         getSelectionLaunchContext(eventCreate.data),
                     ])}
                     reload={reload}
-                    onSuccess={eventCreate.modalClose}
                 />
             )}
             {eventEdit.data && (
@@ -158,7 +159,6 @@ function useResourceCalendar<R extends WithId<Resource>>(props: ResourceCalendar
                     action={questionnaireActions.edit}
                     launchContext={getRecordLaunchContext(eventEdit.data)}
                     reload={reload}
-                    onSuccess={eventEdit.modalClose}
                 />
             )}
         </>
