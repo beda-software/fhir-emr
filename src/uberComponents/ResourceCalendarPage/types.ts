@@ -1,5 +1,5 @@
 import { CalendarOptions, EventInput } from '@fullcalendar/core';
-import { ParametersParameter, Resource, Slot } from 'fhir/r4b';
+import { Resource, Slot } from 'fhir/r4b';
 
 import { RemoteDataResult } from '@beda.software/remote-data';
 
@@ -25,8 +25,6 @@ export type EventColorMapping<R extends Resource> = ResourceColorMapping<R> | un
 /** Maps a filter `searchParam` (or `calendarStart` / `calendarEnd`) to the search parameter sent to the server */
 export type SearchParamsMappingType = Record<string, string>;
 
-export type RecordActionKind = 'show' | 'edit';
-
 export type ResourceCalendarPageProps<R extends Resource> = ResourceListBaseProps<R, WebExtra> & {
     headerTitle: string;
     event: {
@@ -36,19 +34,17 @@ export type ResourceCalendarPageProps<R extends Resource> = ResourceListBaseProp
             titleExpression: TypedFHIRPathExpression<R>;
         };
         eventColorMapping?: ResourceColorMapping<R>;
+        /**
+         * Each questionnaire gets `defaultLaunchContext`, the clinical context, and `filters` (Parameters).
+         * Show and edit get `getClinicalContext(record)`; create gets `getClinicalContext(undefined)`
+         * and `selection` (Parameters with `start` and `end`).
+         */
         actions: {
             show: QuestionnaireActionType;
             create: QuestionnaireActionType;
             edit: QuestionnaireActionType;
         };
         searchParamsMapping?: SearchParamsMappingType;
-        /** Launch context for the create questionnaire; without it only `defaultLaunchContext` is passed */
-        getCreateLaunchContext?: (args: {
-            selection: CalendarSelection;
-            filters: FilterContext;
-        }) => Promise<RemoteDataResult<ParametersParameter[]>>;
-        /** Launch context for the show and edit questionnaires; defaults to the resource under its resource type */
-        getRecordLaunchContext?: (record: ResourceContext<R>, kind: RecordActionKind) => ParametersParameter[];
         /** Extra FullCalendar event properties, e.g. `classNames` or `extendedProps` */
         getEventProps?: (record: ResourceContext<R>) => Partial<EventInput>;
     };

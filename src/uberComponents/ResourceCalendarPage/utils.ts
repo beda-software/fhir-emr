@@ -1,14 +1,29 @@
 import { DateSelectArg, EventClickArg, EventInput } from '@fullcalendar/core';
 import { t } from '@lingui/macro';
 import { Button } from 'antd';
-import { Bundle, Resource, Slot } from 'fhir/r4b';
+import { Bundle, Coding, ParametersParameter, Resource, Slot } from 'fhir/r4b';
 import moment from 'moment';
 import React, { useMemo, useState, useCallback } from 'react';
 
-import { extractBundleResources, formatFHIRDateTime, SearchParams, WithId } from '@beda.software/fhir-react';
+import {
+    extractBundleResources,
+    formatFHIRDate,
+    formatFHIRDateTime,
+    SearchParams,
+    WithId,
+} from '@beda.software/fhir-react';
 import { mapSuccess, sequenceMap, RemoteData } from '@beda.software/remote-data';
 
-import { ColumnFilterValue } from 'src/components/SearchBar/types';
+import {
+    ColumnFilterValue,
+    isChoiceColumnFilterValue,
+    isDateColumnFilterValue,
+    isReferenceColumnFilterValue,
+    isSingleDateColumnFilterValue,
+    isSolidChoiceColumnFilterValue,
+    isSplitStringColumnFilterValue,
+    isStringColumnFilterValue,
+} from 'src/components/SearchBar/types';
 import { getSearchBarColumnFilterValue } from 'src/components/SearchBar/utils';
 
 import { CalendarSelection, ResourceCalendarPageProps, EventColorMapping, SearchParamsMappingType } from './types';
@@ -267,4 +282,73 @@ export function prepareEvents<R extends WithId<Resource>>(
             return calculateSlots(contexts, slot);
         }),
     });
+}
+
+function toCoding({ system, code, display }: Coding): Coding {
+    return { system, code, display };
+}
+
+function getFilterParameters(filterValue: ColumnFilterValue): ParametersParameter[] {
+    const name = filterValue.column.id;
+
+    if (isReferenceColumnFilterValue(filterValue)) {
+        return filterValue.value ? [{ name, valueReference: filterValue.value.value.Reference }] : [];
+    }
+
+    if (isStringColumnFilterValue(filterValue) || isSplitStringColumnFilterValue(filterValue)) {
+        return filterValue.value ? [{ name, valueString: filterValue.value }] : [];
+    }
+
+    if (isChoiceColumnFilterValue(filterValue)) {
+        return (filterValue.value ?? []).map((option) => ({ name, valueCoding: toCoding(option.value.Coding) }));
+    }
+
+    if (isSolidChoiceColumnFilterValue(filterValue)) {
+        return (filterValue.value ?? []).map((coding) => ({ name, valueCoding: toCoding(coding) }));
+    }
+
+    if (isSingleDateColumnFilterValue(filterValue)) {
+        return filterValue.value ? [{ name, valueDate: formatFHIRDate(filterValue.value) }] : [];
+    }
+
+    if (isDateColumnFilterValue(filterValue)) {
+        return filterValue.value
+            ? [
+                  {
+                      name,
+                      valuePeriod: {
+                          start: formatFHIRDateTime(filterValue.value[0]),
+                          end: formatFHIRDateTime(filterValue.value[1]),
+                      },
+                  },
+              ]
+            : [];
+    }
+
+    return [];
+}
+
+/**
+ * The search bar filters as a `filters` Parameters resource, one part per value named by the filter id.
+ * Always present, so questionnaires can declare it in their launch context.
+ */
+export function getFiltersLaunchContext(filterValues: ColumnFilterValue[]): ParametersParameter {
+    return {
+        name: 'filters',
+        resource: { resourceType: 'Parameters', parameter: filterValues.flatMap(getFilterParameters) },
+    };
+}
+
+/** The selected calendar range as a `selection` Parameters resource with `start` and `end` */
+export function getSelectionLaunchContext(selection: CalendarSelection): ParametersParameter {
+    return {
+        name: 'selection',
+        resource: {
+            resourceType: 'Parameters',
+            parameter: [
+                { name: 'start', valueDateTime: formatFHIRDateTime(selection.start) },
+                { name: 'end', valueDateTime: formatFHIRDateTime(selection.end) },
+            ],
+        },
+    };
 }

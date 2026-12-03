@@ -10,11 +10,10 @@ import { practitionerRoleDoctor } from 'src/utils/constants';
 
 import {
     getAppointmentTitle,
-    getRecordLaunchContext,
+    getClinicalContext,
     getReferenceId,
     healthcareServiceFilterId,
     loadCalendarOptions,
-    loadCreateLaunchContext,
     practitionerRoleFilterId,
 } from './utils';
 import { AppointmentBubble } from '../Scheduling/ScheduleCalendar';
@@ -75,9 +74,8 @@ export function OrganizationScheduling() {
                     }),
                     edit: questionnaireAction(t`Edit Appointment`, 'edit-appointment', { extra: saveInMemory }),
                 },
-                getCreateLaunchContext: loadCreateLaunchContext,
-                getRecordLaunchContext,
             }}
+            getClinicalContext={getClinicalContext}
             getCalendarOptions={loadCalendarOptions}
             calendarOptions={{ eventContent: AppointmentBubble }}
         />

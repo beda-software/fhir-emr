@@ -1,26 +1,20 @@
 import { BusinessHoursInput, CalendarOptions } from '@fullcalendar/core';
-import { Appointment, HealthcareService, ParametersParameter, Patient, Practitioner, PractitionerRole } from 'fhir/r4b';
+import { Appointment, ParametersParameter, Patient, PractitionerRole } from 'fhir/r4b';
 
-import {
-    extractBundleResources,
-    formatFHIRDateTime,
-    getIncludedResource,
-    parseFHIRReference,
-    WithId,
-} from '@beda.software/fhir-react';
-import { failure, isSuccess, mapSuccess, RemoteDataResult, sequenceMap, success } from '@beda.software/remote-data';
+import { extractBundleResources, getIncludedResource, parseFHIRReference, WithId } from '@beda.software/fhir-react';
+import { mapSuccess, RemoteDataResult } from '@beda.software/remote-data';
 
 import { FilterContext } from 'src/components/SearchBar/types';
-import { getFHIRResource, getFHIRResources } from 'src/services/fhir';
-import { CalendarSelection, RecordActionKind } from 'src/uberComponents/ResourceCalendarPage/types';
+import { getFHIRResources } from 'src/services/fhir';
 import { ResourceContext } from 'src/uberComponents/types';
 import { extractAppointmentActor, extractAppointmentPatient } from 'src/utils/appointment';
+import { getResourceClinicalContext } from 'src/utils/clinicalContext';
 import { renderHumanName } from 'src/utils/fhir';
 
 import { days } from '../Scheduling/available-time';
 
-export const healthcareServiceFilterId = 'healthcare-service';
-export const practitionerRoleFilterId = 'practitioner-role';
+export const healthcareServiceFilterId = 'healthcareService';
+export const practitionerRoleFilterId = 'practitionerRole';
 
 // Without business hours FullCalendar shows the whole day as available, so an empty range is used instead
 const emptyBusinessHours: BusinessHoursInput = [
@@ -66,73 +60,20 @@ export async function loadCalendarOptions(filters: FilterContext): Promise<Remot
     });
 }
 
-export async function loadCreateLaunchContext({
-    selection,
-    filters,
-}: {
-    selection: CalendarSelection;
-    filters: FilterContext;
-}): Promise<RemoteDataResult<ParametersParameter[]>> {
-    const { healthcareService, practitionerRole } = getSelectedReferences(filters);
-
-    if (!healthcareService || !practitionerRole) {
-        return failure('Select a healthcare service and a practitioner');
+export function getClinicalContext(record: ResourceContext<WithId<Appointment>> | undefined): ParametersParameter[] {
+    if (!record) {
+        return [];
     }
 
-    const response = sequenceMap({
-        practitionerRoleBundle: await getFHIRResources<PractitionerRole | Practitioner>('PractitionerRole', {
-            _id: getReferenceId(practitionerRole),
-            _include: ['PractitionerRole:practitioner:Practitioner'],
-        }),
-        healthcareService: await getFHIRResource<HealthcareService>({ reference: healthcareService }),
-    });
-
-    if (!isSuccess(response)) {
-        return response;
-    }
-
-    const resources = extractBundleResources(response.data.practitionerRoleBundle);
-
-    return success([
-        { name: 'patient', resource: { resourceType: 'Patient' } as Patient },
-        { name: 'practitionerRole', resource: resources.PractitionerRole[0] },
-        { name: 'practitioner', resource: resources.Practitioner[0] },
-        { name: 'healthcareService', resource: response.data.healthcareService },
-        {
-            name: 'appointment',
-            resource: {
-                resourceType: 'Appointment',
-                start: formatFHIRDateTime(selection.start),
-                status: 'pending',
-                participant: [{ status: 'accepted' }],
-            },
-        },
-    ]);
-}
-
-export function getRecordLaunchContext(
-    { resource, bundle }: ResourceContext<WithId<Appointment>>,
-    kind: RecordActionKind,
-): ParametersParameter[] {
-    const appointment: Appointment = {
-        resourceType: 'Appointment',
-        id: resource.id,
-        status: 'booked',
-        participant: [{ status: 'accepted' }],
-    };
-
-    if (kind === 'show') {
-        return [{ name: 'Appointment', resource: appointment }];
-    }
-
+    const { resource, bundle } = record;
     const practitionerRoleReference = extractAppointmentActor(resource, 'PractitionerRole');
     const practitionerRole = practitionerRoleReference
         ? getIncludedResource<PractitionerRole>(extractBundleResources(bundle), practitionerRoleReference)
         : undefined;
 
     return [
-        { name: 'CurrentAppointment', resource: appointment },
-        { name: 'practitionerRole', resource: practitionerRole },
+        ...getResourceClinicalContext('Appointment', resource, ['CurrentAppointment']),
+        ...(practitionerRole ? [{ name: 'practitionerRole', resource: practitionerRole }] : []),
     ];
 }
 

@@ -1,30 +1,33 @@
 import { Spin } from 'antd';
-import { FhirResource, ParametersParameter, Resource } from 'fhir/r4b';
+import { ParametersParameter, Resource } from 'fhir/r4b';
 import React from 'react';
 
+import { mergeLaunchContextParameters } from '@beda.software/fhir-questionnaire';
 import { RenderRemoteData, WithId } from '@beda.software/fhir-react';
-import { isLoading, success } from '@beda.software/remote-data';
+import { isLoading } from '@beda.software/remote-data';
 
 import { PageContainer } from 'src/components/BaseLayout/PageContainer';
 import { Calendar } from 'src/components/Calendar';
 import { SearchBar } from 'src/components/SearchBar';
 import { useSearchBar } from 'src/components/SearchBar/hooks';
 
-import { CalendarEventQuestionnaireAction, CreateEventQuestionnaireAction } from './actions';
+import { CalendarEventQuestionnaireAction } from './actions';
 import { EventContent } from './EventContent';
 import { useCalendarPage } from './hooks';
-import { RecordActionKind, ResourceCalendarPageProps } from './types';
+import { ResourceCalendarPageProps } from './types';
+import { getSelectionLaunchContext } from './utils';
 import {
     HeaderNavigationAction,
     HeaderQuestionnaireAction,
     isNavigationAction,
     isQuestionnaireAction,
 } from '../ResourceListPage/actions';
+import { getRecordClinicalContextDefault } from '../ResourceListPage/utils';
 import { ResourceContext } from '../types';
 export { customAction, navigationAction, questionnaireAction } from '../ResourceListPage/actions';
 
 export function ResourceCalendarPage<R extends WithId<Resource>>(props: ResourceCalendarPageProps<R>) {
-    const { headerTitle: title, getHeaderActions, getFilters, event, calendarOptions } = props;
+    const { headerTitle: title, getHeaderActions, getFilters, getClinicalContext, calendarOptions } = props;
     const defaultLaunchContext = props.defaultLaunchContext ?? [];
     const { columnsFilterValues, onChangeColumnFilter, onResetFilters } = useSearchBar(
         getFilters ? { getFilters } : { columns: [] },
@@ -33,7 +36,7 @@ export function ResourceCalendarPage<R extends WithId<Resource>>(props: Resource
     const {
         calendarResponse,
         lastCalendarData,
-        filters,
+        filtersLaunchContext,
         selection,
         setSelection,
         reload,
@@ -43,12 +46,10 @@ export function ResourceCalendarPage<R extends WithId<Resource>>(props: Resource
         questionnaireActions,
     } = useCalendarPage(props, columnsFilterValues);
 
-    const getRecordLaunchContext = (record: ResourceContext<R>, kind: RecordActionKind): ParametersParameter[] => [
-        ...defaultLaunchContext,
-        ...(event.getRecordLaunchContext?.(record, kind) ?? [
-            { name: record.resource.resourceType, resource: record.resource as FhirResource },
-        ]),
-    ];
+    const withDefaults = (...contexts: ParametersParameter[][]) =>
+        contexts.reduce((merged, context) => mergeLaunchContextParameters(merged, context), defaultLaunchContext);
+    const getRecordLaunchContext = (record: ResourceContext<R>) =>
+        withDefaults(getClinicalContext?.(record) ?? getRecordClinicalContextDefault(record), [filtersLaunchContext]);
 
     return (
         <PageContainer
@@ -60,7 +61,7 @@ export function ResourceCalendarPage<R extends WithId<Resource>>(props: Resource
                             <HeaderQuestionnaireAction
                                 action={action}
                                 reload={reload}
-                                defaultLaunchContext={defaultLaunchContext}
+                                defaultLaunchContext={withDefaults([filtersLaunchContext])}
                             />
                         </React.Fragment>
                     );
@@ -105,19 +106,19 @@ export function ResourceCalendarPage<R extends WithId<Resource>>(props: Resource
                 <CalendarEventQuestionnaireAction
                     key="show-details-questionnaire-action"
                     action={questionnaireActions.show}
-                    launchContext={success(getRecordLaunchContext(eventShow.data, 'show'))}
+                    launchContext={getRecordLaunchContext(eventShow.data)}
                     reload={reload}
                     readOnly
                 />
             )}
             {eventCreate.data && (
-                <CreateEventQuestionnaireAction
+                <CalendarEventQuestionnaireAction
                     key="create-questionnaire-action"
                     action={questionnaireActions.create}
-                    selection={eventCreate.data}
-                    filters={filters}
-                    defaultLaunchContext={defaultLaunchContext}
-                    getCreateLaunchContext={event.getCreateLaunchContext}
+                    launchContext={withDefaults(getClinicalContext?.(undefined) ?? [], [
+                        filtersLaunchContext,
+                        getSelectionLaunchContext(eventCreate.data),
+                    ])}
                     reload={reload}
                     onSuccess={eventCreate.modalClose}
                 />
@@ -126,7 +127,7 @@ export function ResourceCalendarPage<R extends WithId<Resource>>(props: Resource
                 <CalendarEventQuestionnaireAction
                     key="edit-questionnaire-action"
                     action={questionnaireActions.edit}
-                    launchContext={success(getRecordLaunchContext(eventEdit.data, 'edit'))}
+                    launchContext={getRecordLaunchContext(eventEdit.data)}
                     reload={reload}
                     onSuccess={eventEdit.modalClose}
                 />

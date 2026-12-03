@@ -16,6 +16,7 @@ import {
     extractPrimaryResourcesFactory,
     getDateSearchParams,
     getDefaultSelection,
+    getFiltersLaunchContext,
     prepareEvents,
     useCalendarEvents,
 } from './utils';
@@ -37,6 +38,7 @@ export function useCalendarPage<R extends WithId<Resource>>(
     const debouncedFilterValues = useDebounce(filterValues, 300);
     const filtersKey = JSON.stringify(debouncedFilterValues);
     const filters = useMemo(() => buildFilterContext(debouncedFilterValues), [filtersKey]);
+    const filtersLaunchContext = useMemo(() => getFiltersLaunchContext(debouncedFilterValues), [filtersKey]);
 
     useEffect(() => {
         setSelectedFilterValues?.(debouncedFilterValues);
@@ -87,6 +89,7 @@ export function useCalendarPage<R extends WithId<Resource>>(
         calendarResponse,
         lastCalendarData,
         filters,
+        filtersLaunchContext,
         selection,
         setSelection,
         reload,
