@@ -8,20 +8,15 @@ mapping:
   - reference: urn:uuid:Mapping:new-appointment-extract
 launchContext:
   - name:
-      code: patient
-    type:
-      - Patient
-    description: Patient resource
-  - name:
       code: practitionerRole
     type:
       - PractitionerRole
     description: PractitionerRole resource
   - name:
-      code: appointment
+      code: selection
     type:
-      - Appointment
-    description: Appointment date passing from calendar
+      - Parameters
+    description: Selected calendar range (start and end)
 contained:
   - resourceType: Bundle
     id: PractitionerRoleWithPractitioner
@@ -78,23 +73,12 @@ item:
             path: >-
               practitioner.resource.name.given.first() + ' ' + 
               practitioner.resource.name.family + ' - ' + specialty.first().coding.display
-      - text: Predefined Patient Id
-        type: string
-        linkId: predefined-patient-id
-        hidden: true
-        initialExpression:
-          language: text/fhirpath
-          expression: "%patient.where($this != 'undefined').id"
       - text: Patient
         type: reference
         required: true
         linkId: patient
         referenceResource:
           - Patient
-        enableWhen:
-          - question: predefined-patient-id
-            operator: "exists"
-            answerBoolean: false
         answerExpression:
           language: application/x-fhir-query
           expression: "Patient?_count=25"
@@ -127,7 +111,7 @@ item:
         linkId: start-datetime
         initialExpression:
           language: text/fhirpath
-          expression: "%appointment.start"
+          expression: "%selection.parameter.where(name='start').valueDateTime"
 meta:
   profile:
     - https://emr-core.beda.software/StructureDefinition/fhir-emr-questionnaire

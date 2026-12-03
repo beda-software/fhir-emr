@@ -18,19 +18,16 @@ import { isTableFilter } from 'src/components/SearchBar/utils';
 import { SpinIndicator } from 'src/components/Spinner';
 import { Table } from 'src/components/Table';
 import { populateTableColumnsWithFiltersAndSorts } from 'src/components/Table/utils';
-import { Text } from 'src/components/Typography';
 
 import {
     CustomActionType,
     HeaderNavigationAction,
     HeaderQuestionnaireAction,
-    isCustomAction,
     isNavigationAction,
     isQuestionnaireAction,
-    NavigationAction,
     NavigationActionType,
     QuestionnaireActionType,
-    RecordQuestionnaireAction,
+    RecordAction,
     WebExtra,
 } from './actions';
 import { BatchActions } from './BatchActions';
@@ -299,23 +296,15 @@ export function getRecordActionsColumn<R extends Resource>({
                 <S.Actions>
                     {getRecordActions(record, { reload }).map((action, index) => (
                         <React.Fragment key={index}>
-                            {isQuestionnaireAction(action) ? (
-                                <RecordQuestionnaireAction
-                                    action={action}
-                                    reload={reload}
-                                    resource={record.resource}
-                                    defaultLaunchContext={mergeLaunchContextParameters(
-                                        defaultLaunchContext ?? [],
-                                        getClinicalContext?.(record) ?? getRecordClinicalContextDefault(record),
-                                    )}
-                                />
-                            ) : isNavigationAction(action) ? (
-                                <NavigationAction action={action} resource={record.resource} />
-                            ) : isCustomAction(action) ? (
-                                action.control
-                            ) : (
-                                <Text>Unsupported action</Text>
-                            )}
+                            <RecordAction
+                                action={action}
+                                resource={record.resource}
+                                reload={reload}
+                                defaultLaunchContext={mergeLaunchContextParameters(
+                                    defaultLaunchContext ?? [],
+                                    getClinicalContext?.(record) ?? getRecordClinicalContextDefault(record),
+                                )}
+                            />
                         </React.Fragment>
                     ))}
                 </S.Actions>
