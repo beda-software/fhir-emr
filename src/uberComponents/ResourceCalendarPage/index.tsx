@@ -112,6 +112,9 @@ function useResourceCalendar<R extends WithId<Resource>>(props: ResourceCalendar
             );
         }
 
+        const unsupportedAction: never = action;
+        console.error('Unsupported header action', unsupportedAction);
+
         return null;
     });
 
