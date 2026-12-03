@@ -45,8 +45,7 @@ interface QuestionnaireActionFormProps {
 
 /**
  * The form of a questionnaire action, without a trigger or a modal.
- * Launch context, merged by name: `launchContextParameters`, then `qrfProps.launchContextParameters`, then `targetLaunchContext`.
- * After a submit it notifies (unless `qrfProps.onSuccess` is given), reloads, calls `qrfProps.onSuccess` and closes.
+ * A caller's `qrfProps.onSuccess` replaces only the success notification; reload and close still run.
  */
 export function QuestionnaireActionForm(props: QuestionnaireActionFormProps) {
     const { action, targetLaunchContext = [], reload, onClose, readOnly } = props;
