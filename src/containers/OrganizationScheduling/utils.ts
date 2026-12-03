@@ -7,7 +7,7 @@ import { mapSuccess, RemoteDataResult } from '@beda.software/remote-data';
 import { FilterContext } from 'src/components/SearchBar/types';
 import { getFHIRResources } from 'src/services/fhir';
 import { ResourceCalendarPageContentProps } from 'src/uberComponents/ResourceCalendarPage/types';
-import { ResourceContext } from 'src/uberComponents/types';
+import { RecordType } from 'src/uberComponents/ResourceListPage/types';
 import { extractAppointmentActor, extractAppointmentPatient } from 'src/utils/appointment';
 import { getResourceClinicalContext } from 'src/utils/clinicalContext';
 import { renderHumanName } from 'src/utils/fhir';
@@ -64,7 +64,7 @@ export function toBusinessHours(practitionerRoles: PractitionerRole[]): Business
     return businessHours.length ? businessHours : emptyBusinessHours;
 }
 
-export function getClinicalContext(record: ResourceContext<WithId<Appointment>> | undefined): ParametersParameter[] {
+export function getClinicalContext(record: RecordType<WithId<Appointment>> | undefined): ParametersParameter[] {
     if (!record) {
         return [];
     }
@@ -81,7 +81,7 @@ export function getClinicalContext(record: ResourceContext<WithId<Appointment>> 
     ];
 }
 
-export function getAppointmentTitle({ resource, bundle }: ResourceContext<WithId<Appointment>>) {
+function getAppointmentTitle({ resource, bundle }: RecordType<WithId<Appointment>>) {
     const patientReference = extractAppointmentPatient(resource);
     const patient = patientReference
         ? getIncludedResource<Patient>(extractBundleResources(bundle), patientReference)

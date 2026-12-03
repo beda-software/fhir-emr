@@ -90,12 +90,5 @@ declare module 'styled-components' {
         primary: string;
         secondary: string;
     };
-    calendar: {
-        'bg_slot-taken_default': string;
-        'bg_slot-taken_cyan': string;
-        'bg_slot-taken_orange': string;
-        'bg_slot-taken_magenta': string;
-        'bg_slot-taken_purple': string;
-    };
   }
 }

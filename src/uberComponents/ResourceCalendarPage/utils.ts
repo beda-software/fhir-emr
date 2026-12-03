@@ -28,9 +28,9 @@ import { getSearchBarColumnFilterValue } from 'src/components/SearchBar/utils';
 
 import { CalendarSelection, ResourceCalendarPageProps, EventColorMapping, SearchParamsMappingType } from './types';
 import { QuestionnaireActionType } from '../ResourceListPage/actions';
-import { ResourceContext } from '../types';
+import { RecordType } from '../ResourceListPage/types';
 
-export function resourceToCTX<R extends WithId<Resource>>(resource: R, bundle: Bundle<R>): ResourceContext<R> {
+function resourceToCTX<R extends WithId<Resource>>(resource: R, bundle: Bundle<R>): RecordType<R> {
     return { resource, bundle: bundle as Bundle };
 }
 
@@ -71,8 +71,8 @@ function getBackgroundColor<R extends Resource>(
     return targetValue ? colorMapping[targetValue] : undefined;
 }
 
-export function calculateEvents<R extends WithId<Resource>>(
-    data: ResourceContext<R>[],
+function calculateEvents<R extends WithId<Resource>>(
+    data: RecordType<R>[],
     event: ResourceCalendarPageProps<R>['event'],
 ): EventInput[] {
     const { eventColorMapping, getEventProps } = event;
@@ -98,8 +98,8 @@ export function calculateEvents<R extends WithId<Resource>>(
     });
 }
 
-export function calculateSlots<R extends Resource>(
-    data: ResourceContext<Slot>[],
+function calculateSlots<R extends Resource>(
+    data: RecordType<WithId<Slot>>[],
     slot: ResourceCalendarPageProps<R>['slot'],
 ): EventInput[] {
     if (!slot) {
@@ -125,7 +125,7 @@ export function extractPrimaryResourcesFactory<R extends Resource>(resourceType:
     };
 }
 
-export function useModal<T>() {
+function useModal<T>() {
     const [data, setData] = useState<T | undefined>();
 
     const open = useCallback((value: T) => setData(value), []);
@@ -154,8 +154,8 @@ export function useCalendarEvents<R extends WithId<Resource>>(
 ) {
     const { create, show, edit } = calendarEventActions;
     const newEventModal = useModal<CalendarSelection>();
-    const eventDetailsModal = useModal<ResourceContext<R>>();
-    const editEventModal = useModal<ResourceContext<R>>();
+    const eventDetailsModal = useModal<RecordType<R>>();
+    const editEventModal = useModal<RecordType<R>>();
 
     const showAction = useMemo(
         () =>
@@ -202,7 +202,7 @@ export function useCalendarEvents<R extends WithId<Resource>>(
         },
         eventShow: {
             modalOpen: (e: EventClickArg) => {
-                const record: ResourceContext<R> | undefined = e.event.extendedProps.record;
+                const record: RecordType<R> | undefined = e.event.extendedProps.record;
                 if (record) {
                     eventDetailsModal.open(record);
                 }

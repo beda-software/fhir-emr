@@ -6,8 +6,7 @@ import { RemoteDataResult } from '@beda.software/remote-data';
 import { ColumnFilterValue, FilterContext } from 'src/components/SearchBar/types';
 
 import { WebExtra, QuestionnaireActionType } from '../ResourceListPage/actions';
-import { ResourceListBaseProps } from '../ResourceListPage/types';
-import { ResourceContext, TypedFHIRPathExpression } from '../types';
+import { RecordType, ResourceListBaseProps } from '../ResourceListPage/types';
 
 export interface CalendarSelection {
     start: Date;
@@ -28,9 +27,9 @@ export type SearchParamsMappingType = Record<string, string>;
 export type ResourceCalendarPageContentProps<R extends Resource> = ResourceListBaseProps<R, WebExtra> & {
     event: {
         data: {
-            startExpression: TypedFHIRPathExpression<R>;
-            endExpression: TypedFHIRPathExpression<R>;
-            titleExpression: TypedFHIRPathExpression<R>;
+            startExpression: (record: RecordType<R>) => string;
+            endExpression: (record: RecordType<R>) => string;
+            titleExpression: (record: RecordType<R>) => string;
         };
         eventColorMapping?: ResourceColorMapping<R>;
         /**
@@ -45,7 +44,7 @@ export type ResourceCalendarPageContentProps<R extends Resource> = ResourceListB
         };
         searchParamsMapping?: SearchParamsMappingType;
         /** Extra FullCalendar event properties, e.g. `classNames` or `extendedProps` */
-        getEventProps?: (record: ResourceContext<R>) => Partial<EventInput>;
+        getEventProps?: (record: RecordType<R>) => Partial<EventInput>;
     };
     slot?: {
         operationUrl?: string;

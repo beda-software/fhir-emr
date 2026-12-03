@@ -23,8 +23,8 @@ import {
     isNavigationAction,
     isQuestionnaireAction,
 } from '../ResourceListPage/actions';
+import { RecordType } from '../ResourceListPage/types';
 import { getRecordClinicalContextDefault } from '../ResourceListPage/utils';
-import { ResourceContext } from '../types';
 export { customAction, navigationAction, questionnaireAction } from '../ResourceListPage/actions';
 
 /** A calendar page: the title, header actions and filters go to the page header */
@@ -78,7 +78,7 @@ function useResourceCalendar<R extends WithId<Resource>>(props: ResourceCalendar
 
     const withDefaults = (...contexts: ParametersParameter[][]) =>
         contexts.reduce((merged, context) => mergeLaunchContextParameters(merged, context), defaultLaunchContext);
-    const getRecordLaunchContext = (record: ResourceContext<R>) =>
+    const getRecordLaunchContext = (record: RecordType<R>) =>
         withDefaults(getClinicalContext?.(record) ?? getRecordClinicalContextDefault(record), [filtersLaunchContext]);
 
     const searchBar = columnsFilterValues.length ? (

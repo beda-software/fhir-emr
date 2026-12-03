@@ -21,7 +21,7 @@ import {
     useCalendarEvents,
 } from './utils';
 
-export interface CalendarData {
+interface CalendarData {
     events: EventInput[];
     options: CalendarOptions;
 }
