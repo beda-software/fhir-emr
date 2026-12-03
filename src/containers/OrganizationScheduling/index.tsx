@@ -8,15 +8,16 @@ import { inMemorySaveService } from 'src/hooks';
 import { questionnaireAction, ResourceCalendarPage } from 'src/uberComponents/ResourceCalendarPage';
 import { practitionerRoleDoctor } from 'src/utils/constants';
 
+import { AppointmentBubble } from './AppointmentBubble';
 import {
-    getAppointmentTitle,
+    appointmentEventData,
+    getAppointmentEventProps,
     getClinicalContext,
     getReferenceId,
     healthcareServiceFilterId,
     loadCalendarOptions,
     practitionerRoleFilterId,
 } from './utils';
-import { AppointmentBubble } from '../Scheduling/ScheduleCalendar';
 
 const saveInMemory = { qrfProps: { questionnaireResponseSaveService: inMemorySaveService } };
 
@@ -57,15 +58,8 @@ export function OrganizationScheduling() {
                 ];
             }}
             event={{
-                data: {
-                    startExpression: ({ resource }) => resource.start!,
-                    endExpression: ({ resource }) => resource.end!,
-                    titleExpression: getAppointmentTitle,
-                },
-                getEventProps: ({ resource }) => ({
-                    classNames: [`_${resource.status}`],
-                    extendedProps: { status: resource.status },
-                }),
+                data: appointmentEventData,
+                getEventProps: getAppointmentEventProps,
                 searchParamsMapping: { actor: 'actor', calendarStart: 'date', calendarEnd: 'date' },
                 actions: {
                     show: questionnaireAction(t`Appointment`, 'encounter-create-from-appointment'),

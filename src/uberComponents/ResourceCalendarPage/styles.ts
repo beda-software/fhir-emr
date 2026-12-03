@@ -1,6 +1,13 @@
 import styled from 'styled-components';
 
 export const S = {
+    Header: styled.div`
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+        margin-bottom: 16px;
+    `,
     Container: styled.div`
         display: flex;
         padding: 8px 10px;

@@ -25,8 +25,7 @@ export type EventColorMapping<R extends Resource> = ResourceColorMapping<R> | un
 /** Maps a filter `searchParam` (or `calendarStart` / `calendarEnd`) to the search parameter sent to the server */
 export type SearchParamsMappingType = Record<string, string>;
 
-export type ResourceCalendarPageProps<R extends Resource> = ResourceListBaseProps<R, WebExtra> & {
-    headerTitle: string;
+export type ResourceCalendarPageContentProps<R extends Resource> = ResourceListBaseProps<R, WebExtra> & {
     event: {
         data: {
             startExpression: TypedFHIRPathExpression<R>;
@@ -57,4 +56,8 @@ export type ResourceCalendarPageProps<R extends Resource> = ResourceListBaseProp
     /** Calendar options that depend on the filters (e.g. business hours); merged over `calendarOptions` */
     getCalendarOptions?: (filters: FilterContext) => Promise<RemoteDataResult<CalendarOptions>>;
     setSelectedFilterValues?: (val: ColumnFilterValue[] | undefined) => void;
+};
+
+export type ResourceCalendarPageProps<R extends Resource> = ResourceCalendarPageContentProps<R> & {
+    headerTitle: string;
 };

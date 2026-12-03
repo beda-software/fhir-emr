@@ -14,7 +14,8 @@ import { useSearchBar } from 'src/components/SearchBar/hooks';
 import { CalendarEventQuestionnaireAction } from './actions';
 import { EventContent } from './EventContent';
 import { useCalendarPage } from './hooks';
-import { ResourceCalendarPageProps } from './types';
+import { S } from './styles';
+import { ResourceCalendarPageContentProps, ResourceCalendarPageProps } from './types';
 import { getSelectionLaunchContext } from './utils';
 import {
     HeaderNavigationAction,
@@ -26,8 +27,37 @@ import { getRecordClinicalContextDefault } from '../ResourceListPage/utils';
 import { ResourceContext } from '../types';
 export { customAction, navigationAction, questionnaireAction } from '../ResourceListPage/actions';
 
+/** A calendar page: the title, header actions and filters go to the page header */
 export function ResourceCalendarPage<R extends WithId<Resource>>(props: ResourceCalendarPageProps<R>) {
-    const { headerTitle: title, getHeaderActions, getFilters, getClinicalContext, calendarOptions } = props;
+    const { headerTitle: title } = props;
+    const { searchBar, headerActions, body } = useResourceCalendar(props);
+
+    return (
+        <PageContainer title={title} titleRightElement={headerActions} headerContent={searchBar}>
+            {body}
+        </PageContainer>
+    );
+}
+
+/** The calendar without a page around it, e.g. for a tab of a details page */
+export function ResourceCalendarPageContent<R extends WithId<Resource>>(props: ResourceCalendarPageContentProps<R>) {
+    const { searchBar, headerActions, body } = useResourceCalendar(props);
+
+    return (
+        <>
+            {searchBar || headerActions.length ? (
+                <S.Header>
+                    <div>{searchBar}</div>
+                    <div>{headerActions}</div>
+                </S.Header>
+            ) : null}
+            {body}
+        </>
+    );
+}
+
+function useResourceCalendar<R extends WithId<Resource>>(props: ResourceCalendarPageContentProps<R>) {
+    const { getHeaderActions, getFilters, getClinicalContext, calendarOptions } = props;
     const defaultLaunchContext = props.defaultLaunchContext ?? [];
     const { columnsFilterValues, onChangeColumnFilter, onResetFilters } = useSearchBar(
         getFilters ? { getFilters } : { columns: [] },
@@ -51,41 +81,40 @@ export function ResourceCalendarPage<R extends WithId<Resource>>(props: Resource
     const getRecordLaunchContext = (record: ResourceContext<R>) =>
         withDefaults(getClinicalContext?.(record) ?? getRecordClinicalContextDefault(record), [filtersLaunchContext]);
 
-    return (
-        <PageContainer
-            title={title}
-            titleRightElement={(getHeaderActions?.() ?? []).map((action, index) => {
-                if (isQuestionnaireAction(action)) {
-                    return (
-                        <React.Fragment key={index}>
-                            <HeaderQuestionnaireAction
-                                action={action}
-                                reload={reload}
-                                defaultLaunchContext={withDefaults([filtersLaunchContext])}
-                            />
-                        </React.Fragment>
-                    );
-                } else if (isNavigationAction(action)) {
-                    return (
-                        <React.Fragment key={index}>
-                            <HeaderNavigationAction action={action} />
-                        </React.Fragment>
-                    );
-                } else {
-                    const a: never = action;
-                    console.log('Unknown action ', a);
-                }
-            })}
-            headerContent={
-                columnsFilterValues.length ? (
-                    <SearchBar
-                        columnsFilterValues={columnsFilterValues}
-                        onChangeColumnFilter={onChangeColumnFilter}
-                        onResetFilters={onResetFilters}
+    const searchBar = columnsFilterValues.length ? (
+        <SearchBar
+            columnsFilterValues={columnsFilterValues}
+            onChangeColumnFilter={onChangeColumnFilter}
+            onResetFilters={onResetFilters}
+        />
+    ) : null;
+
+    const headerActions = (getHeaderActions?.() ?? []).map((action, index) => {
+        if (isQuestionnaireAction(action)) {
+            return (
+                <React.Fragment key={index}>
+                    <HeaderQuestionnaireAction
+                        action={action}
+                        reload={reload}
+                        defaultLaunchContext={withDefaults([filtersLaunchContext])}
                     />
-                ) : null
-            }
-        >
+                </React.Fragment>
+            );
+        }
+
+        if (isNavigationAction(action)) {
+            return (
+                <React.Fragment key={index}>
+                    <HeaderNavigationAction action={action} />
+                </React.Fragment>
+            );
+        }
+
+        return null;
+    });
+
+    const body = (
+        <>
             {lastCalendarData ? (
                 <Spin spinning={isLoading(calendarResponse)}>
                     <Calendar
@@ -132,6 +161,8 @@ export function ResourceCalendarPage<R extends WithId<Resource>>(props: Resource
                     onSuccess={eventEdit.modalClose}
                 />
             )}
-        </PageContainer>
+        </>
     );
+
+    return { searchBar, headerActions, body };
 }

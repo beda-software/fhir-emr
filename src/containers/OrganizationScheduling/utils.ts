@@ -6,6 +6,7 @@ import { mapSuccess, RemoteDataResult } from '@beda.software/remote-data';
 
 import { FilterContext } from 'src/components/SearchBar/types';
 import { getFHIRResources } from 'src/services/fhir';
+import { ResourceCalendarPageContentProps } from 'src/uberComponents/ResourceCalendarPage/types';
 import { ResourceContext } from 'src/uberComponents/types';
 import { extractAppointmentActor, extractAppointmentPatient } from 'src/utils/appointment';
 import { getResourceClinicalContext } from 'src/utils/clinicalContext';
@@ -42,22 +43,25 @@ export async function loadCalendarOptions(filters: FilterContext): Promise<Remot
         practitionerRole ? { _id: getReferenceId(practitionerRole) } : { service: healthcareService },
     );
 
-    return mapSuccess(response, (bundle) => {
-        const businessHours = extractBundleResources(bundle).PractitionerRole.flatMap((practitionerRole) =>
-            (practitionerRole.availableTime ?? [])
-                .filter((availableTime) => availableTime.daysOfWeek)
-                .map((availableTime) => ({
-                    daysOfWeek: availableTime.daysOfWeek!.map((dayOfWeek) => days.indexOf(dayOfWeek) + 1),
-                    startTime: availableTime.availableStartTime,
-                    endTime: availableTime.availableEndTime,
-                })),
-        );
+    return mapSuccess(response, (bundle) => ({
+        businessHours: toBusinessHours(extractBundleResources(bundle).PractitionerRole),
+        selectable: Boolean(healthcareService && practitionerRole),
+    }));
+}
 
-        return {
-            businessHours: businessHours.length ? businessHours : emptyBusinessHours,
-            selectable: Boolean(healthcareService && practitionerRole),
-        };
-    });
+/** FullCalendar business hours from `PractitionerRole.availableTime` */
+export function toBusinessHours(practitionerRoles: PractitionerRole[]): BusinessHoursInput {
+    const businessHours = practitionerRoles.flatMap((practitionerRole) =>
+        (practitionerRole.availableTime ?? [])
+            .filter((availableTime) => availableTime.daysOfWeek)
+            .map((availableTime) => ({
+                daysOfWeek: availableTime.daysOfWeek!.map((dayOfWeek) => days.indexOf(dayOfWeek) + 1),
+                startTime: availableTime.availableStartTime,
+                endTime: availableTime.availableEndTime,
+            })),
+    );
+
+    return businessHours.length ? businessHours : emptyBusinessHours;
 }
 
 export function getClinicalContext(record: ResourceContext<WithId<Appointment>> | undefined): ParametersParameter[] {
@@ -72,7 +76,7 @@ export function getClinicalContext(record: ResourceContext<WithId<Appointment>> 
         : undefined;
 
     return [
-        ...getResourceClinicalContext('Appointment', resource, ['CurrentAppointment']),
+        ...getAppointmentClinicalContext(resource),
         ...(practitionerRole ? [{ name: 'practitionerRole', resource: practitionerRole }] : []),
     ];
 }
@@ -85,3 +89,22 @@ export function getAppointmentTitle({ resource, bundle }: ResourceContext<WithId
 
     return patient?.name?.[0] ? renderHumanName(patient.name[0]) : resource.id;
 }
+
+/** The appointment under the names the appointment questionnaires use */
+export function getAppointmentClinicalContext(appointment: Appointment): ParametersParameter[] {
+    return getResourceClinicalContext('Appointment', appointment, ['CurrentAppointment']);
+}
+
+type AppointmentEvent = ResourceCalendarPageContentProps<WithId<Appointment>>['event'];
+
+export const appointmentEventData: AppointmentEvent['data'] = {
+    startExpression: ({ resource }) => resource.start!,
+    endExpression: ({ resource }) => resource.end!,
+    titleExpression: getAppointmentTitle,
+};
+
+/** The status as a class name (calendar colours) and in `extendedProps` (AppointmentBubble) */
+export const getAppointmentEventProps: AppointmentEvent['getEventProps'] = ({ resource }) => ({
+    classNames: [`_${resource.status}`],
+    extendedProps: { status: resource.status },
+});

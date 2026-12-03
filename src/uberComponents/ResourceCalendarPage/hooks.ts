@@ -10,7 +10,7 @@ import { ColumnFilterValue } from 'src/components/SearchBar/types';
 import { useDebounce } from 'src/utils/debounce';
 
 import { getSlots, getMainResources } from './services';
-import { CalendarSelection, ResourceCalendarPageProps } from './types';
+import { CalendarSelection, ResourceCalendarPageContentProps } from './types';
 import {
     calculateSearchParams,
     extractPrimaryResourcesFactory,
@@ -29,7 +29,7 @@ export interface CalendarData {
 const emptySlotBundle: Bundle<WithId<Slot>> = { resourceType: 'Bundle', type: 'searchset', entry: [] };
 
 export function useCalendarPage<R extends WithId<Resource>>(
-    props: ResourceCalendarPageProps<R>,
+    props: ResourceCalendarPageContentProps<R>,
     filterValues: ColumnFilterValue[],
 ) {
     const { resourceType, extractPrimaryResources, searchParams, event, slot, getCalendarOptions } = props;
