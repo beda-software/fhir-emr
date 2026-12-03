@@ -1,6 +1,7 @@
 import { t } from '@lingui/macro';
 import { Button, ModalProps, notification } from 'antd';
 import { Bundle, FhirResource, ParametersParameter, Resource } from 'fhir/r4b';
+import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { mergeLaunchContextParameters, questionnaireIdLoader } from '@beda.software/fhir-questionnaire';
@@ -22,7 +23,10 @@ import {
 } from './types';
 
 export interface WebExtra {
-    qrfProps?: Partial<QRFProps>;
+    qrfProps?: Partial<Omit<QRFProps, 'launchContextParameters'>> & {
+        /** @deprecated Pass the launch context through the page: `defaultLaunchContext` or `getClinicalContext` */
+        launchContextParameters?: ParametersParameter[];
+    };
     modalProps?: ModalProps;
 }
 
@@ -36,8 +40,6 @@ export { navigationAction, customAction, isCustomAction, isNavigationAction, isQ
 interface QuestionnaireActionFormProps {
     action: QuestionnaireActionType;
     launchContextParameters: ParametersParameter[];
-    /** What the action acts on (a row's resource, a batch Bundle); applied last, so the action cannot override it */
-    targetLaunchContext?: ParametersParameter[];
     reload: () => void;
     onClose: () => void;
     readOnly?: boolean;
@@ -48,15 +50,24 @@ interface QuestionnaireActionFormProps {
  * A caller's `qrfProps.onSuccess` replaces only the success notification; reload and close still run.
  */
 export function QuestionnaireActionForm(props: QuestionnaireActionFormProps) {
-    const { action, targetLaunchContext = [], reload, onClose, readOnly } = props;
-    const { launchContextParameters: actionLaunchContext, ...qrfProps } = action.extra?.qrfProps ?? {};
+    const { action, launchContextParameters, reload, onClose, readOnly } = props;
+    const { launchContextParameters: deprecatedLaunchContext, ...qrfProps } = action.extra?.qrfProps ?? {};
+    const hasDeprecatedLaunchContext = deprecatedLaunchContext !== undefined;
+
+    useEffect(() => {
+        if (hasDeprecatedLaunchContext) {
+            console.warn(
+                `Questionnaire action "${action.questionnaireId}": extra.qrfProps.launchContextParameters is deprecated, ` +
+                    'pass the launch context through the page (defaultLaunchContext or getClinicalContext)',
+            );
+        }
+    }, [action.questionnaireId, hasDeprecatedLaunchContext]);
+
     const common = {
         language: getCurrentLocale(),
         questionnaireLoader: questionnaireIdLoader(action.questionnaireId),
-        launchContextParameters: mergeLaunchContextParameters(
-            mergeLaunchContextParameters(props.launchContextParameters, actionLaunchContext ?? []),
-            targetLaunchContext,
-        ),
+        // The deprecated action context goes under the caller's, so it cannot replace the resource acted on.
+        launchContextParameters: mergeLaunchContextParameters(deprecatedLaunchContext ?? [], launchContextParameters),
     };
 
     if (readOnly) {
@@ -108,8 +119,9 @@ export function RecordQuestionnaireAction<R extends Resource>({
             {({ closeModal }) => (
                 <QuestionnaireActionForm
                     action={action}
-                    launchContextParameters={defaultLaunchContext}
-                    targetLaunchContext={[{ name: resource.resourceType, resource: resource as FhirResource }]}
+                    launchContextParameters={mergeLaunchContextParameters(defaultLaunchContext, [
+                        { name: resource.resourceType, resource: resource as FhirResource },
+                    ])}
                     reload={reload}
                     onClose={closeModal}
                 />
@@ -174,8 +186,9 @@ export function BatchQuestionnaireAction<R extends Resource>({
                 {({ closeModal }) => (
                     <QuestionnaireActionForm
                         action={action}
-                        launchContextParameters={defaultLaunchContext}
-                        targetLaunchContext={[{ name: 'Bundle', resource: bundle as Bundle }]}
+                        launchContextParameters={mergeLaunchContextParameters(defaultLaunchContext, [
+                            { name: 'Bundle', resource: bundle as Bundle },
+                        ])}
                         reload={reload}
                         onClose={closeModal}
                     />

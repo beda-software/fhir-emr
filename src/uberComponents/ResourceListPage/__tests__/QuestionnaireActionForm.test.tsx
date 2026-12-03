@@ -89,28 +89,25 @@ describe('QuestionnaireActionForm', () => {
         expect(onClose).toHaveBeenCalledTimes(1);
     });
 
-    test("merges the action's launch context over the given one by name", () => {
+    test('passes the launch context through without a warning', () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
         render(
             <QuestionnaireActionForm
-                action={questionnaireAction('New', 'q1', {
-                    extra: { qrfProps: { launchContextParameters: [{ name: 'a', valueString: 'action' }] } },
-                })}
-                launchContextParameters={[
-                    { name: 'a', valueString: 'page' },
-                    { name: 'b', valueString: 'page' },
-                ]}
+                action={questionnaireAction('New', 'q1')}
+                launchContextParameters={[{ name: 'Author', valueString: 'page' }]}
                 reload={vi.fn()}
                 onClose={vi.fn()}
             />,
         );
 
-        expect(formProps.current.launchContextParameters).toEqual([
-            { name: 'b', valueString: 'page' },
-            { name: 'a', valueString: 'action' },
-        ]);
+        expect(formProps.current.launchContextParameters).toEqual([{ name: 'Author', valueString: 'page' }]);
+        expect(warn).not.toHaveBeenCalled();
     });
 
-    test('keeps the target last, so the action cannot override it', () => {
+    test("warns about the action's deprecated launch context and puts it under the given one", () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
         render(
             <QuestionnaireActionForm
                 action={questionnaireAction('Batch', 'q1', {
@@ -123,18 +120,22 @@ describe('QuestionnaireActionForm', () => {
                         },
                     },
                 })}
-                launchContextParameters={[{ name: 'Author', valueString: 'page' }]}
-                targetLaunchContext={[{ name: 'Bundle', valueString: 'selection' }]}
+                launchContextParameters={[
+                    { name: 'Author', valueString: 'page' },
+                    { name: 'Bundle', valueString: 'selection' },
+                ]}
                 reload={vi.fn()}
                 onClose={vi.fn()}
             />,
         );
 
         expect(formProps.current.launchContextParameters).toEqual([
-            { name: 'Author', valueString: 'page' },
             { name: 'Extra', valueString: 'action' },
+            { name: 'Author', valueString: 'page' },
             { name: 'Bundle', valueString: 'selection' },
         ]);
+        expect(warn).toHaveBeenCalledTimes(1);
+        expect(warn.mock.calls[0]![0]).toContain('deprecated');
     });
 
     test('renders the read-only form', () => {
