@@ -1,13 +1,17 @@
 import { t } from '@lingui/macro';
 import { Button, ModalProps, notification } from 'antd';
-import { Bundle, ParametersParameter, Resource } from 'fhir/r4b';
-import { omit } from 'lodash';
+import { Bundle, FhirResource, ParametersParameter, Resource } from 'fhir/r4b';
+import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import { questionnaireIdLoader } from '@beda.software/fhir-questionnaire';
+import { mergeLaunchContextParameters, questionnaireIdLoader } from '@beda.software/fhir-questionnaire';
 
 import { ModalTrigger } from 'src/components/ModalTrigger';
-import { QuestionnaireResponseForm, QRFProps } from 'src/components/QuestionnaireResponseForm';
+import {
+    QuestionnaireResponseForm,
+    QRFProps,
+    ReadonlyQuestionnaireResponseForm,
+} from 'src/components/QuestionnaireResponseForm';
 import { getCurrentLocale } from 'src/services/i18n';
 
 import { S } from './styles';
@@ -19,7 +23,10 @@ import {
 } from './types';
 
 export interface WebExtra {
-    qrfProps?: Partial<QRFProps>;
+    qrfProps?: Partial<Omit<QRFProps, 'launchContextParameters'>> & {
+        /** @deprecated Pass the launch context through the page: `defaultLaunchContext` or `getClinicalContext` */
+        launchContextParameters?: ParametersParameter[];
+    };
     modalProps?: ModalProps;
 }
 
@@ -29,6 +36,64 @@ export const questionnaireAction = qa<WebExtra>;
 
 export type { NavigationActionType, CustomActionType } from './types';
 export { navigationAction, customAction, isCustomAction, isNavigationAction, isQuestionnaireAction } from './types';
+
+interface QuestionnaireActionFormProps {
+    action: QuestionnaireActionType;
+    launchContextParameters: ParametersParameter[];
+    reload: () => void;
+    onClose: () => void;
+    readOnly?: boolean;
+}
+
+/**
+ * The form of a questionnaire action, without a trigger or a modal.
+ * A caller's `qrfProps.onSuccess` replaces only the success notification; reload and close still run.
+ */
+export function QuestionnaireActionForm(props: QuestionnaireActionFormProps) {
+    const { action, launchContextParameters, reload, onClose, readOnly } = props;
+    const { launchContextParameters: deprecatedLaunchContext, ...qrfProps } = action.extra?.qrfProps ?? {};
+    const hasDeprecatedLaunchContext = deprecatedLaunchContext !== undefined;
+
+    useEffect(() => {
+        if (hasDeprecatedLaunchContext) {
+            console.warn(
+                `Questionnaire action "${action.questionnaireId}": extra.qrfProps.launchContextParameters is deprecated, ` +
+                    'pass the launch context through the page (defaultLaunchContext or getClinicalContext)',
+            );
+        }
+    }, [action.questionnaireId, hasDeprecatedLaunchContext]);
+
+    const common = {
+        language: getCurrentLocale(),
+        questionnaireLoader: questionnaireIdLoader(action.questionnaireId),
+        // The deprecated action context goes under the caller's, so it cannot replace the resource acted on.
+        launchContextParameters: mergeLaunchContextParameters(deprecatedLaunchContext ?? [], launchContextParameters),
+    };
+
+    if (readOnly) {
+        return <ReadonlyQuestionnaireResponseForm {...common} {...qrfProps} />;
+    }
+
+    return (
+        <QuestionnaireResponseForm
+            {...common}
+            saveButtonTitle={t`Submit`}
+            {...qrfProps}
+            onSuccess={(response) => {
+                if (!qrfProps.onSuccess) {
+                    notification.success({ message: t`Successfully submitted` });
+                }
+                reload();
+                qrfProps.onSuccess?.(response);
+                onClose();
+            }}
+            onCancel={() => {
+                qrfProps.onCancel?.();
+                onClose();
+            }}
+        />
+    );
+}
 
 export function RecordQuestionnaireAction<R extends Resource>({
     action,
@@ -52,29 +117,13 @@ export function RecordQuestionnaireAction<R extends Resource>({
             modalProps={action.extra?.modalProps}
         >
             {({ closeModal }) => (
-                <QuestionnaireResponseForm
-                    language={getCurrentLocale()}
-                    questionnaireLoader={questionnaireIdLoader(action.questionnaireId)}
-                    launchContextParameters={[
-                        ...defaultLaunchContext,
-                        { name: resource.resourceType, resource: resource as any },
-                    ]}
-                    saveButtonTitle={t`Submit`}
-                    {...(action.extra?.qrfProps ?? {})}
-                    onSuccess={(response) => {
-                        if (!action.extra?.qrfProps?.onSuccess) {
-                            notification.success({
-                                message: t`Successfully submitted`,
-                            });
-                        }
-                        reload();
-                        action.extra?.qrfProps?.onSuccess?.(response);
-                        closeModal();
-                    }}
-                    onCancel={() => {
-                        action.extra?.qrfProps?.onCancel?.();
-                        closeModal();
-                    }}
+                <QuestionnaireActionForm
+                    action={action}
+                    launchContextParameters={mergeLaunchContextParameters(defaultLaunchContext, [
+                        { name: resource.resourceType, resource: resource as FhirResource },
+                    ])}
+                    reload={reload}
+                    onClose={closeModal}
                 />
             )}
         </ModalTrigger>
@@ -99,24 +148,11 @@ export function HeaderQuestionnaireAction({ action, reload, defaultLaunchContext
             modalProps={action.extra?.modalProps}
         >
             {({ closeModal }) => (
-                <QuestionnaireResponseForm
-                    language={getCurrentLocale()}
-                    questionnaireLoader={questionnaireIdLoader(action.questionnaireId)}
+                <QuestionnaireActionForm
+                    action={action}
                     launchContextParameters={defaultLaunchContext}
-                    saveButtonTitle={t`Submit`}
-                    {...(action.extra?.qrfProps ?? {})}
-                    onSuccess={(response) => {
-                        if (!action.extra?.qrfProps?.onSuccess) {
-                            notification.success({ message: t`Successfully submitted` });
-                        }
-                        reload();
-                        action.extra?.qrfProps?.onSuccess?.(response);
-                        closeModal();
-                    }}
-                    onCancel={() => {
-                        action.extra?.qrfProps?.onCancel?.();
-                        closeModal();
-                    }}
+                    reload={reload}
+                    onClose={closeModal}
                 />
             )}
         </ModalTrigger>
@@ -148,31 +184,13 @@ export function BatchQuestionnaireAction<R extends Resource>({
                 modalProps={action.extra?.modalProps}
             >
                 {({ closeModal }) => (
-                    <QuestionnaireResponseForm
-                        language={getCurrentLocale()}
-                        questionnaireLoader={questionnaireIdLoader(action.questionnaireId)}
-                        launchContextParameters={[
-                            ...defaultLaunchContext,
-                            ...(action.extra?.qrfProps?.launchContextParameters ?? []),
-                            {
-                                name: 'Bundle',
-                                resource: bundle as Bundle,
-                            },
-                        ]}
-                        saveButtonTitle={t`Submit`}
-                        {...(action.extra?.qrfProps ? omit(action.extra?.qrfProps, 'launchContextParameters') : {})}
-                        onSuccess={(response) => {
-                            if (!action.extra?.qrfProps?.onSuccess) {
-                                notification.success({ message: t`Successfully submitted` });
-                            }
-                            reload();
-                            action.extra?.qrfProps?.onSuccess?.(response);
-                            closeModal();
-                        }}
-                        onCancel={() => {
-                            action.extra?.qrfProps?.onCancel?.();
-                            closeModal();
-                        }}
+                    <QuestionnaireActionForm
+                        action={action}
+                        launchContextParameters={mergeLaunchContextParameters(defaultLaunchContext, [
+                            { name: 'Bundle', resource: bundle as Bundle },
+                        ])}
+                        reload={reload}
+                        onClose={closeModal}
                     />
                 )}
             </ModalTrigger>
