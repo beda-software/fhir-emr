@@ -20,7 +20,7 @@ contained:
           method: GET
           url: /MedicationKnowledge?_id={{%CurrentMedicationKnowledge.id}}
 sourceQueries:
-  - reference: "#CurrentMedicationKnowledgeBundle"
+  reference: "#CurrentMedicationKnowledgeBundle"
 item:
   - text: Current MedicationKnowledge ID
     type: string
