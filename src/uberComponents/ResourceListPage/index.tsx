@@ -39,7 +39,13 @@ import { S } from './styles';
 import { ReportColumn, ResourceListProps, TableManager, TableProps } from './types';
 import { getRecordClinicalContextDefault } from './utils';
 
-export { customAction, navigationAction, questionnaireAction } from './actions';
+export {
+    customAction,
+    navigationAction,
+    questionnaireAction,
+    HeaderQuestionnaireAction,
+    HeaderNavigationAction,
+} from './actions';
 
 type RecordType<R extends Resource> = { resource: R; bundle: Bundle };
 
@@ -69,6 +75,7 @@ export function ResourceListPage<R extends Resource>({
     getHeaderActions,
     getBatchActions,
     getFilters,
+    getSearchParams,
     getSorters,
     getTableColumns,
     defaultLaunchContext,
@@ -104,6 +111,7 @@ export function ResourceListPage<R extends Resource>({
                 _sort: sortSearchParam,
             },
             uniqueOrderSortSearchParam,
+            getSearchParams,
         );
 
     const handleTableChange = useCallback(

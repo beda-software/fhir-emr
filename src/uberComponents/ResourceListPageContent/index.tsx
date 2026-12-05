@@ -42,6 +42,7 @@ export function ResourceListPageContent<R extends Resource>({
     getHeaderActions,
     getBatchActions,
     getFilters,
+    getSearchParams,
     getSorters,
     getTableColumns,
     defaultLaunchContext,
@@ -73,6 +74,7 @@ export function ResourceListPageContent<R extends Resource>({
                 _sort: sortSearchParam,
             },
             uniqueOrderSortSearchParam,
+            getSearchParams,
         );
 
     const handleTableChange = useCallback(
