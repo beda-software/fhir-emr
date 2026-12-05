@@ -84,16 +84,15 @@ export function ResourceListPage<R extends Resource>({
     tableProps,
     uniqueOrderSortSearchParam,
 }: ResourceListPageProps<R> & { tableProps?: TableProps<R> }) {
-    const allFilters = getFilters?.() ?? [];
     const allSorters = useMemo(() => getSorters?.() ?? [], [getSorters]);
     const navigate = useNavigate();
     const goBack = useCallback(() => {
         navigate(-1);
     }, [navigate]);
 
-    const { columnsFilterValues, onChangeColumnFilter, onResetFilters } = useSearchBar({
-        columns: allFilters ?? [],
-    });
+    const { columnsFilterValues, onChangeColumnFilter, onResetFilters } = useSearchBar(
+        getFilters ? { getFilters } : { columns: [] },
+    );
     const tableFilterValues = useMemo(
         () => columnsFilterValues.filter((filter) => isTableFilter(filter)),
         [JSON.stringify(columnsFilterValues)],

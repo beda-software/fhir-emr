@@ -1,18 +1,14 @@
 import { PlusOutlined } from '@ant-design/icons';
-import { Button, notification } from 'antd';
+import { Button } from 'antd';
 import { ParametersParameter, Reference } from 'fhir/r4b';
 import { useState } from 'react';
 
 import { parseFHIRReference } from '@beda.software/fhir-react';
 
 import { Modal } from 'src/components/Modal';
-import { QuestionnaireResponseForm } from 'src/components/QuestionnaireResponseForm';
-import {
-    inMemorySaveService,
-    persistSaveService,
-    questionnaireIdLoader,
-} from 'src/hooks/questionnaire-response-form-data';
-import { getCurrentLocale } from 'src/services/i18n';
+import { inMemorySaveService, persistSaveService } from 'src/hooks/questionnaire-response-form-data';
+
+import { questionnaireAction, QuestionnaireActionForm } from '../ResourceListPage/actions';
 
 export interface QuestionnaireModalProps {
     questionnaire: Reference;
@@ -29,22 +25,21 @@ export function QuestionanireModal({
 }: QuestionnaireModalProps) {
     const [isModalVisible, setIsModalVisible] = useState(false);
     const title = questionnaire.display ?? questionnaire.reference ?? 'N/A';
+    const questionnaireId = parseFHIRReference(questionnaire).id!;
 
-    const showModal = () => {
-        setIsModalVisible(true);
-    };
-
-    const handleSuccess = () => {
-        setIsModalVisible(false);
-        notification.success({
-            message: `Successfully saved`,
-        });
-        onSuccess?.();
-    };
+    const action = questionnaireAction(title, questionnaireId, {
+        extra: {
+            qrfProps: {
+                initialQuestionnaireResponse: { questionnaire: questionnaireId, subject },
+                questionnaireResponseSaveService:
+                    typeof subject === 'undefined' ? inMemorySaveService : persistSaveService,
+            },
+        },
+    });
 
     return (
         <>
-            <Button icon={<PlusOutlined />} type="primary" onClick={showModal}>
+            <Button icon={<PlusOutlined />} type="primary" onClick={() => setIsModalVisible(true)}>
                 <span>{title}</span>
             </Button>
             <Modal
@@ -55,19 +50,11 @@ export function QuestionanireModal({
                 destroyOnClose
                 maskClosable={false}
             >
-                <QuestionnaireResponseForm
-                    language={getCurrentLocale()}
-                    initialQuestionnaireResponse={{
-                        questionnaire: parseFHIRReference(questionnaire).id,
-                        subject,
-                    }}
-                    questionnaireLoader={questionnaireIdLoader(parseFHIRReference(questionnaire).id!)}
-                    onSuccess={handleSuccess}
-                    launchContextParameters={launchContextParameters}
-                    onCancel={() => setIsModalVisible(false)}
-                    questionnaireResponseSaveService={
-                        typeof subject === 'undefined' ? inMemorySaveService : persistSaveService
-                    }
+                <QuestionnaireActionForm
+                    action={action}
+                    launchContextParameters={launchContextParameters ?? []}
+                    reload={() => onSuccess?.()}
+                    onClose={() => setIsModalVisible(false)}
                 />
             </Modal>
         </>
