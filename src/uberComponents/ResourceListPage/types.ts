@@ -3,7 +3,7 @@ import { Bundle, ParametersParameter, Resource } from 'fhir/r4b';
 
 import { SearchParams } from '@beda.software/fhir-react';
 
-import { SearchBarColumn, SorterColumn } from '../../components/SearchBar/types';
+import { ColumnFilterValue, SearchBarColumn, SorterColumn } from '../../components/SearchBar/types';
 
 export type RecordType<R extends Resource> = { resource: R; bundle: Bundle; children?: RecordType<R>[] };
 
@@ -58,6 +58,14 @@ export interface ResourceListProps<R extends Resource, Extra = unknown, Link = s
 
     /* Filter that are displayed in the search bar and inside table columns */
     getFilters?: () => SearchBarColumn[];
+
+    /**
+     * Custom conversion of the filter values into search params.
+     * By default every filter value is sent as `{column.searchParam ?? column.id}={value}`.
+     * When set, it is called with the current (debounced) filter values instead and its result
+     * is merged over `searchParams`, for example to build the query from a template.
+     */
+    getSearchParams?: (filterValues: ColumnFilterValue[]) => SearchParams;
     getSorters?: () => SorterColumn[];
 
     /**
