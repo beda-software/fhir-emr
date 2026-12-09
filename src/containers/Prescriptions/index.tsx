@@ -10,6 +10,7 @@ import { ValueSetOption } from 'src/services';
 import { ResourceListPage, questionnaireAction } from 'src/uberComponents/ResourceListPage';
 import type { RecordType, TableManager } from 'src/uberComponents/ResourceListPage/types';
 import { compileAsFirst } from 'src/utils';
+import { getResourceClinicalContext } from 'src/utils/clinicalContext';
 import { formatHumanDate } from 'src/utils/date';
 import { renderHumanName } from 'src/utils/fhir';
 import { matchCurrentUserRole, Role } from 'src/utils/role';
@@ -146,26 +147,8 @@ export function Prescriptions() {
         }
 
         return [
-            questionnaireAction(<Trans>Confirm</Trans>, 'medication-request-confirm', {
-                extra: {
-                    qrfProps: {
-                        launchContextParameters: [
-                            { name: 'MedicationRequest', resource: record.resource },
-                            { name: 'Medication', resource: medication },
-                        ],
-                    },
-                },
-            }),
-            questionnaireAction(<Trans>Cancel</Trans>, 'medication-request-cancel', {
-                extra: {
-                    qrfProps: {
-                        launchContextParameters: [
-                            { name: 'MedicationRequest', resource: record.resource },
-                            { name: 'Medication', resource: medication },
-                        ],
-                    },
-                },
-            }),
+            questionnaireAction(<Trans>Confirm</Trans>, 'medication-request-confirm'),
+            questionnaireAction(<Trans>Cancel</Trans>, 'medication-request-cancel'),
         ];
     };
 
@@ -185,6 +168,7 @@ export function Prescriptions() {
             getFilters={getFilters}
             getTableColumns={getTableColumns}
             getRecordActions={getRecordActions}
+            getClinicalContext={getClinicalContext}
         />
     );
 }
@@ -195,6 +179,19 @@ const getMedicationRequestMedicationId = compileAsFirst<MedicationRequest, strin
 const findMedicationInBundleById = compileAsFirst<Bundle, Medication>(
     "Bundle.entry.resource.where(resourceType='Medication' and id=%id).first()",
 );
+function getClinicalContext(record: RecordType<MedicationRequest> | undefined) {
+    if (!record) {
+        return [];
+    }
+
+    const medication = findMedication(record.resource, record.bundle);
+
+    return [
+        ...getResourceClinicalContext('MedicationRequest', record.resource),
+        ...(medication ? getResourceClinicalContext('Medication', medication) : []),
+    ];
+}
+
 function findMedication(medicationRequest: MedicationRequest, bundle: Bundle): Medication | undefined {
     const id = getMedicationRequestMedicationId(medicationRequest);
     console.log('medication id ', id);

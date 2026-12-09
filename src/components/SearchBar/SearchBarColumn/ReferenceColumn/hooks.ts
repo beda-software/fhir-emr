@@ -4,7 +4,7 @@ import { SingleValue, PropsValue } from 'react-select';
 import { ItemContext, parseFhirQueryExpression } from 'sdc-qrf';
 
 import { ResourcesMap } from '@beda.software/fhir-react';
-import { isSuccess } from '@beda.software/remote-data';
+import { buildQueryParams, isSuccess } from '@beda.software/remote-data';
 
 import { LoadResourceOption, loadResourceOptions } from 'src/services/questionnaire';
 import { evaluate } from 'src/utils';
@@ -59,11 +59,14 @@ export function useReferenceColumn(props: SearchBarColumnReferenceTypeProps) {
 
     const onOptionChange = (value: PropsValue<LoadResourceOption>) => {
         const singleValue = value as SingleValue<LoadResourceOption>;
-        onChange(singleValue ? singleValue : undefined, columnFilterValue.column.id);
+        onChange(singleValue ?? null, columnFilterValue.column.id);
     };
+
+    const depsUrl = `${resourceType}?${buildQueryParams(searchParams as any)}`;
 
     return {
         debouncedLoadOptions,
         onOptionChange,
+        depsUrl,
     };
 }
