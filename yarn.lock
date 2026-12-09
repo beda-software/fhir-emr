@@ -2362,18 +2362,17 @@
     "@lezer/highlight" "^1.0.0"
     "@lezer/lr" "^1.4.0"
 
-"@lhncbc/ucum-lhc@^5.0.0":
-  version "5.0.4"
-  resolved "https://registry.yarnpkg.com/@lhncbc/ucum-lhc/-/ucum-lhc-5.0.4.tgz#1357a039954e03154f89ce51f2d90c93b9c1a1f3"
-  integrity sha512-khuV9GV51DF80b0wJmhZTR5Bf23fhS6SSIWnyGT9X+Uvn0FsHFl2LKViQ2TTOuvwagUOUSq8/0SyoE2ZDGwrAA==
+"@lhncbc/ucum-lhc@^8.0.1":
+  version "8.0.1"
+  resolved "https://registry.yarnpkg.com/@lhncbc/ucum-lhc/-/ucum-lhc-8.0.1.tgz#ecffd2a068f8399e952947b98599b216e030d1b4"
+  integrity sha512-tRcifNm0NPeu9hYrzNnzSFnerwv+sao1OptWR/iCPSAcQkL2LXu3y8YM0RlCAY/NaKmNvyeKmCuRf7hKWy7ieg==
   dependencies:
     coffeescript "^2.7.0"
-    csv-parse "^4.4.6"
+    csv-parse "^7.0.3"
     csv-stringify "^1.0.4"
     escape-html "^1.0.3"
     is-integer "^1.0.6"
     jsonfile "^2.2.3"
-    stream "0.0.2"
     stream-transform "^0.1.1"
     string-to-stream "^1.1.0"
     xmldoc "^0.4.0"
@@ -2488,6 +2487,11 @@
   dependencies:
     "@lingui/cli" "4.14.1"
     "@lingui/conf" "4.14.1"
+
+"@loxjs/url-join@^1.0.2":
+  version "1.0.2"
+  resolved "https://registry.yarnpkg.com/@loxjs/url-join/-/url-join-1.0.2.tgz#78f9082ebe2f0e75fe97aa5752586015be5a4d53"
+  integrity sha512-BqzK8+iHqxUbPRZV6NBum63CJzE0G6vGG3o+4dqeIzbywdoTg+xHJbksYDkk1P1w3Gj64U20Rgp44HHciLbRzg==
 
 "@marijn/find-cluster-break@^1.0.0":
   version "1.0.2"
@@ -5830,10 +5834,10 @@ commander@^13.1.0:
   resolved "https://registry.yarnpkg.com/commander/-/commander-13.1.0.tgz#776167db68c78f38dcce1f9b8d7b8b9a488abf46"
   integrity sha512-/rFeCpNJQbhSZjGVwO9RFV3xPqbnERS8MmIQzCtD/zl6gpJuV/bMLuN92oG3F7d8oDEHHRrujSXNUr8fpjntKw==
 
-commander@^2.18.0:
-  version "2.20.3"
-  resolved "https://registry.yarnpkg.com/commander/-/commander-2.20.3.tgz#fd485e84c03eb4881c20722ba48035e8531aeb33"
-  integrity sha512-GpVkmM8vF2vQUkj2LvZmD35JxeJOLCwJ9cUkugyk2nuhbv3+mJvpLYYt+0+USMxE+oj+ey/lJEnhZw75x/OMcQ==
+commander@^14.0.3:
+  version "14.0.3"
+  resolved "https://registry.yarnpkg.com/commander/-/commander-14.0.3.tgz#425d79b48f9af82fcd9e4fc1ea8af6c5ec07bbc2"
+  integrity sha512-H+y0Jo/T1RZ9qPP4Eh1pkcQcLRglraJaSLoyOtHxu6AapkjWVCy2Sit1QQ4x3Dng8qDlSsZEet7g5Pq06MvTgw==
 
 commander@^3.0.2:
   version "3.0.2"
@@ -6008,10 +6012,10 @@ csstype@3.2.3, csstype@^3.0.2, csstype@^3.1.3, csstype@^3.2.2:
   resolved "https://registry.yarnpkg.com/csstype/-/csstype-3.2.3.tgz#ec48c0f3e993e50648c86da559e2610995cf989a"
   integrity sha512-z1HGKcYy2xA8AGQfwrn0PAy+PB7X/GSj3UVJW9qKyn43xWa+gl5nXmU4qqLMRzWVLFC8KusUX8T/0kCiOYpAIQ==
 
-csv-parse@^4.4.6:
-  version "4.16.3"
-  resolved "https://registry.yarnpkg.com/csv-parse/-/csv-parse-4.16.3.tgz#7ca624d517212ebc520a36873c3478fa66efbaf7"
-  integrity sha512-cO1I/zmz4w2dcKHVvpCr7JVRu8/FymG5OEpmvsZYlccYolPBLoVGKUHgNoc4ZGkFeFlWGEDmMyBM+TTqRdW/wg==
+csv-parse@^7.0.3:
+  version "7.0.3"
+  resolved "https://registry.yarnpkg.com/csv-parse/-/csv-parse-7.0.3.tgz#eece4221023f8f67029518af928a225a1ea3ccad"
+  integrity sha512-YFd3QM/yo17vH91L1IOZuvl09zM0zEEtdfTcOCKWcMdM++MNaQSyp09slXyFCLaPXvHstQFx/xC8myiFHSMUvw==
 
 csv-stringify@^1.0.4:
   version "1.1.2"
@@ -6202,6 +6206,11 @@ decimal.js-light@^2.5.1:
   integrity sha512-qIMFpTMZmny+MMIitAB6D7iVPEorVw6YQRWkvarTkT4tBeSLLiHzcwj6q0MmYSFCiVpiqPJTJEYIrpcPzVEIvg==
 
 decimal.js@^10.4.3:
+  version "10.6.0"
+  resolved "https://registry.yarnpkg.com/decimal.js/-/decimal.js-10.6.0.tgz#e649a43e3ab953a72192ff5983865e509f37ed9a"
+  integrity sha512-YpgQiITW3JXGntzdUmyUR1V812Hn8T1YVXhCu+wO3OpS4eU9l4YdD3qjyiKdV6mvV29zapkMeD390UVEf2lkUg==
+
+decimal.js@^10.6.0:
   version "10.6.0"
   resolved "https://registry.yarnpkg.com/decimal.js/-/decimal.js-10.6.0.tgz#e649a43e3ab953a72192ff5983865e509f37ed9a"
   integrity sha512-YpgQiITW3JXGntzdUmyUR1V812Hn8T1YVXhCu+wO3OpS4eU9l4YdD3qjyiKdV6mvV29zapkMeD390UVEf2lkUg==
@@ -6482,11 +6491,6 @@ electron-to-chromium@^1.5.328:
   version "1.5.348"
   resolved "https://registry.yarnpkg.com/electron-to-chromium/-/electron-to-chromium-1.5.348.tgz#8031cb2cc3a60cc798c94d4f44bfc174d015e844"
   integrity sha512-QC2X59nRlycQQMc4ZXjSVBX+tSgJfgRtcrYHbIZLgOV2dCvefoQGegLR7lLXKgpPpSuVmJU19LMzGrSa2C7k3Q==
-
-emitter-component@^1.1.1:
-  version "1.1.2"
-  resolved "https://registry.yarnpkg.com/emitter-component/-/emitter-component-1.1.2.tgz#d65af5833dc7c682fd0ade35f902d16bc4bad772"
-  integrity sha512-QdXO3nXOzZB4pAjM0n6ZE+R9/+kPpECA/XSELIcc54NeYVnBqIk+4DFiBgK+8QbV3mdvTG6nedl7dTYgO+5wDw==
 
 emittery@^0.13.1:
   version "0.13.1"
@@ -7354,16 +7358,18 @@ fhir@^4.10.3:
     randomatic "^3.1.0"
     xml-js "^1.6.8"
 
-fhirpath@^3.18.0:
-  version "3.18.0"
-  resolved "https://registry.yarnpkg.com/fhirpath/-/fhirpath-3.18.0.tgz#990d4d02ffe8fc5a74f3d6fbf4fe008904a55009"
-  integrity sha512-iZ876rFWhozQLO/hTgFoEH9t9r1WHJqd4tRH6Gg/FiB6zliyK+bL7xKO5CzgkWBpvvBWe4sqe60tC+8opR0d0Q==
+fhirpath@^3.18.0, fhirpath@^6.0.0:
+  version "6.0.0"
+  resolved "https://registry.yarnpkg.com/fhirpath/-/fhirpath-6.0.0.tgz#0c95aad4f52c484f0e9b6ed1108424b665f6ba22"
+  integrity sha512-ecyKnD+E1wxVRWvVO1at5axQVl6q1VLnt6jJWn0cL4NClXiAA10YazCtz905mSh8q8TjjqlmFVZb+2hLJSF50Q==
   dependencies:
-    "@lhncbc/ucum-lhc" "^5.0.0"
+    "@lhncbc/ucum-lhc" "^8.0.1"
+    "@loxjs/url-join" "^1.0.2"
     antlr4 "~4.9.3"
-    commander "^2.18.0"
+    commander "^14.0.3"
     date-fns "^1.30.1"
-    js-yaml "^3.13.1"
+    decimal.js "^10.6.0"
+    js-yaml "^4.1.1"
 
 figures@^3.0.0:
   version "3.2.0"
@@ -9164,6 +9170,13 @@ js-yaml@^3.13.1:
   dependencies:
     argparse "^1.0.7"
     esprima "^4.0.0"
+
+js-yaml@^4.1.1:
+  version "4.3.3"
+  resolved "https://registry.yarnpkg.com/js-yaml/-/js-yaml-4.3.3.tgz#05026444ba28c5fcb391f1cc6a318784b9f26687"
+  integrity sha512-Ba8qCsNXxvfnGJyExbqwstn5IFwq8XC2HkzWmJasttDy0B+wDPhZ6CfwcSpSUcgjChic8VBPQG0yumFhofT0rQ==
+  dependencies:
+    argparse "^2.0.1"
 
 jsbarcode@^3.11.5:
   version "3.12.3"
@@ -12604,13 +12617,6 @@ stream-transform@^0.1.1:
   version "0.1.2"
   resolved "https://registry.yarnpkg.com/stream-transform/-/stream-transform-0.1.2.tgz#7d8e6b4e03ac4781778f8c79517501bfb0762a9f"
   integrity sha512-3HXId/0W8sktQnQM6rOZf2LuDDMbakMgAjpViLk758/h0br+iGqZFFfUxxJSqEvGvT742PyFr4v/TBXUtowdCg==
-
-stream@0.0.2:
-  version "0.0.2"
-  resolved "https://registry.yarnpkg.com/stream/-/stream-0.0.2.tgz#7f5363f057f6592c5595f00bc80a27f5cec1f0ef"
-  integrity sha512-gCq3NDI2P35B2n6t76YJuOp7d6cN/C7Rt0577l91wllh0sY9ZBuw9KaSGqH/b0hzn3CWWJbpbW0W0WvQ1H/Q7g==
-  dependencies:
-    emitter-component "^1.1.1"
 
 strict-event-emitter@^0.4.3:
   version "0.4.6"
