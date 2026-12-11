@@ -33,7 +33,7 @@ import { FormWrapper, GroupItemComponent, ReadonlyFormWrapper } from 'src/compon
 import { service } from 'src/services';
 
 import { QuestionnaireResponseFormProps } from './types';
-import { withFormResponseHandlers } from './utils';
+import { formRemoteDataRenderConfig, withFormResponseHandlers } from './utils';
 
 export function QuestionnaireResponseForm({
     onCancel,
@@ -60,6 +60,7 @@ export function QuestionnaireResponseForm({
     readOnly,
     customYupTests,
     language,
+    remoteDataRenderConfig,
 }: QuestionnaireResponseFormProps) {
     const ItemControlQuestionItemWidgetsFromContext = useContext(ItemControlQuestionItemWidgetsContext);
     const ItemControlGroupItemWidgetsFromContext = useContext(ItemControlGroupItemWidgetsContext);
@@ -127,6 +128,7 @@ export function QuestionnaireResponseForm({
             itemControlQuestionItemComponents={mergedItemControlComponents}
             itemControlGroupItemComponents={mergedGroupControlComponents}
             onEdit={onEdit}
+            remoteDataRenderConfig={remoteDataRenderConfig ?? formRemoteDataRenderConfig}
         />
     );
 }
@@ -188,6 +190,7 @@ export function ReadonlyQuestionnaireResponseForm(props: ReadonlyQRFFormDataProp
             itemControlQuestionItemComponents={mergedItemControlComponents}
             itemControlGroupItemComponents={mergedGroupControlComponents}
             readOnly={true}
+            remoteDataRenderConfig={props.remoteDataRenderConfig ?? formRemoteDataRenderConfig}
         />
     );
 }

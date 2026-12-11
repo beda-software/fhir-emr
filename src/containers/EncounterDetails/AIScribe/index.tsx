@@ -5,7 +5,7 @@ import { Communication, Questionnaire } from 'fhir/r4b';
 import { useState } from 'react';
 // eslint-disable-next-line
 import { AudioRecorder, useAudioRecorder } from 'react-audio-voice-recorder';
-import { RenderRemoteData, extractBundleResources, formatError, useService } from '@beda.software/fhir-react';
+import { RenderRemoteData, extractBundleResources, useService } from '@beda.software/fhir-react';
 import {
     isSuccess,
     isNotAsked,
@@ -24,6 +24,7 @@ import { Spinner } from 'src/components/Spinner';
 import { Text } from 'src/components/Typography';
 import { aiService } from 'src/services/ai.ts';
 import { saveFHIRResource, getFHIRResources } from 'src/services/fhir';
+import { formatError } from 'src/utils/error';
 import { selectCurrentUserRoleResource } from 'src/utils/role';
 
 import { S } from './AIScribe.styles';
