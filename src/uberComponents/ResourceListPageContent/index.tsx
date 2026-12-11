@@ -4,7 +4,6 @@ import type { FilterValue, SorterResult, ColumnsType, TablePaginationConfig } fr
 import { Resource } from 'fhir/r4b';
 import React, { useCallback, useMemo } from 'react';
 
-import { formatError } from '@beda.software/fhir-react';
 import { isFailure, isLoading, isSuccess } from '@beda.software/remote-data';
 
 import { PageContainerContent } from 'src/components/BaseLayout/PageContainer/PageContainerContent';
@@ -14,6 +13,7 @@ import { isTableFilter } from 'src/components/SearchBar/utils';
 import { SpinIndicator } from 'src/components/Spinner';
 import { Table } from 'src/components/Table';
 import { populateTableColumnsWithFiltersAndSorts } from 'src/components/Table/utils';
+import { formatError } from 'src/utils/error';
 
 import { S } from './styles';
 import { getRecordActionsColumn, ResourcesListPageReport } from '../ResourceListPage';

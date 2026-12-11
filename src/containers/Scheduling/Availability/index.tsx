@@ -5,12 +5,13 @@ import { PractitionerRole } from 'fhir/r4b';
 import moment from 'moment';
 import React from 'react';
 
-import { WithId, formatError, formatFHIRTime } from '@beda.software/fhir-react';
+import { WithId, formatFHIRTime } from '@beda.software/fhir-react';
 import { isSuccess } from '@beda.software/remote-data';
 
 import { RangeTimePicker } from 'src/components/TimePicker';
 import { Text, Title } from 'src/components/Typography';
 import { saveFHIRResource } from 'src/services/fhir';
+import { formatError } from 'src/utils/error';
 
 import s from './Availability.module.scss';
 import { S } from './Availability.styles';

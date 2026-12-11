@@ -7,7 +7,6 @@ import React, { useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { mergeLaunchContextParameters } from '@beda.software/fhir-questionnaire';
-import { formatError } from '@beda.software/fhir-react';
 import { isFailure, isLoading, isSuccess, RemoteData } from '@beda.software/remote-data';
 
 import { PageContainer } from 'src/components/BaseLayout/PageContainer';
@@ -19,6 +18,7 @@ import { SpinIndicator } from 'src/components/Spinner';
 import { Table } from 'src/components/Table';
 import { populateTableColumnsWithFiltersAndSorts } from 'src/components/Table/utils';
 import { Text } from 'src/components/Typography';
+import { formatError } from 'src/utils/error';
 
 import {
     CustomActionType,

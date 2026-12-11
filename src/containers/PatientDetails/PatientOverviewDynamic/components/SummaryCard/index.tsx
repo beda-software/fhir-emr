@@ -3,13 +3,14 @@ import { t } from '@lingui/macro';
 import { Button, notification } from 'antd';
 import { Composition } from 'fhir/r4b';
 
-import { formatError, RenderRemoteData } from '@beda.software/fhir-react';
+import { RenderRemoteData } from '@beda.software/fhir-react';
 import { isFailure, isLoading, isSuccess, RemoteDataResult, RemoteData } from '@beda.software/remote-data';
 
 import { Spinner } from 'src/components';
 import { DashboardCard } from 'src/components/DashboardCard';
 import { S } from 'src/containers/PatientDetails/PatientOverviewDynamic/PatientOverview.styles';
 import { formatHumanDateTime } from 'src/utils';
+import { formatError } from 'src/utils/error';
 
 interface Props {
     hideGenerate?: boolean;

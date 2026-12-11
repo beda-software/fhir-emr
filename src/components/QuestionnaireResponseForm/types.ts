@@ -34,4 +34,6 @@ export type QuestionnaireResponseFormProps = QRFProps & {
     questionItemComponents?: Props['questionItemComponents'];
     itemControlQuestionItemComponents?: Props['itemControlQuestionItemComponents'];
     itemControlGroupItemComponents?: Props['itemControlGroupItemComponents'];
+    /** How a load failure and loading look; by default the failure shows the server's error */
+    remoteDataRenderConfig?: Props['remoteDataRenderConfig'];
 };

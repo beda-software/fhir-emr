@@ -2,7 +2,7 @@ import { Organization, Patient, Practitioner, PractitionerRole } from 'fhir/r4b'
 
 import { User } from '@beda.software/aidbox-types';
 import config from '@beda.software/emr-config';
-import { extractBundleResources, extractErrorCode, formatError } from '@beda.software/fhir-react';
+import { extractBundleResources, extractErrorCode } from '@beda.software/fhir-react';
 import { isFailure, isSuccess, RemoteDataResult, success } from '@beda.software/remote-data';
 
 import { getJitsiAuthToken, getUserInfo } from 'src/services/auth';
@@ -15,6 +15,7 @@ import {
     sharedAuthorizedUser,
     sharedJitsiAuthToken,
 } from 'src/sharedState';
+import { formatError } from 'src/utils/error';
 import { Role, selectUserRole } from 'src/utils/role';
 
 export async function fetchUserRoleDetails(user: User) {

@@ -1,11 +1,12 @@
 import { Consent, Organization, Patient, Practitioner } from 'fhir/r4b';
 
 import config from '@beda.software/emr-config';
-import { WithId, extractBundleResources, formatError, useService } from '@beda.software/fhir-react';
+import { WithId, extractBundleResources, useService } from '@beda.software/fhir-react';
 import { isFailure, isSuccess, mapSuccess, serviceFetch, success } from '@beda.software/remote-data';
 
 import { getToken } from 'src/services/auth';
 import { getFHIRResources } from 'src/services/fhir';
+import { formatError } from 'src/utils/error';
 import { Role, matchCurrentUserRole } from 'src/utils/role';
 
 export interface WearablesDataRecord {
