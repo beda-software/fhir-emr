@@ -1,22 +1,25 @@
 import { Bundle, Resource } from 'fhir/r4b';
-import { useParams } from 'react-router-dom';
+import { useCallback } from 'react';
 
 import { useService, WithId } from '@beda.software/fhir-react';
 
-import { RenderBundleResourceContextProps } from 'src/components/RenderBundleResourceContext';
+import { BundleResourceLoaderProps } from 'src/components/RenderBundleResourceContext';
 import { getFHIRResources } from 'src/services/fhir';
 import { compileAsFirst } from 'src/utils';
 
-export function useRenderBundleResourceContext<R extends Resource>(props: RenderBundleResourceContextProps<R>) {
-    const { resourceType, getSearchParams } = props;
+export function useBundleResourceLoader<R extends Resource>(props: BundleResourceLoaderProps<R>) {
+    const { resourceType, searchParams } = props;
 
-    const params = useParams();
+    const [response, { softReloadAsync }] = useService(() => getFHIRResources(resourceType, searchParams));
 
-    const [response, manager] = useService(() => getFHIRResources(resourceType, getSearchParams(params)));
+    // Soft, so the content stays mounted and keeps its state
+    const reload = useCallback(() => {
+        void softReloadAsync();
+    }, [softReloadAsync]);
 
     const extractPrimaryResourceDefault = compileAsFirst<Bundle<WithId<R>>, WithId<R>>(
         'Bundle.entry.resource.where(resourceType=%resourceType).first()',
     );
 
-    return { response, manager, extractPrimaryResourceDefault };
+    return { response, reload, extractPrimaryResourceDefault };
 }
