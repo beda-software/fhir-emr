@@ -122,7 +122,7 @@ export function useResourceListPage<R extends Resource>(
     };
 }
 
-function extractPrimaryResourcesFactory<R extends Resource>(resourceType: R['resourceType']) {
+export function extractPrimaryResourcesFactory<R extends Resource>(resourceType: R['resourceType']) {
     return (bundle: Bundle) => {
         return (bundle.entry ?? [])
             .filter((entry) => entry.resource?.resourceType === resourceType)

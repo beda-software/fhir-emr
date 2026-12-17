@@ -1,6 +1,7 @@
 import Sider from 'antd/es/layout/Sider';
-import styled from 'styled-components';
+import styled, { css } from 'styled-components';
 
+import { S as LayoutStyle } from 'src/components/BaseLayout/PageContainer/styles';
 import { mobileWidth } from 'src/theme/utils';
 
 export const S = {
@@ -16,6 +17,20 @@ export const S = {
         @media screen and (max-width: ${() => `${mobileWidth - 1}px`}) {
             display: none;
         }
+    `,
+    ChartingPanelContent: styled.div<{ $chartingPanelActive: boolean }>`
+        display: ${({ $chartingPanelActive }) => ($chartingPanelActive ? 'block' : 'none')};
+        height: 100%;
+    `,
+    // The panel is never visible on mobile, so the title row always is
+    TitleRow: styled(LayoutStyle.Header)<{ $hidden: boolean }>`
+        ${({ $hidden }) =>
+            $hidden &&
+            css`
+                @media screen and (min-width: ${() => `${mobileWidth}px`}) {
+                    display: none;
+                }
+            `}
     `,
     ChartingPanelTogglerWrapper: styled.div<{ $chartingPanelActive: boolean }>`
         position: absolute;

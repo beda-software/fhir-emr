@@ -4,13 +4,15 @@ import _ from 'lodash';
 import React from 'react';
 import { Route, Routes, Link, useNavigate, useParams } from 'react-router-dom';
 
+import { WithId } from '@beda.software/fhir-react';
+
 import { PageContainer } from 'src/components';
 import { RenderBundleResourceContext } from 'src/components/RenderBundleResourceContext';
 import { Tabs } from 'src/components/Tabs';
 
 import { usePageTabs } from './hooks';
 import { S } from './styles';
-import { DetailPageProps, PageTabsProps } from './types';
+import { DetailPageProps, PageTabsProps, Tab, TabContext } from './types';
 export type { Tab, TabContext } from './types';
 
 export function PageTabs<R extends Resource, Extra = unknown>({ tabs }: PageTabsProps<R, Extra>) {
@@ -53,6 +55,24 @@ function TabContent({ children }: { children: JSX.Element }) {
     return <React.Fragment key={JSON.stringify(params)}>{children}</React.Fragment>;
 }
 
+interface PageTabsContentProps<R extends Resource> {
+    tabs: Array<Tab<WithId<R>>>;
+    context: TabContext<WithId<R>>;
+}
+
+export function PageTabsContent<R extends Resource>({ tabs, context }: PageTabsContentProps<R>) {
+    return (
+        <Routes>
+            {tabs.map(({ path, component }) => (
+                <React.Fragment key={path}>
+                    <Route path={'/' + path} element={<TabContent>{component(context)}</TabContent>} />
+                    <Route path={'/' + path + '/*'} element={<TabContent>{component(context)}</TabContent>} />
+                </React.Fragment>
+            ))}
+        </Routes>
+    );
+}
+
 export function ResourceDetailPage<R extends Resource>(props: DetailPageProps<R>) {
     const { getTitle, getTitleLeftElement, getTitleRightElement, tabs, maxWidth } = props;
 
@@ -67,17 +87,7 @@ export function ResourceDetailPage<R extends Resource>(props: DetailPageProps<R>
                     headerContent={<PageTabs tabs={tabs} />}
                     maxWidth={maxWidth}
                 >
-                    <Routes>
-                        {tabs.map(({ path, component }) => (
-                            <React.Fragment key={path}>
-                                <Route path={'/' + path} element={<TabContent>{component(context)}</TabContent>} />
-                                <Route
-                                    path={'/' + path + '/*'}
-                                    element={<TabContent>{component(context)}</TabContent>}
-                                />
-                            </React.Fragment>
-                        ))}
-                    </Routes>
+                    <PageTabsContent tabs={tabs} context={context} />
                 </PageContainer>
             )}
         </RenderBundleResourceContext>
