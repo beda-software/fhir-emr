@@ -1,54 +1,56 @@
+import { Badge } from 'antd';
 import { Resource } from 'fhir/r4b';
+import _ from 'lodash';
 import React from 'react';
-import { Route, Routes, useLocation, Link, useNavigate } from 'react-router-dom';
+import { Route, Routes, Link, useNavigate, useParams } from 'react-router-dom';
 
 import { PageContainer } from 'src/components';
-import { RouteItem } from 'src/components/BaseLayout/Sidebar/SidebarTop';
 import { RenderBundleResourceContext } from 'src/components/RenderBundleResourceContext';
 import { Tabs } from 'src/components/Tabs';
 
+import { usePageTabs } from './hooks';
+import { S } from './styles';
 import { DetailPageProps, PageTabsProps } from './types';
-export type { Tab } from './types';
+export type { Tab, TabContext } from './types';
 
 export function PageTabs<R extends Resource, Extra = unknown>({ tabs }: PageTabsProps<R, Extra>) {
-    const location = useLocation();
     const navigate = useNavigate();
-
-    const menuItems: RouteItem[] = tabs.map(({ label, path }) => ({
-        label,
-        path: `${path}`,
-    }));
-
-    const parts = location.pathname?.split('/');
-    let activeKey: string = parts[parts.length - 1]!;
-    if (tabs.map((t) => t.path).indexOf(activeKey) === -1) {
-        activeKey = '';
-    }
-
-    if (activeKey === '') {
-        for (const part of parts) {
-            for (const item of menuItems) {
-                if (item.path !== '') {
-                    if (part === item.path) {
-                        activeKey = part;
-                    }
-                }
-            }
-        }
-    }
+    const { visibleTabs, activePath, closeTab } = usePageTabs<R, Extra>(tabs);
 
     return (
         <Tabs
-            type="card"
+            type={tabs.some(({ closable }) => closable) ? 'editable-card' : 'card'}
+            hideAdd
             boxShadow={false}
-            activeKey={activeKey}
-            items={menuItems.map((route) => ({
-                key: route.path,
-                label: <Link to={route.path}>{route.label}</Link>,
+            activeKey={activePath}
+            items={visibleTabs.map(({ tab, path, params }) => ({
+                key: path,
+                closable: Boolean(tab.closable),
+                label: (
+                    <S.TabLabel>
+                        {/* The link navigates itself, `onTabClick` would add a second history entry */}
+                        <Link to={path} onClick={(event) => event.stopPropagation()}>
+                            {tab.getLabel?.(params) ?? tab.label}
+                        </Link>
+                        <Badge count={tab.count} size="small" />
+                    </S.TabLabel>
+                ),
             }))}
             onTabClick={(path) => navigate(path)}
+            onEdit={(path, action) => {
+                if (action === 'remove' && typeof path === 'string') {
+                    closeTab(path);
+                }
+            }}
         />
     );
+}
+
+/* Remounts the content when the route params change, so tabs of one route do not share state */
+function TabContent({ children }: { children: JSX.Element }) {
+    const params = _.omit(useParams(), '*');
+
+    return <React.Fragment key={JSON.stringify(params)}>{children}</React.Fragment>;
 }
 
 export function ResourceDetailPage<R extends Resource>(props: DetailPageProps<R>) {
@@ -68,8 +70,11 @@ export function ResourceDetailPage<R extends Resource>(props: DetailPageProps<R>
                     <Routes>
                         {tabs.map(({ path, component }) => (
                             <React.Fragment key={path}>
-                                <Route path={'/' + path} element={component(context)} />
-                                <Route path={'/' + path + '/*'} element={component(context)} />
+                                <Route path={'/' + path} element={<TabContent>{component(context)}</TabContent>} />
+                                <Route
+                                    path={'/' + path + '/*'}
+                                    element={<TabContent>{component(context)}</TabContent>}
+                                />
                             </React.Fragment>
                         ))}
                     </Routes>
