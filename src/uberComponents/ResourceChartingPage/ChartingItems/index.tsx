@@ -36,7 +36,7 @@ function ChartingItemSection({ item }: { item: ChartingItem }) {
     const [isOpen, setIsOpen] = useState(defaultOpen);
     const { recordsResponse, reload } = useChartingItem(item);
 
-    const actions = isOpen ? getHeaderActions?.() ?? [] : [];
+    const actions = getHeaderActions?.() ?? [];
 
     return (
         <S.Section>
