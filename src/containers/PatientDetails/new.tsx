@@ -7,7 +7,13 @@ import { SearchBarColumnType } from 'src/components/SearchBar/types';
 import { ChartingDetail, navigationAction, questionnaireAction, ResourceChartingPage } from 'src/uberComponents';
 import { Tab } from 'src/uberComponents/ResourceDetailPage';
 import { ResourceListPageContent } from 'src/uberComponents/ResourceListPageContent';
-import { compileAsFirst, formatHumanDate, formatPeriodDateTime, getPersonAge } from 'src/utils';
+import {
+    compileAsFirst,
+    formatHumanDate,
+    formatPeriodDateTime,
+    getPersonAge,
+    getResourceClinicalContext,
+} from 'src/utils';
 
 import { PatientReloadProvider } from './Dashboard/contexts';
 import { getPatientChartingItems } from './newChartingItems';
@@ -201,6 +207,11 @@ export function NewPatientDetails() {
             resourceType="Patient"
             getSearchParams={({ id }) => ({ _id: id })}
             getTitle={({ resource, bundle }) => getName(resource, { bundle })!}
+            getClinicalContext={({ resource }) => [
+                ...getResourceClinicalContext('Patient', resource),
+                // Forms that read %Encounter fail to populate when it is missing from the context
+                ...getResourceClinicalContext('Encounter', { resourceType: 'Encounter' }),
+            ]}
             getRecordActions={() => [questionnaireAction(t`Update`, 'patient-edit')]}
             clinicalContextItems={[{ name: 'Patient', render: renderPatientDetails }]}
             getChartingItems={({ resource }) => getPatientChartingItems(resource)}
