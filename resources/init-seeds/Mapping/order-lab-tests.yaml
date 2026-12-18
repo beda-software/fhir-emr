@@ -34,7 +34,7 @@ body:
         - $if: $ wbc
           $then:
             request:
-              url: $ "/ServiceRequest?encounter" + encounterId + "&code=26464-8"
+              url: $ "/ServiceRequest?encounter=" + encounterId + "&code=26464-8"
               method: POST
             resource:
               resourceType: ServiceRequest
@@ -49,11 +49,13 @@ body:
                 reference: $ "Patient/" + patientId
                 display: $ patientName
               encounter:
-                reference: $ "Encounter/" + encounterId
+                $if: $ encounterId
+                $then:
+                  reference: $ "Encounter/" + encounterId
         - $if: $ neutrophils
           $then:
             request:
-              url: $ "/ServiceRequest?encounter" + encounterId + "&code=26499-4"
+              url: $ "/ServiceRequest?encounter=" + encounterId + "&code=26499-4"
               method: POST
             resource:
               resourceType: ServiceRequest
@@ -68,11 +70,13 @@ body:
                 reference: $ "Patient/" + patientId
                 display: $ patientName
               encounter:
-                reference: $ "Encounter/" + encounterId
+                $if: $ encounterId
+                $then:
+                  reference: $ "Encounter/" + encounterId
         - $if: $ lymphocytes
           $then:
             request:
-              url: $ "/ServiceRequest?encounter" + encounterId + "&code=26474-7"
+              url: $ "/ServiceRequest?encounter=" + encounterId + "&code=26474-7"
               method: POST
             resource:
               resourceType: ServiceRequest
@@ -87,11 +91,13 @@ body:
                 reference: $ "Patient/" + patientId
                 display: $ patientName
               encounter:
-                reference: $ "Encounter/" + encounterId
+                $if: $ encounterId
+                $then:
+                  reference: $ "Encounter/" + encounterId
         - $if: $ platelets
           $then:
             request:
-              url: $ "/ServiceRequest?encounter" + encounterId + "&code=26515-7"
+              url: $ "/ServiceRequest?encounter=" + encounterId + "&code=26515-7"
               method: POST
             resource:
               resourceType: ServiceRequest
@@ -106,11 +112,13 @@ body:
                 reference: $ "Patient/" + patientId
                 display: $ patientName
               encounter:
-                reference: $ "Encounter/" + encounterId
+                $if: $ encounterId
+                $then:
+                  reference: $ "Encounter/" + encounterId
         - $if: $ sodium
           $then:
             request:
-              url: $ "/ServiceRequest?encounter" + encounterId + "&code=77139-4"
+              url: $ "/ServiceRequest?encounter=" + encounterId + "&code=77139-4"
               method: POST
             resource:
               resourceType: ServiceRequest
@@ -125,11 +133,13 @@ body:
                 reference: $ "Patient/" + patientId
                 display: $ patientName
               encounter:
-                reference: $ "Encounter/" + encounterId
+                $if: $ encounterId
+                $then:
+                  reference: $ "Encounter/" + encounterId
         - $if: $ potassium
           $then:
             request:
-              url: $ "/ServiceRequest?encounter" + encounterId + "&code=77142-8"
+              url: $ "/ServiceRequest?encounter=" + encounterId + "&code=77142-8"
               method: POST
             resource:
               resourceType: ServiceRequest
@@ -144,11 +154,13 @@ body:
                 reference: $ "Patient/" + patientId
                 display: $ patientName
               encounter:
-                reference: $ "Encounter/" + encounterId
+                $if: $ encounterId
+                $then:
+                  reference: $ "Encounter/" + encounterId
         - $if: $ co2
           $then:
             request:
-              url: $ "/ServiceRequest?encounter" + encounterId + "&code=2028-9"
+              url: $ "/ServiceRequest?encounter=" + encounterId + "&code=2028-9"
               method: POST
             resource:
               resourceType: ServiceRequest
@@ -163,11 +175,13 @@ body:
                 reference: $ "Patient/" + patientId
                 display: $ patientName
               encounter:
-                reference: $ "Encounter/" + encounterId
+                $if: $ encounterId
+                $then:
+                  reference: $ "Encounter/" + encounterId
         - $if: $ chloride
           $then:
             request:
-              url: $ "/ServiceRequest?encounter" + encounterId + "&code=77138-6"
+              url: $ "/ServiceRequest?encounter=" + encounterId + "&code=77138-6"
               method: POST
             resource:
               resourceType: ServiceRequest
@@ -175,18 +189,20 @@ body:
               intent: order
               code:
                 coding:
-                  - code: 26464-8
+                  - code: 77138-6
                     system: http://loinc.org
                     display: Chloride
               subject:
                 reference: $ "Patient/" + patientId
                 display: $ patientName
               encounter:
-                reference: $ "Encounter/" + encounterId
+                $if: $ encounterId
+                $then:
+                  reference: $ "Encounter/" + encounterId
         - $if: $ bun
           $then:
             request:
-              url: $ "/ServiceRequest?encounter" + encounterId + "&code=6299-2"
+              url: $ "/ServiceRequest?encounter=" + encounterId + "&code=6299-2"
               method: POST
             resource:
               resourceType: ServiceRequest
@@ -201,11 +217,13 @@ body:
                 reference: $ "Patient/" + patientId
                 display: $ patientName
               encounter:
-                reference: $ "Encounter/" + encounterId
+                $if: $ encounterId
+                $then:
+                  reference: $ "Encounter/" + encounterId
         - $if: $ creatinine
           $then:
             request:
-              url: $ "/ServiceRequest?encounter" + encounterId + "&code=38483-4"
+              url: $ "/ServiceRequest?encounter=" + encounterId + "&code=38483-4"
               method: POST
             resource:
               resourceType: ServiceRequest
@@ -220,11 +238,13 @@ body:
                 reference: $ "Patient/" + patientId
                 display: $ patientName
               encounter:
-                reference: $ "Encounter/" + encounterId
+                $if: $ encounterId
+                $then:
+                  reference: $ "Encounter/" + encounterId
         - $if: $ albumin
           $then:
             request:
-              url: $ "/ServiceRequest?encounter" + encounterId + "&code=1751-7"
+              url: $ "/ServiceRequest?encounter=" + encounterId + "&code=1751-7"
               method: POST
             resource:
               resourceType: ServiceRequest
@@ -239,11 +259,13 @@ body:
                 reference: $ "Patient/" + patientId
                 display: $ patientName
               encounter:
-                reference: $ "Encounter/" + encounterId
+                $if: $ encounterId
+                $then:
+                  reference: $ "Encounter/" + encounterId
         - $if: $ bilirubin
           $then:
             request:
-              url: $ "/ServiceRequest?encounter" + encounterId + "&code=1975-2"
+              url: $ "/ServiceRequest?encounter=" + encounterId + "&code=1975-2"
               method: POST
             resource:
               resourceType: ServiceRequest
@@ -258,11 +280,13 @@ body:
                 reference: $ "Patient/" + patientId
                 display: $ patientName
               encounter:
-                reference: $ "Encounter/" + encounterId
+                $if: $ encounterId
+                $then:
+                  reference: $ "Encounter/" + encounterId
         - $if: $ il6
           $then:
             request:
-              url: $ "/ServiceRequest?encounter" + encounterId + "&code=LP16474-6"
+              url: $ "/ServiceRequest?encounter=" + encounterId + "&code=LP16474-6"
               method: POST
             resource:
               resourceType: ServiceRequest
@@ -277,11 +301,13 @@ body:
                 reference: $ "Patient/" + patientId
                 display: $ patientName
               encounter:
-                reference: $ "Encounter/" + encounterId
+                $if: $ encounterId
+                $then:
+                  reference: $ "Encounter/" + encounterId
         - $if: $ crp
           $then:
             request:
-              url: $ "/ServiceRequest?encounter" + encounterId + "&code=1988-5"
+              url: $ "/ServiceRequest?encounter=" + encounterId + "&code=1988-5"
               method: POST
             resource:
               resourceType: ServiceRequest
@@ -296,11 +322,13 @@ body:
                 reference: $ "Patient/" + patientId
                 display: $ patientName
               encounter:
-                reference: $ "Encounter/" + encounterId
+                $if: $ encounterId
+                $then:
+                  reference: $ "Encounter/" + encounterId
         - $if: $ pct
           $then:
             request:
-              url: $ "/ServiceRequest?encounter" + encounterId + "&code=33959-8"
+              url: $ "/ServiceRequest?encounter=" + encounterId + "&code=33959-8"
               method: POST
             resource:
               resourceType: ServiceRequest
@@ -315,4 +343,6 @@ body:
                 reference: $ "Patient/" + patientId
                 display: $ patientName
               encounter:
-                reference: $ "Encounter/" + encounterId
+                $if: $ encounterId
+                $then:
+                  reference: $ "Encounter/" + encounterId
