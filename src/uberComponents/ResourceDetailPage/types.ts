@@ -6,7 +6,7 @@ import { SearchParams, WithId } from '@beda.software/fhir-react';
 import { RecordType } from '../ResourceListPage/types';
 
 export type TabContext<R extends Resource> = RecordType<R> & {
-    /* Refetches the page's resource; the tab stays mounted */
+    /* Refetches the page's data; the tab stays mounted */
     reload: () => void;
 };
 

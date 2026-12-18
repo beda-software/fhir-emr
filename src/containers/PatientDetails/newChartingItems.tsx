@@ -48,7 +48,9 @@ export function getPatientChartingItems(patient: WithId<Patient>): ChartingItem[
         resourceType: 'AllergyIntolerance',
         searchParams: getSearchParams(patient, '-date'),
         renderItem: ({ resource }) => <DatedItem year={getAllergyYear(resource)} name={getAllergyName(resource)} />,
-        getHeaderActions: () => [questionnaireAction(t`Add`, 'allergies')],
+        getHeaderActions: () => [
+            questionnaireAction(t`Add`, 'allergies', { extra: { modalProps: { title: t`Add allergy` } } }),
+        ],
         defaultOpen: true,
         to: 'allergies',
     };
@@ -60,7 +62,9 @@ export function getPatientChartingItems(patient: WithId<Patient>): ChartingItem[
         renderItem: ({ resource }) => (
             <DatedItem year={getImmunizationYear(resource)} name={getImmunizationName(resource)} />
         ),
-        getHeaderActions: () => [questionnaireAction(t`Add`, 'immunization')],
+        getHeaderActions: () => [
+            questionnaireAction(t`Add`, 'immunization', { extra: { modalProps: { title: t`Add immunization` } } }),
+        ],
         to: 'immunization',
     };
     const conditions: ChartingItem<Condition> = {
@@ -78,7 +82,9 @@ export function getPatientChartingItems(patient: WithId<Patient>): ChartingItem[
         renderItem: ({ resource }) => (
             <DatedItem year={getMedicationYear(resource)} name={getMedicationName(resource)} />
         ),
-        getHeaderActions: () => [questionnaireAction(t`Add`, 'medication')],
+        getHeaderActions: () => [
+            questionnaireAction(t`Add`, 'medication', { extra: { modalProps: { title: t`Add medication` } } }),
+        ],
     };
 
     return [allergies, immunizations, conditions, medications];

@@ -14,6 +14,7 @@ import { isTableFilter } from 'src/components/SearchBar/utils';
 import { SpinIndicator } from 'src/components/Spinner';
 import { Table } from 'src/components/Table';
 import { populateTableColumnsWithFiltersAndSorts } from 'src/components/Table/utils';
+import { useSharedReload } from 'src/contexts/shared-reload';
 
 import { S } from './styles';
 import { getRecordActionsColumn, ResourcesListPageReport } from '../ResourceListPage';
@@ -62,18 +63,26 @@ export function ResourceListPageContent<R extends Resource>({
     );
     const { sortSearchParam, setCurrentSorter, currentSorter } = useTableSorter(allSorters, defaultSearchParams);
 
-    const { recordResponse, reload, pagination, selectedRowKeys, setSelectedRowKeys, selectedResourcesBundle } =
-        useResourceListPage(
-            resourceType,
-            extractPrimaryResources,
-            extractChildrenResources,
-            columnsFilterValues,
-            {
-                ...defaultSearchParams,
-                _sort: sortSearchParam,
-            },
-            uniqueOrderSortSearchParam,
-        );
+    const {
+        recordResponse,
+        reload: reloadList,
+        backgroundReload,
+        pagination,
+        selectedRowKeys,
+        setSelectedRowKeys,
+        selectedResourcesBundle,
+    } = useResourceListPage(
+        resourceType,
+        extractPrimaryResources,
+        extractChildrenResources,
+        columnsFilterValues,
+        {
+            ...defaultSearchParams,
+            _sort: sortSearchParam,
+        },
+        uniqueOrderSortSearchParam,
+    );
+    const reload = useSharedReload(reloadList, () => void backgroundReload());
 
     const handleTableChange = useCallback(
         (

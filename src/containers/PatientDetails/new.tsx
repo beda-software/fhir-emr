@@ -9,6 +9,7 @@ import { Tab } from 'src/uberComponents/ResourceDetailPage';
 import { ResourceListPageContent } from 'src/uberComponents/ResourceListPageContent';
 import { compileAsFirst, formatHumanDate, formatPeriodDateTime, getPersonAge } from 'src/utils';
 
+import { PatientReloadProvider } from './Dashboard/contexts';
 import { getPatientChartingItems } from './newChartingItems';
 import { PatientOverview } from './PatientOverviewDynamic';
 import { EncounterDetails } from '../EncounterDetails';
@@ -133,7 +134,11 @@ function getTabs(): Array<Tab<Patient>> {
         {
             path: '',
             label: t`Overview`,
-            component: ({ resource }) => <PatientOverview patient={resource} />,
+            component: ({ resource, reload }) => (
+                <PatientReloadProvider reload={reload}>
+                    <PatientOverview patient={resource} />
+                </PatientReloadProvider>
+            ),
         },
         {
             path: 'encounter',

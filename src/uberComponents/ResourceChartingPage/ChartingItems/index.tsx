@@ -1,7 +1,6 @@
 import { CaretDownFilled, CaretUpFilled } from '@ant-design/icons';
 import { t, Trans } from '@lingui/macro';
 import { Button, Collapse } from 'antd';
-import { Bundle } from 'fhir/r4b';
 import { SyntheticEvent, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -17,14 +16,13 @@ import { ChartingItem } from '../types';
 
 interface ChartingItemsProps {
     items: ChartingItem[];
-    pageBundle: Bundle;
 }
 
-export function ChartingItems({ items, pageBundle }: ChartingItemsProps) {
+export function ChartingItems({ items }: ChartingItemsProps) {
     return (
         <>
             {items.map((item) => (
-                <ChartingItemSection key={item.key} item={item} pageBundle={pageBundle} />
+                <ChartingItemSection key={item.key} item={item} />
             ))}
         </>
     );
@@ -32,12 +30,12 @@ export function ChartingItems({ items, pageBundle }: ChartingItemsProps) {
 
 const stopPropagation = (event: SyntheticEvent) => event.stopPropagation();
 
-function ChartingItemSection({ item, pageBundle }: { item: ChartingItem; pageBundle: Bundle }) {
+function ChartingItemSection({ item }: { item: ChartingItem }) {
     const { key, title, resourceType, getHeaderActions, emptyText, defaultOpen = false, to } = item;
 
     const navigate = useNavigate();
     const [isOpen, setIsOpen] = useState(defaultOpen);
-    const { recordsResponse, reload } = useChartingItem(item, pageBundle);
+    const { recordsResponse, reload } = useChartingItem(item);
 
     const actions = isOpen ? getHeaderActions?.() ?? [] : [];
 
