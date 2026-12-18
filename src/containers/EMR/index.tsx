@@ -1,4 +1,4 @@
-import { Patient, ParametersParameter } from 'fhir/r4b';
+import { Encounter, Patient, ParametersParameter } from 'fhir/r4b';
 import queryString from 'query-string';
 import { ReactElement, useEffect } from 'react';
 import { BrowserRouter, Routes, Navigate, Route, useLocation } from 'react-router-dom';
@@ -26,9 +26,10 @@ import { getToken, parseOAuthState, setToken } from 'src/services/auth';
 import { getAuthenticatedClinicalContextDefault } from './defaultAuthenticatedClinicalContext';
 import { useCodeGrantFailureSignInState, useRedirectToSignInState, useSessionRejectionInterceptor } from './hooks';
 
-// FHIRPath mappings fail on undefined variables, so forms that have no saved document yet need an empty bundle
+// FHIRPath mappings fail on undefined variables, so forms need empty defaults for what might be missing
 const defaultClinicalContext: ParametersParameter[] = [
     { name: 'ProvenanceBundle', resource: { resourceType: 'Bundle', type: 'collection' } },
+    { name: 'Encounter', resource: { resourceType: 'Encounter' } as Encounter },
 ];
 
 interface EMRProps {
