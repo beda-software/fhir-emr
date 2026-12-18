@@ -58,7 +58,7 @@ body:
           dosage:
             - text: $ dosage
           note:
-            - text: $ note
+            - text: $ notes
           effective:
             Period:
               start: $ startDate
