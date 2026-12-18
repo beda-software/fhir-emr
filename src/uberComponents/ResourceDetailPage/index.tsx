@@ -65,8 +65,11 @@ export function PageTabsContent<R extends Resource>({ tabs, context }: PageTabsC
         <Routes>
             {tabs.map(({ path, component }) => (
                 <React.Fragment key={path}>
-                    <Route path={'/' + path} element={<TabContent>{component(context)}</TabContent>} />
-                    <Route path={'/' + path + '/*'} element={<TabContent>{component(context)}</TabContent>} />
+                    <Route path={'/' + path} element={<TabContent key={path}>{component(context)}</TabContent>} />
+                    <Route
+                        path={'/' + path + '/*'}
+                        element={<TabContent key={path}>{component(context)}</TabContent>}
+                    />
                 </React.Fragment>
             ))}
         </Routes>
