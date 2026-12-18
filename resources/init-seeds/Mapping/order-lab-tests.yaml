@@ -175,7 +175,7 @@ body:
               intent: order
               code:
                 coding:
-                  - code: 26464-8
+                  - code: 77138-6
                     system: http://loinc.org
                     display: Chloride
               subject:
