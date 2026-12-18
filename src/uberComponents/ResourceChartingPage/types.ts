@@ -29,7 +29,7 @@ export interface ChartingItem<R extends Resource = Resource>
         'resourceType' | 'searchParams' | 'extractPrimaryResources' | 'getHeaderActions'
     > {
     key: string;
-    title: ReactNode;
+    title: string;
 
     /* A method, so items of different resource types fit in one list */
     renderItem(record: RecordType<WithId<R>>): ReactNode;
@@ -37,7 +37,7 @@ export interface ChartingItem<R extends Resource = Resource>
     emptyText?: ReactNode;
     defaultOpen?: boolean;
 
-    /* Path of the tab opened by the "See all" button, the button is hidden without it */
+    /* Path of the tab opened by the link in the section title, the link is hidden without it */
     to?: string;
 }
 

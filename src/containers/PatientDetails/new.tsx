@@ -1,6 +1,16 @@
 import { CalendarOutlined, MailOutlined, PhoneOutlined, PlusOutlined, UserOutlined } from '@ant-design/icons';
 import { t, Trans } from '@lingui/macro';
-import { AllergyIntolerance, Bundle, Encounter, Immunization, Patient, Provenance, Resource } from 'fhir/r4b';
+import {
+    AllergyIntolerance,
+    Bundle,
+    Condition,
+    Encounter,
+    Immunization,
+    MedicationStatement,
+    Patient,
+    Provenance,
+    Resource,
+} from 'fhir/r4b';
 import _ from 'lodash';
 
 import { SearchBarColumnType } from 'src/components/SearchBar/types';
@@ -19,7 +29,12 @@ import { PatientReloadProvider } from './Dashboard/contexts';
 import { getPatientChartingItems } from './newChartingItems';
 import { PatientOverview } from './PatientOverviewDynamic';
 import { EncounterDetails } from '../EncounterDetails';
-import { prepareAllergies, prepareImmunizations } from './PatientOverviewDynamic/components/StandardCard/prepare';
+import {
+    prepareAllergies,
+    prepareConditions,
+    prepareImmunizations,
+    prepareMedications,
+} from './PatientOverviewDynamic/components/StandardCard/prepare';
 import { OverviewCard } from './PatientOverviewDynamic/components/StandardCard/types';
 
 const getName = compileAsFirst<Patient, string>("Patient.name.given.first() + ' ' + Patient.name.family");
@@ -180,6 +195,32 @@ function getTabs(): Array<Tab<Patient>> {
                     resourceType="Immunization"
                     sort="-date"
                     prepare={prepareImmunizations}
+                />
+            ),
+        },
+        {
+            path: 'conditions',
+            label: t`Conditions`,
+            closable: true,
+            component: ({ resource }) => (
+                <PatientResourceList<Condition>
+                    patient={resource}
+                    resourceType="Condition"
+                    sort="-recorded-date"
+                    prepare={prepareConditions}
+                />
+            ),
+        },
+        {
+            path: 'medications',
+            label: t`Medications`,
+            closable: true,
+            component: ({ resource }) => (
+                <PatientResourceList<MedicationStatement>
+                    patient={resource}
+                    resourceType="MedicationStatement"
+                    sort="-effective"
+                    prepare={prepareMedications}
                 />
             ),
         },

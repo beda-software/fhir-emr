@@ -17,6 +17,11 @@ export const S = {
             padding: 0 0 16px;
         }
     `,
+    Title: styled.span`
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    `,
     Actions: styled.div`
         display: flex;
         gap: 8px;

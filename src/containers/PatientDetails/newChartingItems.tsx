@@ -56,7 +56,7 @@ export function getPatientChartingItems(patient: WithId<Patient>): ChartingItem[
     };
     const immunizations: ChartingItem<Immunization> = {
         key: 'immunization',
-        title: t`Immunization`,
+        title: t`Immunizations`,
         resourceType: 'Immunization',
         searchParams: getSearchParams(patient, '-date'),
         renderItem: ({ resource }) => (
@@ -73,6 +73,7 @@ export function getPatientChartingItems(patient: WithId<Patient>): ChartingItem[
         resourceType: 'Condition',
         searchParams: getSearchParams(patient, '-recorded-date'),
         renderItem: ({ resource }) => <DatedItem year={getConditionYear(resource)} name={getConditionName(resource)} />,
+        to: 'conditions',
     };
     const medications: ChartingItem<MedicationStatement> = {
         key: 'medications',
@@ -85,6 +86,7 @@ export function getPatientChartingItems(patient: WithId<Patient>): ChartingItem[
         getHeaderActions: () => [
             questionnaireAction(t`Add`, 'medication', { extra: { modalProps: { title: t`Add medication` } } }),
         ],
+        to: 'medications',
     };
 
     return [allergies, immunizations, conditions, medications];

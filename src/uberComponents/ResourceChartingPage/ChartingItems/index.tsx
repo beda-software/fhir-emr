@@ -1,8 +1,8 @@
-import { CaretDownFilled, CaretUpFilled } from '@ant-design/icons';
+import { CaretDownFilled, CaretUpFilled, ExportOutlined } from '@ant-design/icons';
 import { t, Trans } from '@lingui/macro';
-import { Button, Collapse } from 'antd';
+import { Collapse, Tooltip } from 'antd';
 import { SyntheticEvent, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 
 import { formatError, RenderRemoteData } from '@beda.software/fhir-react';
 
@@ -33,7 +33,6 @@ const stopPropagation = (event: SyntheticEvent) => event.stopPropagation();
 function ChartingItemSection({ item }: { item: ChartingItem }) {
     const { key, title, resourceType, getHeaderActions, emptyText, defaultOpen = false, to } = item;
 
-    const navigate = useNavigate();
     const [isOpen, setIsOpen] = useState(defaultOpen);
     const { recordsResponse, reload } = useChartingItem(item);
 
@@ -49,7 +48,12 @@ function ChartingItemSection({ item }: { item: ChartingItem }) {
                 items={[
                     {
                         key,
-                        label: title,
+                        label: (
+                            <S.Title>
+                                {title}
+                                {to !== undefined ? <OpenAllLink title={title} to={to} /> : null}
+                            </S.Title>
+                        ),
                         // Events from the action's modal bubble here too and would toggle the section
                         extra: actions.length ? (
                             <S.Actions onClick={stopPropagation} onKeyDown={stopPropagation}>
@@ -86,18 +90,24 @@ function ChartingItemSection({ item }: { item: ChartingItem }) {
                                         )
                                     }
                                 </RenderRemoteData>
-                                {to !== undefined ? (
-                                    <Button size="small" onClick={() => navigate(to)}>
-                                        <span>
-                                            <Trans>See all</Trans>
-                                        </span>
-                                    </Button>
-                                ) : null}
                             </S.Records>
                         ),
                     },
                 ]}
             />
         </S.Section>
+    );
+}
+
+function OpenAllLink({ title, to }: { title: string; to: string }) {
+    const name = title.toLowerCase();
+    const label = t`Open all ${name} in a tab`;
+
+    return (
+        <Tooltip title={label}>
+            <Link to={to} aria-label={label} onClick={stopPropagation} onKeyDown={stopPropagation}>
+                <ExportOutlined />
+            </Link>
+        </Tooltip>
     );
 }
