@@ -1,8 +1,9 @@
 import { Alert, Spin } from 'antd';
 
-import { formatError, RenderRemoteData } from '@beda.software/fhir-react';
+import { RenderRemoteData } from '@beda.software/fhir-react';
 
 import { DashboardCard } from 'src/components/DashboardCard';
+import { formatError } from 'src/utils/error';
 
 import { Chart } from './Chart';
 import type { ChartCardProps, ChartDatumBase, ChartProps } from './Chart.types';

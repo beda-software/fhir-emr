@@ -32,3 +32,4 @@ export * from './PatientDetails/PatientOverviewDynamic/components/StandardCard/t
 export * from './PatientDetails/PatientOverviewDynamic/components/StandardCard/prepare';
 export * from './PractitionerDetails/PractitionerHeader';
 export * from './EMR';
+export { renderMagicSearchValue } from './MagicSearchPage/utils';

@@ -6,11 +6,11 @@ import { useCallback, useContext, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { fromFirstClassExtension, GroupItemProps, QuestionItemProps, toFirstClassExtension } from 'sdc-qrf';
 
-import { formatError } from '@beda.software/fhir-react';
 import { RemoteData, isFailure, isSuccess, loading, notAsked, success } from '@beda.software/remote-data';
 
 import { getFHIRResource, saveFHIRResource } from 'src/services/fhir';
 import { generateQuestionnaire, generateQuestionnaireFromFile } from 'src/services/questionnaire-builder';
+import { formatError } from 'src/utils/error';
 
 import { AIFormBuilderInitialQuestionnaireContext } from './context';
 import { deleteQuestionnaireItem, getQuestionPath, moveQuestionnaireItem } from './utils';

@@ -4,13 +4,13 @@ import { Button, Empty, notification } from 'antd';
 import { Patient } from 'fhir/r4b';
 import { useState } from 'react';
 
-import { formatError } from '@beda.software/fhir-react';
 import { isLoading, isSuccess, loading, notAsked, RemoteData, RemoteDataResult } from '@beda.software/remote-data';
 
 import { PatientDashboardProvider } from 'src/components/Dashboard/contexts';
 import { DashboardCard } from 'src/components/DashboardCard';
 import { MagicSearchBar } from 'src/containers/MagicSearchPage/MagicSearchBar';
 import { PatientOverview } from 'src/containers/PatientDetails/PatientOverviewDynamic';
+import { formatError } from 'src/utils/error';
 
 import { useAIChartDashboard } from './AIChartWidget';
 import { S } from './styles';

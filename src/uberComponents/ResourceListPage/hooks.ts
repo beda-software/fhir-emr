@@ -20,19 +20,22 @@ export function useResourceListPage<R extends Resource>(
     filterValues: ColumnFilterValue[],
     defaultSearchParams: SearchParams,
     uniqueOrderSortSearchParam: string | null = '-_lastUpdated',
+    getSearchParams?: (filterValues: ColumnFilterValue[]) => SearchParams,
 ) {
     const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
 
     const debouncedFilterValues = useDebounce(filterValues, 300);
 
-    const searchBarSearchParams = {
-        ...Object.fromEntries(
-            debouncedFilterValues.map((filterValue) => [
-                filterValue.column.searchParam ?? filterValue.column.id,
-                getSearchBarColumnFilterValue(filterValue),
-            ]),
-        ),
-    };
+    const searchBarSearchParams = getSearchParams
+        ? getSearchParams(debouncedFilterValues)
+        : {
+              ...Object.fromEntries(
+                  debouncedFilterValues.map((filterValue) => [
+                      filterValue.column.searchParam ?? filterValue.column.id,
+                      getSearchBarColumnFilterValue(filterValue),
+                  ]),
+              ),
+          };
 
     const _sort = getSortSearchParam(defaultSearchParams, uniqueOrderSortSearchParam);
     const searchParams = {

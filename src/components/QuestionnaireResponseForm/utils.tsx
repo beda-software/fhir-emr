@@ -1,13 +1,13 @@
 import { t } from '@lingui/macro';
-import { notification } from 'antd';
+import { Alert, notification } from 'antd';
 
-import { formatError } from '@beda.software/fhir-react';
 import { isSuccess, RemoteDataResult } from '@beda.software/remote-data';
 
 import {
     QuestionnaireResponseFormSaveResponse,
     QuestionnaireResponseFormSaveResponseFailure,
 } from 'src/hooks/questionnaire-response-form-data';
+import { formatError } from 'src/utils/error';
 
 export function notifyExtractionWarnings(response: QuestionnaireResponseFormSaveResponse) {
     const warnings: string[] = [];
@@ -39,14 +39,18 @@ export function notifyExtractionWarnings(response: QuestionnaireResponseFormSave
 }
 
 export function notifyFormFailure(error: any) {
-    // `@beda.software/fhir-questionnaire` reports save failures either as
-    // `{ extractedError: OperationOutcome }` or as a plain string message.
-    const failureError = error?.extractedError ?? error;
-
-    notification.error({
-        message: typeof failureError === 'string' ? failureError : formatError(failureError),
-    });
+    // `@beda.software/fhir-questionnaire` reports save failures as `{ extractedError: OperationOutcome }`, a plain
+    // string, or the server's error body; `formatError` reads each of them
+    notification.error({ message: formatError(error) });
 }
+
+/**
+ * The form's load failure (`$assemble`, `$populate`, the questionnaire read) with the server's message. The default of
+ * `RenderRemoteData` knows only OperationOutcomes and shows "Unknown error" for anything else.
+ */
+export const formRemoteDataRenderConfig = {
+    renderFailure: (error: unknown) => <Alert type="error" showIcon message={formatError(error)} />,
+};
 
 /**
  * Default antd notifications for questionnaire submit results. A caller-provided

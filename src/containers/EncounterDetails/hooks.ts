@@ -4,11 +4,12 @@ import { Communication, Encounter, Patient, Practitioner, PractitionerRole } fro
 import { useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
-import { extractBundleResources, formatError, formatFHIRDateTime, useService } from '@beda.software/fhir-react';
+import { extractBundleResources, formatFHIRDateTime, useService } from '@beda.software/fhir-react';
 import { isSuccess, mapSuccess } from '@beda.software/remote-data';
 
 import { getFHIRResources, saveFHIRResource } from 'src/services/fhir';
 import { formatHumanDateTime } from 'src/utils';
+import { formatError } from 'src/utils/error';
 
 export interface DocumentType {
     title: string;

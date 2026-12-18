@@ -1,7 +1,8 @@
-import { formatError, RenderRemoteData } from '@beda.software/fhir-react';
+import { RenderRemoteData } from '@beda.software/fhir-react';
 
 import type { ChartDatumBase, ChartProps } from 'src/components/Chart';
 import { Chart } from 'src/components/Chart';
+import { formatError } from 'src/utils/error';
 
 import { useViewChartRows } from './hooks';
 import { buildReferenceChart, sortByAxisLabel } from './referenceChart';

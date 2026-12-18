@@ -9,7 +9,7 @@ import { QuestionnaireResponseFormData } from 'sdc-qrf';
 
 import { getFirstParameter, mergeLaunchContextParameters, useClinicalContext } from '@beda.software/fhir-questionnaire';
 import { BaseQuestionnaireResponseForm, FormWrapperProps } from '@beda.software/fhir-questionnaire/components';
-import { formatError, getReference, RenderRemoteData } from '@beda.software/fhir-react';
+import { getReference, RenderRemoteData } from '@beda.software/fhir-react';
 import { RemoteDataResult } from '@beda.software/remote-data';
 
 import { Text } from 'src/components';
@@ -28,6 +28,7 @@ import { Spinner } from 'src/components/Spinner';
 import { QuestionnaireResponseDraftService, QuestionnaireResponseFormSaveResponse } from 'src/hooks';
 import { useQuestionnaireResponseDraft } from 'src/hooks/useQuestionnaireResponseDraft';
 import { service } from 'src/services';
+import { formatError } from 'src/utils/error';
 
 import s from './PatientDocument.module.scss';
 import { S } from './PatientDocument.styles';

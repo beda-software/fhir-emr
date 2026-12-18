@@ -2,11 +2,12 @@ import { Resource } from 'fhir/r4b';
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
-import { formatError, RenderRemoteData, useService } from '@beda.software/fhir-react';
+import { RenderRemoteData, useService } from '@beda.software/fhir-react';
 import { mapSuccess, success } from '@beda.software/remote-data';
 
 import { MagicSearchResponse, performMagicSearch } from 'src/services';
 import { ResourceListPageContent } from 'src/uberComponents/ResourceListPageContent';
+import { formatError } from 'src/utils/error';
 
 import { MagicSearchBar } from './MagicSearchBar';
 import { buildDynamicColumns, normalizeMagicSearchParams } from './utils';
