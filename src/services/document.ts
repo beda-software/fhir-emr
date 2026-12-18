@@ -7,7 +7,7 @@ import { isFailure, mapSuccess, RemoteDataResult, sequenceArray } from '@beda.so
 
 import { applyFHIRServices, forceDeleteFHIRResource, getFHIRResources } from 'src/services/fhir';
 import { getProvenanceByEntity } from 'src/services/provenance';
-import { getEnteredInErrorPatch, supportsEnteredInError } from 'src/utils/entered-in-error';
+import { getEnteredInErrorChanges } from 'src/utils/entered-in-error';
 import { getCurrentUserReference } from 'src/utils/role';
 
 type ProvenanceTarget = Reference | AidboxReference;
@@ -64,7 +64,7 @@ export async function deleteDocument(qrId: string): Promise<RemoteDataResult<unk
     }
 
     const references = uniq([qrReference, ...getCreatedReferences(provenanceResponse.data)]).filter((reference) =>
-        supportsEnteredInError(reference.split('/')[0]!),
+        getEnteredInErrorChanges(reference.split('/')[0]!),
     );
     const resourcesResponse = await loadExistingResources(references);
 
@@ -95,7 +95,11 @@ export async function deleteDocument(qrId: string): Promise<RemoteDataResult<unk
         ...resources.map((resource) => ({
             method: 'PATCH',
             url: `/${resource.resourceType}/${resource.id}`,
-            data: getEnteredInErrorPatch(resource),
+            data: {
+                resourceType: resource.resourceType,
+                id: resource.id,
+                ...getEnteredInErrorChanges(resource.resourceType),
+            },
         })),
         { method: 'POST', url: '/Provenance', data: provenance },
     ]);

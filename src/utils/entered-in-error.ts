@@ -1,6 +1,4 @@
-import { FhirResource } from 'fhir/r4b';
-
-import { WithId } from '@beda.software/fhir-react';
+import { Condition, FhirResource } from 'fhir/r4b';
 
 const ENTERED_IN_ERROR = 'entered-in-error';
 
@@ -45,34 +43,41 @@ const resourceTypesWithErrorStatus: ResourceTypeWithErrorStatus[] = [
     'Task',
 ];
 
-const verificationStatusSystems: Record<string, string> = {
-    AllergyIntolerance: 'http://terminology.hl7.org/CodeSystem/allergyintolerance-verification',
-    Condition: 'http://terminology.hl7.org/CodeSystem/condition-ver-status',
+type AbatementField = Extract<keyof Condition, `abatement${string}`>;
+
+const clearedAbatement: Record<AbatementField, null> = {
+    abatementDateTime: null,
+    abatementAge: null,
+    abatementPeriod: null,
+    abatementRange: null,
+    abatementString: null,
 };
 
-export function supportsEnteredInError(resourceType: string) {
-    return (
-        resourceType in verificationStatusSystems || (resourceTypesWithErrorStatus as string[]).includes(resourceType)
-    );
+/** Fields to change to mark a resource as entered in error, null removes the field. Undefined when not supported */
+export function getEnteredInErrorChanges(resourceType: string): Record<string, unknown> | undefined {
+    // FHIR forbids clinicalStatus on allergies and conditions entered in error, and abatement without clinicalStatus
+    switch (resourceType) {
+        case 'AllergyIntolerance':
+            return {
+                verificationStatus: getVerificationStatus('allergyintolerance-verification'),
+                clinicalStatus: null,
+            };
+        case 'Condition':
+            return {
+                verificationStatus: getVerificationStatus('condition-ver-status'),
+                clinicalStatus: null,
+                ...clearedAbatement,
+            };
+        default:
+            return (resourceTypesWithErrorStatus as string[]).includes(resourceType)
+                ? { status: ENTERED_IN_ERROR }
+                : undefined;
+    }
 }
 
-/** JSON merge patch body that marks the resource as entered in error */
-export function getEnteredInErrorPatch(resource: WithId<FhirResource>): Record<string, unknown> {
-    const { resourceType, id } = resource;
-    const system = verificationStatusSystems[resourceType];
-
-    if (!system) {
-        return { resourceType, id, status: ENTERED_IN_ERROR };
-    }
-
-    // FHIR invariants forbid clinicalStatus on such records, and Condition.abatement[x] requires clinicalStatus
-    const forbiddenKeys = Object.keys(resource).filter((key) => /^(clinicalStatus|abatement)/.test(key));
-
+function getVerificationStatus(codeSystem: string) {
     return {
-        resourceType,
-        id,
-        verificationStatus: { coding: [{ system, code: ENTERED_IN_ERROR }] },
-        ...Object.fromEntries(forbiddenKeys.map((key) => [key, null])),
+        coding: [{ system: `http://terminology.hl7.org/CodeSystem/${codeSystem}`, code: ENTERED_IN_ERROR }],
     };
 }
 
