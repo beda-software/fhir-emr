@@ -26,6 +26,11 @@ import { getToken, parseOAuthState, setToken } from 'src/services/auth';
 import { getAuthenticatedClinicalContextDefault } from './defaultAuthenticatedClinicalContext';
 import { useCodeGrantFailureSignInState, useRedirectToSignInState, useSessionRejectionInterceptor } from './hooks';
 
+// FHIRPath mappings fail on undefined variables, so forms that have no saved document yet need an empty bundle
+const defaultClinicalContext: ParametersParameter[] = [
+    { name: 'ProvenanceBundle', resource: { resourceType: 'Bundle', type: 'collection' } },
+];
+
 interface EMRProps {
     authenticatedRoutes?: ReactElement;
     anonymousRoutes?: ReactElement;
@@ -83,7 +88,11 @@ export function EMR(props: EMRProps) {
             <MenuLayout.Provider value={menuLayout}>
                 <FooterLayout.Provider value={footer ? footer : defaultFooterLayout}>
                     <RenderRemoteData remoteData={userResponse} renderLoading={Spinner}>
-                        {(user) => <BrowserRouter>{renderRoutes(user)}</BrowserRouter>}
+                        {(user) => (
+                            <ClinicalContext context={defaultClinicalContext}>
+                                <BrowserRouter>{renderRoutes(user)}</BrowserRouter>
+                            </ClinicalContext>
+                        )}
                     </RenderRemoteData>
                 </FooterLayout.Provider>
             </MenuLayout.Provider>
