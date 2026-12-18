@@ -112,6 +112,9 @@ item:
     type: date
     text: Date of injection
     required: true
+    initialExpression:
+      language: text/fhirpath
+      expression: "today()"
 
 meta:
   profile:
