@@ -49,7 +49,9 @@ body:
                 reference: $ "Patient/" + patientId
                 display: $ patientName
               encounter:
-                reference: $ "Encounter/" + encounterId
+                $if: $ encounterId
+                $then:
+                  reference: $ "Encounter/" + encounterId
         - $if: $ neutrophils
           $then:
             request:
@@ -68,7 +70,9 @@ body:
                 reference: $ "Patient/" + patientId
                 display: $ patientName
               encounter:
-                reference: $ "Encounter/" + encounterId
+                $if: $ encounterId
+                $then:
+                  reference: $ "Encounter/" + encounterId
         - $if: $ lymphocytes
           $then:
             request:
@@ -87,7 +91,9 @@ body:
                 reference: $ "Patient/" + patientId
                 display: $ patientName
               encounter:
-                reference: $ "Encounter/" + encounterId
+                $if: $ encounterId
+                $then:
+                  reference: $ "Encounter/" + encounterId
         - $if: $ platelets
           $then:
             request:
@@ -106,7 +112,9 @@ body:
                 reference: $ "Patient/" + patientId
                 display: $ patientName
               encounter:
-                reference: $ "Encounter/" + encounterId
+                $if: $ encounterId
+                $then:
+                  reference: $ "Encounter/" + encounterId
         - $if: $ sodium
           $then:
             request:
@@ -125,7 +133,9 @@ body:
                 reference: $ "Patient/" + patientId
                 display: $ patientName
               encounter:
-                reference: $ "Encounter/" + encounterId
+                $if: $ encounterId
+                $then:
+                  reference: $ "Encounter/" + encounterId
         - $if: $ potassium
           $then:
             request:
@@ -144,7 +154,9 @@ body:
                 reference: $ "Patient/" + patientId
                 display: $ patientName
               encounter:
-                reference: $ "Encounter/" + encounterId
+                $if: $ encounterId
+                $then:
+                  reference: $ "Encounter/" + encounterId
         - $if: $ co2
           $then:
             request:
@@ -163,7 +175,9 @@ body:
                 reference: $ "Patient/" + patientId
                 display: $ patientName
               encounter:
-                reference: $ "Encounter/" + encounterId
+                $if: $ encounterId
+                $then:
+                  reference: $ "Encounter/" + encounterId
         - $if: $ chloride
           $then:
             request:
@@ -182,7 +196,9 @@ body:
                 reference: $ "Patient/" + patientId
                 display: $ patientName
               encounter:
-                reference: $ "Encounter/" + encounterId
+                $if: $ encounterId
+                $then:
+                  reference: $ "Encounter/" + encounterId
         - $if: $ bun
           $then:
             request:
@@ -201,7 +217,9 @@ body:
                 reference: $ "Patient/" + patientId
                 display: $ patientName
               encounter:
-                reference: $ "Encounter/" + encounterId
+                $if: $ encounterId
+                $then:
+                  reference: $ "Encounter/" + encounterId
         - $if: $ creatinine
           $then:
             request:
@@ -220,7 +238,9 @@ body:
                 reference: $ "Patient/" + patientId
                 display: $ patientName
               encounter:
-                reference: $ "Encounter/" + encounterId
+                $if: $ encounterId
+                $then:
+                  reference: $ "Encounter/" + encounterId
         - $if: $ albumin
           $then:
             request:
@@ -239,7 +259,9 @@ body:
                 reference: $ "Patient/" + patientId
                 display: $ patientName
               encounter:
-                reference: $ "Encounter/" + encounterId
+                $if: $ encounterId
+                $then:
+                  reference: $ "Encounter/" + encounterId
         - $if: $ bilirubin
           $then:
             request:
@@ -258,7 +280,9 @@ body:
                 reference: $ "Patient/" + patientId
                 display: $ patientName
               encounter:
-                reference: $ "Encounter/" + encounterId
+                $if: $ encounterId
+                $then:
+                  reference: $ "Encounter/" + encounterId
         - $if: $ il6
           $then:
             request:
@@ -277,7 +301,9 @@ body:
                 reference: $ "Patient/" + patientId
                 display: $ patientName
               encounter:
-                reference: $ "Encounter/" + encounterId
+                $if: $ encounterId
+                $then:
+                  reference: $ "Encounter/" + encounterId
         - $if: $ crp
           $then:
             request:
@@ -296,7 +322,9 @@ body:
                 reference: $ "Patient/" + patientId
                 display: $ patientName
               encounter:
-                reference: $ "Encounter/" + encounterId
+                $if: $ encounterId
+                $then:
+                  reference: $ "Encounter/" + encounterId
         - $if: $ pct
           $then:
             request:
@@ -315,4 +343,6 @@ body:
                 reference: $ "Patient/" + patientId
                 display: $ patientName
               encounter:
-                reference: $ "Encounter/" + encounterId
+                $if: $ encounterId
+                $then:
+                  reference: $ "Encounter/" + encounterId
