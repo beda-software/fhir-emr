@@ -78,7 +78,9 @@ export function CreatinineDashboard({ patient }: Props) {
                     </div>
                 </S.Header>
                 <S.Content>
+                    {/* Remounting the form makes the next submit create a new document instead of updating the saved one */}
                     <div
+                        key={refreshKey}
                         style={{
                             display: 'flex',
                             flexDirection: 'row',
@@ -87,7 +89,6 @@ export function CreatinineDashboard({ patient }: Props) {
                         }}
                     >
                         <ViewChart<ReferenceChartRow>
-                            key={refreshKey}
                             source={{ type: 'ViewDefinition', reference: 'ViewDefinition/creatinine-observations' }}
                             parameters={
                                 patient.id

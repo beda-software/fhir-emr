@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { fromFHIRReference } from 'sdc-qrf';
 
 import { LinkToEditContext } from 'src/components/LinkToEdit/context';
+import { isEnteredInError } from 'src/utils/entered-in-error';
 
 interface LinkToEditProps {
     name?: string;
@@ -30,9 +31,11 @@ export function LinkToEdit(props: LinkToEditProps) {
 
     const customPathTo = getLinkToEditUrl({ provenance, pathname: location.pathname, to });
 
+    const label = isEnteredInError(resource) ? <del>{name}</del> : name;
+
     if (!customPathTo) {
-        return <>{name}</>;
+        return <>{label}</>;
     }
 
-    return <Link to={`${customPathTo}`}>{name}</Link>;
+    return <Link to={`${customPathTo}`}>{label}</Link>;
 }

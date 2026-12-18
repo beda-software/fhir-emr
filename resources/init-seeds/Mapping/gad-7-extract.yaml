@@ -5,6 +5,7 @@ body:
     qrLastUpdated: >-
       $ fhirpath("QuestionnaireResponse.meta.lastUpdated") || fhirpath("QuestionnaireResponse.repeat(item).where(linkId='dateTime').answer.valueDateTime").0
     conditionId: $ fhirpath("Provenance.target.where(resourceType='Condition').id").0
+    observationId: $ fhirpath("Provenance.target.where(resourceType='Observation').id").0
     author: $ Author
     patientId: >-
       $
@@ -19,8 +20,13 @@ body:
     type: transaction
     entry:
       - request:
-          url: /Observation
-          method: POST
+          $if: $ observationId
+          $then:
+            url: $ "/Observation/" + observationId
+            method: PUT
+          $else:
+            url: /Observation
+            method: POST
         fullUrl: $ "urn:uuid:observation-id"
         resource:
           resourceType: Observation
@@ -86,9 +92,10 @@ body:
           resourceType: Provenance
           target:
             - uri: $ "urn:uuid:condition-id"
+            - uri: $ "urn:uuid:observation-id"
           recorded: $ qrLastUpdated
           activity:
-            $if: $ conditionId
+            $if: $ observationId
             $then:
               coding:
                 - code: "UPDATE"

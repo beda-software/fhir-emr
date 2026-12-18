@@ -3,6 +3,8 @@ resourceType: Mapping
 type: FHIRPath
 body:
   "{% assign %}":
+    - qrId: "{{ %QuestionnaireResponse.id }}"
+    - qrVersion: "{{ %QuestionnaireResponse.meta.versionId }}"
     - patientId: "{{ %QuestionnaireResponse.answers('patientId') }}"
     - patientName: "{{ %QuestionnaireResponse.answers('patientName') }}"
     - temperature: "{{ %QuestionnaireResponse.answers('temperature') }}"
@@ -14,14 +16,33 @@ body:
     - height: "{{ %QuestionnaireResponse.answers('height') }}"
     - weight: "{{ %QuestionnaireResponse.answers('weight') }}"
     - bmi: "{{ %QuestionnaireResponse.answers('bmi') }}"
+    - author: "{{ %Author }}"
+    # A saved form writes to ids derived from its own id, so an amended value replaces the previous one
+    - saveMethod: "{{ iif(%qrId.exists(), 'PUT', 'POST') }}"
+    - measuredAt: "{{ iif(%ProvenanceBundle.entry.exists(), %ProvenanceBundle.entry.resource.recorded.min(), now()) }}"
+    - vitals: >-
+        {[ (
+          iif(%temperature.exists(), 'temperature') |
+          iif(%bloodPressureSystolic.exists() and %bloodPressureDiastolic.exists(), 'blood-pressure') |
+          iif(%pulseRate.exists(), 'pulse-rate') |
+          iif(%respiratoryRate.exists(), 'respiratory-rate') |
+          iif(%oxygenSaturation.exists(), 'oxygen-saturation') |
+          iif(%height.exists(), 'height') |
+          iif(%weight.exists(), 'weight') |
+          iif(%bmi.exists(), 'bmi')
+        ) ]}
+    - currentIds: "{[ %vitals.select(%qrId & '-' & $this) ]}"
+    - savedIds: "{[ %ProvenanceBundle.entry.resource.target.where(resourceType='Observation').id.distinct() ]}"
+    - clearedIds: "{[ %savedIds.exclude(%currentIds) ]}"
 
   resourceType: Bundle
   type: transaction
   entry:
     - "{% if %temperature.exists() %}":
+        fullUrl: "{{ 'urn:uuid:temperature' }}"
         request:
-          method: POST
-          url: /Observation
+          method: "{{ %saveMethod }}"
+          url: "{{ '/Observation' & iif(%qrId.exists(), '/' & %qrId & '-temperature', '') }}"
         resource:
           resourceType: Observation
           status: final
@@ -38,7 +59,7 @@ body:
           subject:
             reference: "Patient/{{ %patientId }}"
             display: "{{ %patientName }}"
-          effectiveDateTime: "{{ now() }}"
+          effectiveDateTime: "{{ %measuredAt }}"
           valueQuantity:
             value: "{{ %temperature.value }}"
             unit: "°C"
@@ -46,9 +67,10 @@ body:
             system: "http://unitsofmeasure.org"
 
     - "{% if %bloodPressureSystolic.exists() and %bloodPressureDiastolic.exists() %}":
+        fullUrl: "{{ 'urn:uuid:blood-pressure' }}"
         request:
-          method: POST
-          url: /Observation
+          method: "{{ %saveMethod }}"
+          url: "{{ '/Observation' & iif(%qrId.exists(), '/' & %qrId & '-blood-pressure', '') }}"
         resource:
           resourceType: Observation
           status: final
@@ -65,7 +87,7 @@ body:
           subject:
             reference: "Patient/{{ %patientId }}"
             display: "{{ %patientName }}"
-          effectiveDateTime: "{{ now() }}"
+          effectiveDateTime: "{{ %measuredAt }}"
           component:
             - code:
                 coding:
@@ -89,9 +111,10 @@ body:
                 code: mmHg
 
     - "{% if %pulseRate.exists() %}":
+        fullUrl: "{{ 'urn:uuid:pulse-rate' }}"
         request:
-          method: POST
-          url: /Observation
+          method: "{{ %saveMethod }}"
+          url: "{{ '/Observation' & iif(%qrId.exists(), '/' & %qrId & '-pulse-rate', '') }}"
         resource:
           resourceType: Observation
           status: final
@@ -108,7 +131,7 @@ body:
           subject:
             reference: "Patient/{{ %patientId }}"
             display: "{{ %patientName }}"
-          effectiveDateTime: "{{ now() }}"
+          effectiveDateTime: "{{ %measuredAt }}"
           valueQuantity:
             value: "{{ %pulseRate.value }}"
             unit: bpm
@@ -116,9 +139,10 @@ body:
             system: http://unitsofmeasure.org
 
     - "{% if %respiratoryRate.exists() %}":
+        fullUrl: "{{ 'urn:uuid:respiratory-rate' }}"
         request:
-          method: POST
-          url: /Observation
+          method: "{{ %saveMethod }}"
+          url: "{{ '/Observation' & iif(%qrId.exists(), '/' & %qrId & '-respiratory-rate', '') }}"
         resource:
           resourceType: Observation
           status: final
@@ -135,7 +159,7 @@ body:
           subject:
             reference: "Patient/{{ %patientId }}"
             display: "{{ %patientName }}"
-          effectiveDateTime: "{{ now() }}"
+          effectiveDateTime: "{{ %measuredAt }}"
           valueQuantity:
             value: "{{ %respiratoryRate.value }}"
             unit: bpm
@@ -143,9 +167,10 @@ body:
             system: http://unitsofmeasure.org
 
     - "{% if %oxygenSaturation.exists() %}":
+        fullUrl: "{{ 'urn:uuid:oxygen-saturation' }}"
         request:
-          method: POST
-          url: /Observation
+          method: "{{ %saveMethod }}"
+          url: "{{ '/Observation' & iif(%qrId.exists(), '/' & %qrId & '-oxygen-saturation', '') }}"
         resource:
           resourceType: Observation
           status: final
@@ -162,7 +187,7 @@ body:
           subject:
             reference: "Patient/{{ %patientId }}"
             display: "{{ %patientName }}"
-          effectiveDateTime: "{{ now() }}"
+          effectiveDateTime: "{{ %measuredAt }}"
           valueQuantity:
             value: "{{ %oxygenSaturation.value }}"
             unit: "%"
@@ -170,9 +195,10 @@ body:
             code: "%"
 
     - "{% if %height.exists() %}":
+        fullUrl: "{{ 'urn:uuid:height' }}"
         request:
-          method: POST
-          url: /Observation
+          method: "{{ %saveMethod }}"
+          url: "{{ '/Observation' & iif(%qrId.exists(), '/' & %qrId & '-height', '') }}"
         resource:
           resourceType: Observation
           status: final
@@ -189,7 +215,7 @@ body:
           subject:
             reference: "Patient/{{ %patientId }}"
             display: "{{ %patientName }}"
-          effectiveDateTime: "{{ now() }}"
+          effectiveDateTime: "{{ %measuredAt }}"
           valueQuantity:
             value: "{{ %height.value }}"
             unit: cm
@@ -197,9 +223,10 @@ body:
             code: cm
 
     - "{% if %weight.exists() %}":
+        fullUrl: "{{ 'urn:uuid:weight' }}"
         request:
-          method: POST
-          url: /Observation
+          method: "{{ %saveMethod }}"
+          url: "{{ '/Observation' & iif(%qrId.exists(), '/' & %qrId & '-weight', '') }}"
         resource:
           resourceType: Observation
           status: final
@@ -216,7 +243,7 @@ body:
           subject:
             reference: "Patient/{{ %patientId }}"
             display: "{{ %patientName }}"
-          effectiveDateTime: "{{ now() }}"
+          effectiveDateTime: "{{ %measuredAt }}"
           valueQuantity:
             value: "{{ %weight.value }}"
             unit: kg
@@ -224,9 +251,10 @@ body:
             code: kg
 
     - "{% if %bmi.exists() %}":
+        fullUrl: "{{ 'urn:uuid:bmi' }}"
         request:
-          method: POST
-          url: /Observation
+          method: "{{ %saveMethod }}"
+          url: "{{ '/Observation' & iif(%qrId.exists(), '/' & %qrId & '-bmi', '') }}"
         resource:
           resourceType: Observation
           status: final
@@ -243,9 +271,57 @@ body:
           subject:
             reference: "Patient/{{ %patientId }}"
             display: "{{ %patientName }}"
-          effectiveDateTime: "{{ now() }}"
+          effectiveDateTime: "{{ %measuredAt }}"
           valueQuantity:
             value: "{{ iif(%bmi.exists(), %bmi, (%weight.value / ((%height.value / 100) * (%height.value / 100))).round(2)) }}"
             unit: kg/m2
             system: http://unitsofmeasure.org
             code: kg/m2
+
+    - "{% for id in %clearedIds %}":
+        request:
+          method: PATCH
+          url: "/Observation/{{ %id }}"
+        resource:
+          resourceType: Observation
+          status: entered-in-error
+
+    - "{% if %qrId.exists() and (%vitals.exists() or %clearedIds.exists()) %}":
+        request:
+          url: /Provenance
+          method: POST
+        resource:
+          resourceType: Provenance
+          target:
+            - "{% for vital in %vitals %}":
+                uri: "{{ 'urn:uuid:' & %vital }}"
+            - "{% for id in %clearedIds %}":
+                uri: "{{ 'Observation/' & %id }}"
+          recorded: "{{ iif(%QuestionnaireResponse.meta.lastUpdated.exists(), %QuestionnaireResponse.meta.lastUpdated, now()) }}"
+          activity:
+            "{% if %savedIds.exists() and %currentIds.subsetOf(%savedIds) %}":
+              coding:
+                - system: "http://terminology.hl7.org/CodeSystem/v3-DataOperation"
+                  code: "UPDATE"
+                  display: "revise"
+            "{% else %}":
+              coding:
+                - system: "http://terminology.hl7.org/CodeSystem/v3-DataOperation"
+                  code: "CREATE"
+                  display: "create"
+
+          "{% merge %}":
+            - "{% if %author.exists() %}":
+                agent:
+                  - who:
+                      reference: "{{ %author.resourceType }}/{{ %author.id }}"
+                      "{% merge %}":
+                        - "{% if %author.resourceType = 'Organization' and %author.name.exists() %}":
+                            display: "{{ %author.name }}"
+                        - "{% if %author.resourceType != 'Organization' and %author.name.first().given.first().exists() and %author.name.first().family.exists() %}":
+                            display: "{{ %author.name.first().given.first() + ' ' + %author.name.first().family }}"
+
+            - entity:
+                - role: source
+                  what:
+                    uri: "QuestionnaireResponse/{{ %qrId }}{{ iif(%qrVersion.exists(), '/_history/' + %qrVersion, '') }}"
