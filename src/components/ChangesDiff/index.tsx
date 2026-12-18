@@ -29,6 +29,7 @@ export function ChangesDiff(props: ChangesDiffProps) {
     const codesMapping = {
         CREATE: t`Created`,
         UPDATE: t`Updated`,
+        DELETE: t`Deleted`,
     };
     const activity = activityCode ? codesMapping[activityCode] : null;
     const date = recorded ? formatHumanDateTime(recorded) : null;

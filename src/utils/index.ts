@@ -2,6 +2,7 @@ export * from './appointment.ts';
 export * from './constants.ts';
 export * from './date.ts';
 export * from './debounce.ts';
+export * from './entered-in-error.ts';
 export * from './extract.ts';
 export * from './fhir.ts';
 export * from './questionnaire.ts';

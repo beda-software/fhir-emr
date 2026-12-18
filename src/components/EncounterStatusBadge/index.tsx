@@ -16,12 +16,14 @@ export function StatusBadge(props: Props) {
         'in-progress': t`in progress`,
         finished: t`completed`,
         completed: t`completed`,
+        'entered-in-error': t`entered in error`,
     };
 
     const color = {
         'in-progress': token['orange-6'],
         finished: token['purple-6'],
         completed: token['purple-6'],
+        'entered-in-error': token['red-6'],
     };
 
     return <Tag color={color[status]}>{statusHumanTitle[status] ?? status}</Tag>;

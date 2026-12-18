@@ -86,6 +86,7 @@ body:
           resourceType: Provenance
           target:
             - uri: $ "urn:uuid:condition-id"
+            - uri: $ "urn:uuid:observation-id"
           recorded: $ qrLastUpdated
           activity:
             $if: $ conditionId

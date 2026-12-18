@@ -11,6 +11,7 @@ import { extractBundleResources, RenderRemoteData, useService, WithId } from '@b
 import { failure, isFailure, isSuccess, mapSuccess } from '@beda.software/remote-data';
 
 import { ConfirmActionButton } from 'src/components/ConfirmActionButton';
+import { StatusBadge } from 'src/components/EncounterStatusBadge';
 import { ReadonlyQuestionnaireResponseForm } from 'src/components/QuestionnaireResponseForm';
 import { Spinner } from 'src/components/Spinner';
 import { Paragraph, Title } from 'src/components/Typography';
@@ -21,7 +22,9 @@ import {
     PatientDocumentData,
     usePatientDocument,
 } from 'src/containers/PatientDetails/PatientDocument/usePatientDocument';
-import { forceDeleteFHIRResource, getFHIRResources, patchFHIRResource } from 'src/services/fhir';
+import { deleteDocument } from 'src/services/document';
+import { getFHIRResources, patchFHIRResource } from 'src/services/fhir';
+import { isEnteredInError } from 'src/utils/entered-in-error';
 import { isExternalQuestionnaire } from 'src/utils/smart-apps';
 
 import { PatientDocumentDetailsReadonlyContext, PatientDocumentDetailsWrapperContext } from './context';
@@ -40,9 +43,7 @@ const deleteDraft = async (navigate: NavigateFunction, qrId?: string) => {
         console.error('QuestionnaireResponse ID does not exist');
         return;
     }
-    const response = await forceDeleteFHIRResource({
-        reference: `QuestionnaireResponse/${qrId}`,
-    });
+    const response = await deleteDocument(qrId);
     if (isSuccess(response)) {
         navigate(-1);
         notification.success({
@@ -191,7 +192,8 @@ export function PatientDocumentDetailsReadonlyButtons(props: PatientDocumentDeta
     const qrCompleted = questionnaireResponse.status === 'completed';
     const qrId = questionnaireResponse.id;
 
-    const canBeEdited = !qrCompleted;
+    const deleted = isEnteredInError(questionnaireResponse);
+    const canBeEdited = !qrCompleted && !deleted;
 
     return (
         <div className={s.buttons}>
@@ -216,17 +218,20 @@ export function PatientDocumentDetailsReadonlyButtons(props: PatientDocumentDeta
                             </Button>
                         </ConfirmActionButton>
                     ) : null}
-                    {enabledControls.history ? (
-                        <Button
-                            type="primary"
-                            onClick={() => navigate(`${location.pathname}/history`)}
-                            className={s.button}
-                            disabled={!provenance}
-                        >
-                            <Trans>History</Trans>
-                        </Button>
-                    ) : null}
                 </>
+            ) : null}
+
+            {deleted ? <StatusBadge status={questionnaireResponse.status} /> : null}
+
+            {!canBeEdited && enabledControls.history ? (
+                <Button
+                    type="primary"
+                    onClick={() => navigate(`${location.pathname}/history`)}
+                    className={s.button}
+                    disabled={!provenance}
+                >
+                    <Trans>History</Trans>
+                </Button>
             ) : null}
 
             {canBeEdited ? (

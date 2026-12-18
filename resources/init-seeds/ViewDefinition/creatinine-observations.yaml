@@ -9,6 +9,7 @@ description: >-
   Observation, for the Creatinine dashboard chart.
 where:
   - path: code.coding.where(system = 'http://loinc.org' and code = '2160-0').exists()
+  - path: status != 'entered-in-error'
 select:
   - column:
       - name: id
