@@ -3,30 +3,33 @@ id: new-appointment-prefilled
 name: new-appointment-prefilled
 title: New appointment
 status: active
-description: Books a new appointment with pre-filled patient and practitioner details.
+description: Books a new appointment with the service, practitioner and start time pre-filled from the scheduling filters.
 mapping:
   - reference: urn:uuid:Mapping:new-appointment-prefilled-extract
 launchContext:
   - name:
-      code: practitionerRole
+      code: filters
     type:
-      - PractitionerRole
-    description: PractitionerRole resource
+      - Parameters
+    description: Scheduling filters (healthcareService and practitionerRole references)
   - name:
-      code: practitioner
+      code: selection
     type:
-      - Practitioner
-    description: Practitioner resource
-  - name:
-      code: appointment
-    type:
-      - Appointment
-    description: Appointment date passing from calendar
-  - name:
-      code: healthcareService
-    type:
-      - HealthcareService
-    description: HealthcareService passing from scheduling
+      - Parameters
+    description: Selected calendar range (start and end)
+contained:
+  - resourceType: Bundle
+    id: SchedulingBundle
+    type: batch
+    entry:
+      - request:
+          method: GET
+          url: "/PractitionerRole?_id={{%filters.parameter.where(name='practitionerRole').valueReference.reference.split('/').last()}}&_include=PractitionerRole:practitioner:Practitioner"
+      - request:
+          method: GET
+          url: "/HealthcareService?_id={{%filters.parameter.where(name='healthcareService').valueReference.reference.split('/').last()}}"
+sourceQueries:
+  - reference: "#SchedulingBundle"
 item:
   - type: group
     linkId: root-group
@@ -37,21 +40,21 @@ item:
         hidden: true
         initialExpression:
           language: text/fhirpath
-          expression: "%healthcareService.id"
+          expression: "%SchedulingBundle.entry[1].resource.entry.resource.id"
       - text: Service
         type: string
         linkId: predefined-healthcare-service-name
         readOnly: true
         initialExpression:
           language: text/fhirpath
-          expression: "%healthcareService.name"
+          expression: "%SchedulingBundle.entry[1].resource.entry.resource.name"
       - text: Predefined PractitionerRole Id
         type: string
         linkId: predefined-practitioner-role-id
         hidden: true
         initialExpression:
           language: text/fhirpath
-          expression: "%practitionerRole.id"
+          expression: "%SchedulingBundle.entry[0].resource.entry.resource.where(resourceType='PractitionerRole').id"
       - text: Practitioner
         type: string
         linkId: practitioner-name
@@ -59,7 +62,10 @@ item:
         readOnly: true
         initialExpression:
           language: text/fhirpath
-          expression: "%practitioner.name.given.first() + ' ' + %practitioner.name.family + ' - ' + %practitionerRole.specialty.first().coding.display"
+          expression: >-
+            %SchedulingBundle.entry[0].resource.entry.resource.where(resourceType='Practitioner').name.given.first() + ' ' +
+            %SchedulingBundle.entry[0].resource.entry.resource.where(resourceType='Practitioner').name.family + ' - ' +
+            %SchedulingBundle.entry[0].resource.entry.resource.where(resourceType='PractitionerRole').specialty.first().coding.display
       - text: Patient
         type: reference
         required: true
@@ -78,7 +84,7 @@ item:
         linkId: start-datetime
         initialExpression:
           language: text/fhirpath
-          expression: "%appointment.start"
+          expression: "%selection.parameter.where(name='start').valueDateTime"
 meta:
   profile:
     - https://emr-core.beda.software/StructureDefinition/fhir-emr-questionnaire

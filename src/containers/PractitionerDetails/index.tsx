@@ -11,8 +11,8 @@ import { renderHumanName } from 'src/utils';
 
 import { PractitionerDetailsTabs } from './PractitionerDetailsTabs';
 import { PractitionerOverview } from './PractitionerOverview';
+import { PractitionerScheduling } from './PractitionerScheduling';
 import { Availability } from '../Scheduling/Availability';
-import { ScheduleCalendar } from '../Scheduling/ScheduleCalendar';
 
 export const PractitionerDetails = () => {
     const params = useParams<{ id: string }>();
@@ -72,7 +72,7 @@ export const PractitionerDetails = () => {
                                     <>
                                         <Route
                                             path="/scheduling"
-                                            element={<ScheduleCalendar practitionerRole={practitionerRole} />}
+                                            element={<PractitionerScheduling practitionerRole={practitionerRole} />}
                                         />
                                         <Route
                                             path="/availability"

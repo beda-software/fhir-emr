@@ -191,7 +191,7 @@ msgid "Action"
 msgstr "Acción"
 
 #: src/containers/DocumentsList/index.tsx:69
-#: src/uberComponents/ResourceListPage/index.tsx:295
+#: src/uberComponents/ResourceListPage/index.tsx:291
 msgid "Actions"
 msgstr "Acciones"
 
@@ -357,7 +357,8 @@ msgstr "Cantidad"
 #~ msgid "Annotation"
 #~ msgstr ""
 
-#: src/containers/Scheduling/ScheduleCalendar/components/AppointmentDetailsModal/index.tsx:105
+#: src/containers/OrganizationScheduling/index.tsx:33
+#: src/containers/PractitionerDetails/PractitionerScheduling/index.tsx:32
 msgid "Appointment"
 msgstr "Cita"
 
@@ -367,8 +368,8 @@ msgstr "Reserva de cita"
 
 #: src/containers/OrganizationScheduling/index.tsx:220
 #: src/containers/Scheduling/ScheduleCalendar/index.tsx:93
-msgid "Appointment successfully added"
-msgstr "Cita añadida con éxito"
+#~ msgid "Appointment successfully added"
+#~ msgstr "Cita añadida con éxito"
 
 #: src/containers/Appointment/PublicAppointment.tsx:52
 msgid "Appointment successfully created"
@@ -376,8 +377,8 @@ msgstr "Agendamiento creado exitosamente"
 
 #: src/containers/OrganizationScheduling/index.tsx:173
 #: src/containers/Scheduling/ScheduleCalendar/index.tsx:76
-msgid "Appointment successfully rescheduled"
-msgstr "Cita reprogramada con éxito"
+#~ msgid "Appointment successfully rescheduled"
+#~ msgstr "Cita reprogramada con éxito"
 
 #: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:210
 msgid "Are you sure you want to amend the document?"
@@ -497,7 +498,7 @@ msgstr "Cancelada"
 
 #: src/components/Assistant/index.tsx:93
 #: src/components/AudioRecorder/index.tsx:41
-#: src/containers/EncounterDetails/AIScribe/index.tsx:112
+#: src/containers/EncounterDetails/AIScribe/index.tsx:111
 msgid "Capture in progress"
 msgstr "Ejecución en curso"
 
@@ -792,7 +793,7 @@ msgstr "Mostrar"
 msgid "Documents"
 msgstr "Documentos"
 
-#: src/containers/EncounterDetails/AIScribe/index.tsx:277
+#: src/containers/EncounterDetails/AIScribe/index.tsx:275
 msgid "Documents have been successfully extracted"
 msgstr "Los documentos han sido obtenidos exitosamente"
 
@@ -859,18 +860,18 @@ msgstr "Duración (min)"
 msgid "Duration (minutes)"
 msgstr "Duración (minutos)"
 
-#: src/containers/EncounterDetails/AIScribe/index.tsx:218
+#: src/containers/EncounterDetails/AIScribe/index.tsx:217
 #: src/containers/HealthcareServiceList/index.tsx:66
 #: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:253
 #: src/containers/PatientDetails/PatientOverviewDynamic/components/EditPatient/index.tsx:23
 #: src/containers/PatientList/index.tsx:97
 #: src/containers/PatientList/index.tsx:135
 #: src/containers/PractitionerDetails/PractitionerOverview/index.tsx:71
-#: src/containers/Scheduling/ScheduleCalendar/components/AppointmentDetailsModal/index.tsx:87
+#: src/uberComponents/ResourceCalendarPage/index.tsx:107
 msgid "Edit"
 msgstr "Editar"
 
-#: src/containers/Scheduling/ScheduleCalendar/components/EditAppointmentModal/index.tsx:31
+#: src/containers/OrganizationScheduling/recordActions.tsx:33
 msgid "Edit Appointment"
 msgstr "Editar agendamiento"
 
@@ -970,15 +971,15 @@ msgstr "Error mientras se modifica el documento"
 msgid "Expiration date"
 msgstr ""
 
-#: src/containers/EncounterDetails/AIScribe/index.tsx:323
+#: src/containers/EncounterDetails/AIScribe/index.tsx:321
 msgid "Extract"
 msgstr "Extraer"
 
-#: src/containers/EncounterDetails/AIScribe/index.tsx:294
+#: src/containers/EncounterDetails/AIScribe/index.tsx:292
 msgid "Extract documents"
 msgstr "Extraer documentos"
 
-#: src/containers/EncounterDetails/AIScribe/index.tsx:290
+#: src/containers/EncounterDetails/AIScribe/index.tsx:288
 msgid "Extract medical documents"
 msgstr "Extraer documentos clínicos"
 
@@ -1069,7 +1070,7 @@ msgstr "Glucosa"
 #~ msgid "Go Forward"
 #~ msgstr "Avanzar"
 
-#: src/containers/Scheduling/ScheduleCalendar/components/AppointmentDetailsModal/index.tsx:74
+#: src/containers/OrganizationScheduling/AppointmentEncounterAction.tsx:38
 msgid "Go to the encounter"
 msgstr "Ir al encuentro"
 
@@ -1104,6 +1105,10 @@ msgstr ""
 #: components/__tests__/questionnaire/custom-validation.test.ts:67
 #~ msgid "Has at least one uppercase letter"
 #~ msgstr "Tiene al menos una letra mayúscula"
+
+#: src/containers/OrganizationScheduling/index.tsx:57
+msgid "Healthcare service"
+msgstr "Servicio de salud"
 
 #: src/components/ModalNewHealthcareService/index.tsx:38
 #~ msgid "Healthcare service successfully created"
@@ -1268,7 +1273,7 @@ msgstr ""
 msgid "Listen to the audio"
 msgstr "Escuchar el audio"
 
-#: src/containers/EncounterDetails/AIScribe/index.tsx:338
+#: src/containers/EncounterDetails/AIScribe/index.tsx:336
 msgid "Loading..."
 msgstr "Cargando..."
 
@@ -1389,8 +1394,8 @@ msgstr "Lunes"
 msgid "Name"
 msgstr "Nombre"
 
-#: src/containers/OrganizationScheduling/NewAppointmentModal/index.tsx:28
-#: src/containers/Scheduling/ScheduleCalendar/components/NewAppointmentModal/index.tsx:26
+#: src/containers/OrganizationScheduling/index.tsx:34
+#: src/containers/PractitionerDetails/PractitionerScheduling/index.tsx:33
 msgid "New Appointment"
 msgstr "Nuevo agendamiento"
 
@@ -1410,8 +1415,8 @@ msgstr "No"
 #: src/containers/AIChart/AIChartViewChart.tsx:32
 #: src/containers/PatientDetails/PatientWearables/index.tsx:87
 #: src/containers/QuestionnaireBuilder/QuestionnaireItemSettings/controls.tsx:497
-#: src/uberComponents/ResourceListPage/index.tsx:232
-#: src/uberComponents/ResourceListPageContent/index.tsx:194
+#: src/uberComponents/ResourceListPage/index.tsx:228
+#: src/uberComponents/ResourceListPageContent/index.tsx:193
 msgid "No data"
 msgstr "Sin datos"
 
@@ -1631,6 +1636,7 @@ msgstr "Por favor contactarse con el administrador para agregar un rol a su usua
 #: src/containers/EncounterList/index.tsx:106
 #: src/containers/InvoiceDetails/index.tsx:41
 #: src/containers/InvoiceList/index.tsx:55
+#: src/containers/OrganizationScheduling/index.tsx:68
 #: src/containers/PatientDetails/PatientOverviewDynamic/components/StandardCard/prepare.tsx:172
 #: src/containers/PatientDetails/PatientResources/utils.tsx:273
 msgid "Practitioner"
@@ -1750,8 +1756,8 @@ msgid "Required"
 msgstr "Requerido"
 
 #: src/containers/OrganizationScheduling/index.tsx:85
-msgid "Reset"
-msgstr "Restablecer"
+#~ msgid "Reset"
+#~ msgstr "Restablecer"
 
 #: src/uberComponents/ResourceListPage/BatchActions.tsx:48
 msgid "Reset selection"
@@ -1792,7 +1798,7 @@ msgid "Saturday"
 msgstr "Sábado"
 
 #: src/components/BaseQuestionnaireResponseForm/FormFooter.tsx:106
-#: src/containers/EncounterDetails/AIScribe/index.tsx:205
+#: src/containers/EncounterDetails/AIScribe/index.tsx:204
 #: src/containers/QuestionnaireBuilder/QuestionnaireItemSettings/index.tsx:130
 #: src/containers/QuestionnaireBuilder/QuestionnaireSaveForm/index.tsx:98
 #: src/containers/Scheduling/Availability/index.tsx:73
@@ -1817,19 +1823,19 @@ msgstr "Guardar cuestionario"
 #~ msgid "Saving draft"
 #~ msgstr "Guardando borrador"
 
-#: src/containers/Scheduling/ScheduleCalendar/index.tsx:41
+#: src/containers/PractitionerDetails/PractitionerScheduling/index.tsx:57
 msgid "Schedule calendar"
 msgstr "Calendario de programación"
 
 #: src/components/BaseLayout/Sidebar/SidebarTop/context.tsx:48
-#: src/containers/OrganizationScheduling/index.tsx:69
+#: src/containers/OrganizationScheduling/index.tsx:43
 #: src/containers/PractitionerDetails/PractitionerDetailsTabs/index.tsx:25
 #: src/containers/PractitionerDetails/PractitionerHeader/index.tsx:42
 #: src/containers/PractitionerDetails/PractitionerHeader/index.tsx:82
 msgid "Scheduling"
 msgstr "Programación"
 
-#: src/containers/EncounterDetails/AIScribe/index.tsx:191
+#: src/containers/EncounterDetails/AIScribe/index.tsx:190
 msgid "Scribe results"
 msgstr "Resultados de escritura"
 
@@ -1990,8 +1996,7 @@ msgstr "Fecha de inicio"
 msgid "Start scribe"
 msgstr "Iniciar escritura"
 
-#: src/containers/PatientDetails/PatientOverviewDynamic/components/StartEncounter/index.tsx:28
-#: src/containers/Scheduling/ScheduleCalendar/components/AppointmentDetailsModal/index.tsx:99
+#: src/containers/PatientDetails/PatientOverviewDynamic/components/StartEncounter/index.tsx:29
 msgid "Start the encounter"
 msgstr "Comenzar el encuentro"
 
@@ -2052,9 +2057,7 @@ msgid "Subject Type"
 msgstr "Tipo de sujeto"
 
 #: src/containers/QuestionnaireBuilder/PromptForm.tsx:104
-#: src/uberComponents/ResourceListPage/actions.tsx:62
-#: src/uberComponents/ResourceListPage/actions.tsx:106
-#: src/uberComponents/ResourceListPage/actions.tsx:162
+#: src/uberComponents/ResourceListPage/actions.tsx:73
 msgid "Submit"
 msgstr "Enviar"
 
@@ -2069,9 +2072,7 @@ msgstr "Presentar y seguir adelante"
 #~ msgid "Successfully saved"
 #~ msgstr "Guardado exitosamente"
 
-#: src/uberComponents/ResourceListPage/actions.tsx:67
-#: src/uberComponents/ResourceListPage/actions.tsx:110
-#: src/uberComponents/ResourceListPage/actions.tsx:166
+#: src/uberComponents/ResourceListPage/actions.tsx:77
 msgid "Successfully submitted"
 msgstr "Enviado exitosamente"
 

@@ -20,6 +20,9 @@ import {
     questionnaireAction as qa,
     NavigationActionType,
     CustomActionType,
+    isCustomAction,
+    isNavigationAction,
+    isQuestionnaireAction,
 } from './types';
 
 export interface WebExtra {
@@ -128,6 +131,43 @@ export function RecordQuestionnaireAction<R extends Resource>({
             )}
         </ModalTrigger>
     );
+}
+
+/** One of `getRecordActions`' actions for a record: a table row, or a calendar event's details */
+export function RecordAction<R extends Resource>({
+    action,
+    resource,
+    reload,
+    defaultLaunchContext,
+}: {
+    action: QuestionnaireActionType | NavigationActionType | CustomActionType;
+    resource: R;
+    reload: () => void;
+    defaultLaunchContext: ParametersParameter[];
+}) {
+    if (isQuestionnaireAction(action)) {
+        return (
+            <RecordQuestionnaireAction
+                action={action}
+                resource={resource}
+                reload={reload}
+                defaultLaunchContext={defaultLaunchContext}
+            />
+        );
+    }
+
+    if (isNavigationAction(action)) {
+        return <NavigationAction action={action} resource={resource} />;
+    }
+
+    if (isCustomAction(action)) {
+        return <>{action.control}</>;
+    }
+
+    const unsupportedAction: never = action;
+    console.error('Unsupported record action', unsupportedAction);
+
+    return null;
 }
 
 interface HeaderQuestionnaireActionProps {

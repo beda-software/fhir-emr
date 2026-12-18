@@ -114,6 +114,12 @@ export interface ResourceListProps<R extends Resource, Extra = unknown, Link = s
     maxWidth?: number | string;
 }
 
+export type ResourceListBaseProps<R extends Resource, Extra = unknown, Link = string> = ResourceListProps<
+    R,
+    Extra,
+    Link
+>;
+
 export interface NavigationActionType<Link = string> {
     type: 'navigation';
     title: React.ReactNode;
