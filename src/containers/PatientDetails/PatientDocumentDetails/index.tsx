@@ -4,7 +4,16 @@ import { Button, notification } from 'antd';
 import classNames from 'classnames';
 import { Encounter, ParametersParameter, Patient, Provenance, QuestionnaireResponse } from 'fhir/r4b';
 import { ReactElement, useContext } from 'react';
-import { NavigateFunction, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
+import {
+    Navigate,
+    NavigateFunction,
+    Outlet,
+    Route,
+    Routes,
+    useLocation,
+    useNavigate,
+    useParams,
+} from 'react-router-dom';
 import { QuestionnaireResponseFormData } from 'sdc-qrf';
 
 import { extractBundleResources, RenderRemoteData, useService, WithId } from '@beda.software/fhir-react';
@@ -344,14 +353,18 @@ export function PatientDocumentDetails(props: Props) {
                                         <Route
                                             path="/edit"
                                             element={
-                                                <PatientDocument
-                                                    questionnaireResponse={questionnaireResponse}
-                                                    questionnaireId={questionnaireResponse.questionnaire}
-                                                    onSuccess={() => navigate(-2)}
-                                                    autoSave={true}
-                                                    launchContextParameters={launchContextParameters}
-                                                    maxWidth={maxWidth}
-                                                />
+                                                isEnteredInError(questionnaireResponse) ? (
+                                                    <Navigate to=".." relative="path" replace />
+                                                ) : (
+                                                    <PatientDocument
+                                                        questionnaireResponse={questionnaireResponse}
+                                                        questionnaireId={questionnaireResponse.questionnaire}
+                                                        onSuccess={() => navigate(-2)}
+                                                        autoSave={true}
+                                                        launchContextParameters={launchContextParameters}
+                                                        maxWidth={maxWidth}
+                                                    />
+                                                )
                                             }
                                         />
                                         <Route path="/history" element={<DocumentHistory />} />

@@ -252,7 +252,12 @@ export function getOptions(patient: WithId<Patient>): Option[] {
                     key: 'name',
                     render: (resource: Consent) => (
                         <LinkToEdit
-                            name={resource.provision?.data?.[0]?.reference.display}
+                            name={
+                                resource.provision?.data?.[0]?.reference.display ||
+                                resource.provision?.purpose?.[0]?.display ||
+                                resource.category[0]?.text ||
+                                resource.category[0]?.coding?.[0]?.display
+                            }
                             resource={resource}
                             provenanceList={provenanceList}
                         />
