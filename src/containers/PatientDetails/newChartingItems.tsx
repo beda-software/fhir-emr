@@ -72,7 +72,7 @@ export function getPatientChartingItems(patient: WithId<Patient>): ChartingItem[
         renderItem: (record) => <DatedItem year={getAllergyYear(record.resource)} record={record} />,
         getHeaderActions: () => [addAction(patient, 'allergies', t`Add allergy`)],
         defaultOpen: true,
-        to: 'allergies',
+        to: 'resources/allergies',
     };
     const immunizations: ChartingItem<Immunization> = {
         key: 'immunization',
@@ -81,7 +81,7 @@ export function getPatientChartingItems(patient: WithId<Patient>): ChartingItem[
         searchParams: getSearchParams(patient, '-date'),
         renderItem: (record) => <DatedItem year={getImmunizationYear(record.resource)} record={record} />,
         getHeaderActions: () => [addAction(patient, 'immunization', t`Add immunization`)],
-        to: 'immunization',
+        to: 'resources/immunization',
     };
     const conditions: ChartingItem<Condition> = {
         key: 'conditions',
@@ -89,7 +89,7 @@ export function getPatientChartingItems(patient: WithId<Patient>): ChartingItem[
         resourceType: 'Condition',
         searchParams: getSearchParams(patient, '-recorded-date'),
         renderItem: (record) => <DatedItem year={getConditionYear(record.resource)} record={record} />,
-        to: 'conditions',
+        to: 'resources/conditions',
     };
     const medications: ChartingItem<MedicationStatement> = {
         key: 'medications',
@@ -98,7 +98,7 @@ export function getPatientChartingItems(patient: WithId<Patient>): ChartingItem[
         searchParams: getSearchParams(patient, '-effective'),
         renderItem: (record) => <DatedItem year={getMedicationYear(record.resource)} record={record} />,
         getHeaderActions: () => [addAction(patient, 'medication', t`Add medication`)],
-        to: 'medications',
+        to: 'resources/active-medications',
     };
 
     return [allergies, immunizations, conditions, medications];

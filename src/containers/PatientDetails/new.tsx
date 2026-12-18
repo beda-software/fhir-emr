@@ -8,6 +8,7 @@ import {
     Immunization,
     MedicationStatement,
     Patient,
+    Procedure,
     Provenance,
     Resource,
 } from 'fhir/r4b';
@@ -37,6 +38,7 @@ import {
     prepareConditions,
     prepareImmunizations,
     prepareMedications,
+    prepareProcedures,
 } from './PatientOverviewDynamic/components/StandardCard/prepare';
 import { OverviewCard } from './PatientOverviewDynamic/components/StandardCard/types';
 
@@ -153,6 +155,7 @@ function PatientResourceList<R extends Resource>(props: {
     );
 }
 
+/* Paths under `resources` match the "See all" links of the overview cards */
 function getTabs(): Array<Tab<WithId<Patient>>> {
     return [
         {
@@ -176,7 +179,7 @@ function getTabs(): Array<Tab<WithId<Patient>>> {
             component: ({ resource }) => <EncounterDetails patient={resource} hideControls />,
         },
         {
-            path: 'allergies',
+            path: 'resources/allergies',
             label: t`Allergies`,
             closable: true,
             component: ({ resource }) => (
@@ -189,7 +192,7 @@ function getTabs(): Array<Tab<WithId<Patient>>> {
             ),
         },
         {
-            path: 'immunization',
+            path: 'resources/immunization',
             label: t`Immunization`,
             closable: true,
             component: ({ resource }) => (
@@ -202,7 +205,7 @@ function getTabs(): Array<Tab<WithId<Patient>>> {
             ),
         },
         {
-            path: 'conditions',
+            path: 'resources/conditions',
             label: t`Conditions`,
             closable: true,
             component: ({ resource }) => (
@@ -215,7 +218,7 @@ function getTabs(): Array<Tab<WithId<Patient>>> {
             ),
         },
         {
-            path: 'medications',
+            path: 'resources/active-medications',
             label: t`Medications`,
             closable: true,
             component: ({ resource }) => (
@@ -224,6 +227,19 @@ function getTabs(): Array<Tab<WithId<Patient>>> {
                     resourceType="MedicationStatement"
                     sort="-effective"
                     prepare={prepareMedications}
+                />
+            ),
+        },
+        {
+            path: 'resources/procedures',
+            label: t`Procedures`,
+            closable: true,
+            component: ({ resource }) => (
+                <PatientResourceList<Procedure>
+                    patient={resource}
+                    resourceType="Procedure"
+                    sort="-date"
+                    prepare={prepareProcedures}
                 />
             ),
         },
