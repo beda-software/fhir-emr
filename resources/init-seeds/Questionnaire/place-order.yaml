@@ -25,7 +25,7 @@ launchContext:
 mapping:
   - reference: Mapping/place-order
 sourceQueries:
-  - reference: "#SR"
+  reference: "#SR"
 contained:
   - resourceType: Bundle
     id: SR

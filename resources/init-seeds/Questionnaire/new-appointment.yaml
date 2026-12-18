@@ -31,7 +31,7 @@ contained:
           method: GET
           url: /PractitionerRole?_id={{%practitionerRole.id}}&_include=PractitionerRole:practitioner
 sourceQueries:
-  - reference: "#PractitionerRoleWithPractitioner"
+  reference: "#PractitionerRoleWithPractitioner"
 item:
   - type: group
     linkId: root-group

@@ -20,7 +20,7 @@ contained:
           method: GET
           url: /Appointment?_id={{%Appointment.id}}
 sourceQueries:
-  - reference: "#AppointmentBundle"
+  reference: "#AppointmentBundle"
 item:
   - text: AppointmentId
     type: string

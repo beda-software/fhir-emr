@@ -25,7 +25,7 @@ contained:
           method: GET
           url: /Appointment?_id={{%CurrentAppointment.id}}
 sourceQueries:
-  - reference: "#CurrentAppointmentBundle"
+  reference: "#CurrentAppointmentBundle"
 item:
   - type: group
     linkId: root-group

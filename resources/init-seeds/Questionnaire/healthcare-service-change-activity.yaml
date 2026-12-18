@@ -18,7 +18,7 @@ contained:
           method: GET
           url: /ChargeItemDefinition?healthcare-service={{%HealthcareService.id}}
 sourceQueries:
-  - reference: "#ChargeItemDefinitionBundle"
+  reference: "#ChargeItemDefinitionBundle"
 mapping:
   - reference: urn:uuid:Mapping:healthcare-service-change-activity-extract
 item:

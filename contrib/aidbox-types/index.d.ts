@@ -14088,7 +14088,7 @@ export interface Questionnaire {
     /** If true - add backward compatible behaviour for populating and extracting from root (means without access restrictions) */
     runOnBehalfOfRoot?: boolean;
     /** NOTE: from extension http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-sourceQueries */
-    sourceQueries?: Array<InternalReference<any>>;
+    sourceQueries?: InternalReference<any>;
     /** draft | active | retired | unknown */
     status: code;
     /** Resource that can be subject of QuestionnaireResponse */

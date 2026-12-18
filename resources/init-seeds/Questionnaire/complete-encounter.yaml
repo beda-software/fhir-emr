@@ -13,38 +13,23 @@ launchContext:
     description: The encounter to complete
 contained:
   - resourceType: Bundle
-    id: CurrentEncounterBundle
+    id: CompleteEncounterBundle
     type: transaction
     entry:
       - request:
           method: GET
           url: /Encounter?_id={{%CurrentEncounter.id}}
-  - resourceType: Bundle
-    id: CurrentPatientBundle
-    type: transaction
-    entry:
       - request:
           method: GET
           url: /Patient?_id={{%CurrentEncounter.subject.reference.split('/')[1]}}
-  - resourceType: Bundle
-    id: CurrentChargeItemDefinitionBundle
-    type: transaction
-    entry:
       - request:
           method: GET
           url: /HealthcareService?service-type={{%CurrentEncounter.class.code}}&_revinclude=ChargeItemDefinition:healthcare-service
-  - resourceType: Bundle
-    id: HealthcareServiceBundle
-    type: transaction
-    entry:
       - request:
           method: GET
           url: /HealthcareService?service-type={{%CurrentEncounter.class.code}}
 sourceQueries:
-  - reference: "#CurrentEncounterBundle"
-  - reference: "#CurrentPatientBundle"
-  - reference: "#CurrentChargeItemDefinitionBundle"
-  - reference: "#HealthcareServiceBundle"
+  reference: "#CompleteEncounterBundle"
 item:
   - type: group
     linkId: root-group
@@ -55,28 +40,28 @@ item:
         hidden: true
         initialExpression:
           language: text/fhirpath
-          expression: "%CurrentEncounterBundle.entry[0].resource.entry.resource.id"
+          expression: "%CompleteEncounterBundle.entry[0].resource.entry.resource.id"
       - text: Encounter class
         type: string
         linkId: encounter-class
         readOnly: true
         initialExpression:
           language: text/fhirpath
-          expression: "%CurrentEncounterBundle.entry[0].resource.entry.resource.class.display"
+          expression: "%CompleteEncounterBundle.entry[0].resource.entry.resource.class.display"
       - text: Patient
         type: string
         linkId: patient
         readOnly: true
         initialExpression:
           language: text/fhirpath
-          expression: "%CurrentPatientBundle.entry[0].resource.entry.resource.name.given[0] + ' ' + %CurrentPatientBundle.entry[0].resource.entry.resource.name.first().family"
+          expression: "%CompleteEncounterBundle.entry[1].resource.entry.resource.name.given[0] + ' ' + %CompleteEncounterBundle.entry[1].resource.entry.resource.name.first().family"
       - text: Start
         type: dateTime
         linkId: start-dateTime
         readOnly: true
         initialExpression:
           language: text/fhirpath
-          expression: "%CurrentEncounterBundle.entry[0].resource.entry.resource.period.start"
+          expression: "%CompleteEncounterBundle.entry[0].resource.entry.resource.period.start"
       - text: End
         type: dateTime
         linkId: end-dateTime
@@ -91,7 +76,7 @@ item:
         linkId: charge-item-definition-url
         initialExpression:
           language: text/fhirpath
-          expression: "%CurrentChargeItemDefinitionBundle.entry[0].resource.entry.resource.where(resourceType='ChargeItemDefinition').url"
+          expression: "%CompleteEncounterBundle.entry[2].resource.entry.resource.where(resourceType='ChargeItemDefinition').url"
       - text: Price base
         type: decimal
         linkId: price-base
@@ -102,7 +87,7 @@ item:
           display: USD
         initialExpression:
           language: text/fhirpath
-          expression: "%CurrentChargeItemDefinitionBundle.entry[0].resource.entry.resource.where(resourceType='ChargeItemDefinition').propertyGroup.priceComponent.where(type='base').amount.value"
+          expression: "%CompleteEncounterBundle.entry[2].resource.entry.resource.where(resourceType='ChargeItemDefinition').propertyGroup.priceComponent.where(type='base').amount.value"
       - text: Price tax
         type: decimal
         linkId: price-tax
@@ -113,21 +98,21 @@ item:
           display: USD
         initialExpression:
           language: text/fhirpath
-          expression: "%CurrentChargeItemDefinitionBundle.entry[0].resource.entry.resource.where(resourceType='ChargeItemDefinition').propertyGroup.priceComponent.where(type='tax').amount.value"
+          expression: "%CompleteEncounterBundle.entry[2].resource.entry.resource.where(resourceType='ChargeItemDefinition').propertyGroup.priceComponent.where(type='tax').amount.value"
       - text: HealthcareService code
         type: string
         linkId: healthcare-service-code
         hidden: true
         initialExpression:
           language: text/fhirpath
-          expression: "%HealthcareServiceBundle.entry[0].resource.entry.resource.type.first().coding.first().code"
+          expression: "%CompleteEncounterBundle.entry[3].resource.entry.resource.type.first().coding.first().code"
       - text: HealthcareService name
         type: string
         linkId: healthcare-service-name
         hidden: true
         initialExpression:
           language: text/fhirpath
-          expression: "%HealthcareServiceBundle.entry[0].resource.entry.resource.type.first().coding.first().display"
+          expression: "%CompleteEncounterBundle.entry[3].resource.entry.resource.type.first().coding.first().display"
       - text: Are you sure you want to finish this encounter?
         type: display
         linkId: are-you-sure-message
