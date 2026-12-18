@@ -111,6 +111,7 @@ item:
   - linkId: date-of-injection
     type: date
     text: Date of injection
+    required: true
 
 meta:
   profile:
