@@ -1,44 +1,66 @@
 import { t } from '@lingui/macro';
-import { AllergyIntolerance, Condition, Immunization, MedicationStatement, Patient, Resource } from 'fhir/r4b';
+import {
+    AllergyIntolerance,
+    Bundle,
+    Condition,
+    FhirResource,
+    Immunization,
+    MedicationStatement,
+    Patient,
+    Provenance,
+    Resource,
+} from 'fhir/r4b';
 
-import { WithId } from '@beda.software/fhir-react';
+import { extractBundleResources, getReference, WithId } from '@beda.software/fhir-react';
 
+import { LinkToEdit } from 'src/components/LinkToEdit';
 import { Text } from 'src/components/Typography';
 import { ChartingItem, questionnaireAction } from 'src/uberComponents';
+import { RecordType } from 'src/uberComponents/ResourceListPage/types';
 import { compileAsFirst } from 'src/utils';
 
-const getAllergyName = compileAsFirst<AllergyIntolerance, string>(
-    'AllergyIntolerance.code.select(coding.display | text).first()',
-);
+import { getResourceName } from './resourceName';
+
 const getAllergyYear = compileAsFirst<AllergyIntolerance, string>(
     'AllergyIntolerance.recordedDate.toString().substring(0, 4)',
-);
-const getImmunizationName = compileAsFirst<Immunization, string>(
-    'Immunization.vaccineCode.select(coding.display | text).first()',
 );
 const getImmunizationYear = compileAsFirst<Immunization, string>(
     'Immunization.occurrenceDateTime.toString().substring(0, 4)',
 );
-const getConditionName = compileAsFirst<Condition, string>('Condition.code.select(text | coding.display).first()');
 const getConditionYear = compileAsFirst<Condition, string>('Condition.recordedDate.toString().substring(0, 4)');
-const getMedicationName = compileAsFirst<MedicationStatement, string>(
-    'MedicationStatement.medicationCodeableConcept.select(coding.display | text).first()',
-);
 const getMedicationYear = compileAsFirst<MedicationStatement, string>(
     'MedicationStatement.effectivePeriod.start.toString().substring(0, 4)',
 );
 
-function DatedItem({ year, name }: { year?: string; name?: string }) {
+function DatedItem({ year, record }: { year?: string; record: RecordType<WithId<FhirResource>> }) {
+    const { resource, bundle } = record;
+
     return (
         <>
             {year ? <Text strong>{year} </Text> : null}
-            <Text>{name ?? t`Unnamed`}</Text>
+            <LinkToEdit
+                name={getResourceName(resource) ?? t`Unnamed`}
+                resource={resource}
+                provenanceList={extractBundleResources(bundle as Bundle<Provenance>).Provenance}
+            />
         </>
     );
 }
 
 function getSearchParams(patient: WithId<Resource>, sort: string) {
-    return { patient: patient.id, _sort: sort, _count: 5 };
+    return { patient: patient.id, _sort: sort, _count: 5, _revinclude: ['Provenance:target'] };
+}
+
+function addAction(patient: WithId<Patient>, questionnaireId: string, title: string) {
+    return questionnaireAction(t`Add`, questionnaireId, {
+        extra: {
+            modalProps: { title },
+            qrfProps: {
+                // The document page finds the saved form by its subject
+                initialQuestionnaireResponse: { questionnaire: questionnaireId, subject: getReference(patient) },
+            },
+        },
+    });
 }
 
 export function getPatientChartingItems(patient: WithId<Patient>): ChartingItem[] {
@@ -47,10 +69,8 @@ export function getPatientChartingItems(patient: WithId<Patient>): ChartingItem[
         title: t`Allergies`,
         resourceType: 'AllergyIntolerance',
         searchParams: getSearchParams(patient, '-date'),
-        renderItem: ({ resource }) => <DatedItem year={getAllergyYear(resource)} name={getAllergyName(resource)} />,
-        getHeaderActions: () => [
-            questionnaireAction(t`Add`, 'allergies', { extra: { modalProps: { title: t`Add allergy` } } }),
-        ],
+        renderItem: (record) => <DatedItem year={getAllergyYear(record.resource)} record={record} />,
+        getHeaderActions: () => [addAction(patient, 'allergies', t`Add allergy`)],
         defaultOpen: true,
         to: 'allergies',
     };
@@ -59,12 +79,8 @@ export function getPatientChartingItems(patient: WithId<Patient>): ChartingItem[
         title: t`Immunizations`,
         resourceType: 'Immunization',
         searchParams: getSearchParams(patient, '-date'),
-        renderItem: ({ resource }) => (
-            <DatedItem year={getImmunizationYear(resource)} name={getImmunizationName(resource)} />
-        ),
-        getHeaderActions: () => [
-            questionnaireAction(t`Add`, 'immunization', { extra: { modalProps: { title: t`Add immunization` } } }),
-        ],
+        renderItem: (record) => <DatedItem year={getImmunizationYear(record.resource)} record={record} />,
+        getHeaderActions: () => [addAction(patient, 'immunization', t`Add immunization`)],
         to: 'immunization',
     };
     const conditions: ChartingItem<Condition> = {
@@ -72,7 +88,7 @@ export function getPatientChartingItems(patient: WithId<Patient>): ChartingItem[
         title: t`Conditions`,
         resourceType: 'Condition',
         searchParams: getSearchParams(patient, '-recorded-date'),
-        renderItem: ({ resource }) => <DatedItem year={getConditionYear(resource)} name={getConditionName(resource)} />,
+        renderItem: (record) => <DatedItem year={getConditionYear(record.resource)} record={record} />,
         to: 'conditions',
     };
     const medications: ChartingItem<MedicationStatement> = {
@@ -80,12 +96,8 @@ export function getPatientChartingItems(patient: WithId<Patient>): ChartingItem[
         title: t`Medications`,
         resourceType: 'MedicationStatement',
         searchParams: getSearchParams(patient, '-effective'),
-        renderItem: ({ resource }) => (
-            <DatedItem year={getMedicationYear(resource)} name={getMedicationName(resource)} />
-        ),
-        getHeaderActions: () => [
-            questionnaireAction(t`Add`, 'medication', { extra: { modalProps: { title: t`Add medication` } } }),
-        ],
+        renderItem: (record) => <DatedItem year={getMedicationYear(record.resource)} record={record} />,
+        getHeaderActions: () => [addAction(patient, 'medication', t`Add medication`)],
         to: 'medications',
     };
 

@@ -14,6 +14,7 @@ import { usePageTabs } from './hooks';
 import { S } from './styles';
 import { DetailPageProps, PageTabsProps, Tab, TabContext } from './types';
 export type { Tab, TabContext } from './types';
+export { useCloseTab } from './hooks';
 
 export function PageTabs<R extends Resource, Extra = unknown>({ tabs }: PageTabsProps<R, Extra>) {
     const navigate = useNavigate();

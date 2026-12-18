@@ -4,7 +4,7 @@ import { Button, notification } from 'antd';
 import classNames from 'classnames';
 import { Encounter, ParametersParameter, Patient, Provenance, QuestionnaireResponse } from 'fhir/r4b';
 import { ReactElement, useContext } from 'react';
-import { NavigateFunction, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { QuestionnaireResponseFormData } from 'sdc-qrf';
 
 import { extractBundleResources, RenderRemoteData, useService, WithId } from '@beda.software/fhir-react';
@@ -33,9 +33,14 @@ interface Props {
     hideControls?: boolean;
     launchContextParameters?: ParametersParameter[];
     maxWidth?: number | string;
+
+    /* Navigation after the actions, by default they go back in the browser history */
+    onEditSuccess?: () => void;
+    onEditCancel?: () => void;
+    onDelete?: () => void;
 }
 
-const deleteDraft = async (navigate: NavigateFunction, qrId?: string) => {
+const deleteDraft = async (onDelete: () => void, qrId?: string) => {
     if (!qrId) {
         console.error('QuestionnaireResponse ID does not exist');
         return;
@@ -44,7 +49,7 @@ const deleteDraft = async (navigate: NavigateFunction, qrId?: string) => {
         reference: `QuestionnaireResponse/${qrId}`,
     });
     if (isSuccess(response)) {
-        navigate(-1);
+        onDelete();
         notification.success({
             message: t`Draft successfully deleted`,
         });
@@ -112,9 +117,10 @@ function PatientDocumentDetailsReadonly(props: {
     encounter?: Encounter;
     provenance?: WithId<Provenance>;
     hideControls?: boolean;
+    onDelete?: () => void;
 }) {
     const location = useLocation();
-    const { formData, reload, provenance, hideControls } = props;
+    const { formData, reload, provenance, hideControls, onDelete } = props;
 
     const patientId = location.pathname.split('/')[2];
     const qrId = formData.context.questionnaireResponse.id;
@@ -139,6 +145,7 @@ function PatientDocumentDetailsReadonly(props: {
                         questionnaireResponse={formData.context.questionnaireResponse}
                         provenance={provenance}
                         reload={reload}
+                        onDelete={onDelete}
                         enabledControls={
                             hideControls
                                 ? {
@@ -165,6 +172,7 @@ interface PatientDocumentDetailsReadonlyButtonsProps {
     provenance?: WithId<Provenance>;
     printUrl?: string;
     reload?: () => void;
+    onDelete?: () => void;
     enabledControls?: {
         print?: boolean;
         amend?: boolean;
@@ -185,7 +193,14 @@ export function PatientDocumentDetailsReadonlyButtons(props: PatientDocumentDeta
     const location = useLocation();
     const navigate = useNavigate();
 
-    const { questionnaireResponse, provenance, reload, printUrl, enabledControls: initialEnabledControls = {} } = props;
+    const {
+        questionnaireResponse,
+        provenance,
+        reload,
+        onDelete = () => navigate(-1),
+        printUrl,
+        enabledControls: initialEnabledControls = {},
+    } = props;
     const enabledControls = { ...enabledControlsDefault, ...initialEnabledControls };
 
     const qrCompleted = questionnaireResponse.status === 'completed';
@@ -233,7 +248,7 @@ export function PatientDocumentDetailsReadonlyButtons(props: PatientDocumentDeta
                 <>
                     {enabledControls.delete ? (
                         <ConfirmActionButton
-                            action={() => deleteDraft(navigate, qrId)}
+                            action={() => deleteDraft(onDelete, qrId)}
                             qrId={qrId}
                             title={t`Are you sure you want to delete the document?`}
                             okText={t`Yes`}
@@ -295,7 +310,7 @@ function PatientDocumentDetailsFormDataContent(props: {
 }
 
 export function PatientDocumentDetails(props: Props) {
-    const { patient, hideControls, launchContextParameters, maxWidth } = props;
+    const { patient, hideControls, launchContextParameters, maxWidth, onEditSuccess, onEditCancel, onDelete } = props;
     const { response, manager } = usePatientDocumentDetails(patient.id);
     const navigate = useNavigate();
 
@@ -333,6 +348,7 @@ export function PatientDocumentDetails(props: Props) {
                                                     reload={manager.reload}
                                                     provenance={provenance}
                                                     hideControls={hideControls}
+                                                    onDelete={onDelete}
                                                 />
                                             }
                                         />
@@ -342,7 +358,15 @@ export function PatientDocumentDetails(props: Props) {
                                                 <PatientDocument
                                                     questionnaireResponse={questionnaireResponse}
                                                     questionnaireId={questionnaireResponse.questionnaire}
-                                                    onSuccess={() => navigate(-2)}
+                                                    onSuccess={() => {
+                                                        if (onEditSuccess) {
+                                                            manager.reload();
+                                                            onEditSuccess();
+                                                        } else {
+                                                            navigate(-2);
+                                                        }
+                                                    }}
+                                                    onCancel={onEditCancel}
                                                     autoSave={true}
                                                     launchContextParameters={launchContextParameters}
                                                     maxWidth={maxWidth}

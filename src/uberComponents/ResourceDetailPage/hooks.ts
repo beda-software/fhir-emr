@@ -1,17 +1,39 @@
 import { Resource } from 'fhir/r4b';
-import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 
 import { WithId } from '@beda.software/fhir-react';
 
 import { Tab } from './types';
 import { matchTab, TabMatch } from './utils';
 
+interface CloseTabState {
+    closedTabPath?: string;
+}
+
+/**
+ * Lets the content of a tab close it, for example after its resource is deleted. Opens the first tab.
+ * `path` is the tab's path with the params filled in.
+ */
+export function useCloseTab() {
+    const navigate = useNavigate();
+
+    return useCallback(
+        (path: string) => {
+            const state: CloseTabState = { closedTabPath: path };
+            navigate('..', { replace: true, state });
+        },
+        [navigate],
+    );
+}
+
 export function usePageTabs<R extends Resource, Extra = unknown>(tabs: Array<Tab<WithId<R>, Extra>>) {
     type PageTab = Tab<WithId<R>, Extra>;
 
     const { '*': relativePath = '' } = useParams();
     const navigate = useNavigate();
+    const location = useLocation();
+    const closedTabPath = (location.state as CloseTabState | null)?.closedTabPath;
 
     const activeTab = matchTab<PageTab>(tabs, relativePath);
     const activePath = activeTab?.path ?? '';
@@ -28,6 +50,12 @@ export function usePageTabs<R extends Resource, Extra = unknown>(tabs: Array<Tab
             setVisitedPaths((paths) => (paths.includes(closableActivePath) ? paths : [...paths, closableActivePath]));
         }
     }, [closableActivePath]);
+
+    useEffect(() => {
+        if (closedTabPath) {
+            setVisitedPaths((paths) => paths.filter((path) => path !== closedTabPath));
+        }
+    }, [closedTabPath, location.key]);
 
     const permanentTabs = tabs
         .filter(({ closable }) => !closable)

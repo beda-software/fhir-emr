@@ -13,6 +13,8 @@ import {
 } from 'fhir/r4b';
 import _ from 'lodash';
 
+import { WithId } from '@beda.software/fhir-react';
+
 import { SearchBarColumnType } from 'src/components/SearchBar/types';
 import { ChartingDetail, navigationAction, questionnaireAction, ResourceChartingPage } from 'src/uberComponents';
 import { Tab } from 'src/uberComponents/ResourceDetailPage';
@@ -27,6 +29,7 @@ import {
 
 import { PatientReloadProvider } from './Dashboard/contexts';
 import { getPatientChartingItems } from './newChartingItems';
+import { PatientDocumentTab, PatientDocumentTabLabel } from './PatientDocumentTab';
 import { PatientOverview } from './PatientOverviewDynamic';
 import { EncounterDetails } from '../EncounterDetails';
 import {
@@ -150,7 +153,7 @@ function PatientResourceList<R extends Resource>(props: {
     );
 }
 
-function getTabs(): Array<Tab<Patient>> {
+function getTabs(): Array<Tab<WithId<Patient>>> {
     return [
         {
             path: '',
@@ -223,6 +226,13 @@ function getTabs(): Array<Tab<Patient>> {
                     prepare={prepareMedications}
                 />
             ),
+        },
+        {
+            path: 'documents/:qrId',
+            label: t`Document`,
+            getLabel: ({ qrId }) => <PatientDocumentTabLabel qrId={qrId!} />,
+            closable: true,
+            component: ({ resource, reload }) => <PatientDocumentTab patient={resource} reload={reload} />,
         },
     ];
 }
