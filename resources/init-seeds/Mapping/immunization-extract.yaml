@@ -39,7 +39,7 @@ body:
             reference: $ "Patient/" + patientId
             display: $ patientName
           encounter:
-            $if: encounterId
+            $if: $ encounterId
             $then:
               reference: $ "Encounter/" + encounterId
           vaccineCode:

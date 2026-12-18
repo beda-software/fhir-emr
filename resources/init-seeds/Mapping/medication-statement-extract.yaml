@@ -48,7 +48,7 @@ body:
             reference: $ "Patient/" + patientId
             display: $ patientName
           context:
-            $if: encounterId
+            $if: $ encounterId
             $then:
               reference: $ "Encounter/" + encounterId
           medication:
