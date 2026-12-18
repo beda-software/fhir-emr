@@ -7,7 +7,8 @@ body:
     - qrVersion: "{{ %QuestionnaireResponse.meta.versionId }}"
     - patientId: "{{ %QuestionnaireResponse.answers('patientId') }}"
     - patientName: "{{ %QuestionnaireResponse.answers('patientName') }}"
-    - encounterId: "{{ %Encounter.id }}"
+    # The document keeps its encounter even when it is amended outside of the encounter page
+    - encounterRef: "{{ iif(%QuestionnaireResponse.encounter.exists(), %QuestionnaireResponse.encounter.reference, iif(%Encounter.id.exists(), 'Encounter/' & %Encounter.id)) }}"
     - il6: "{{ %QuestionnaireResponse.answers('il6') }}"
     - crp: "{{ %QuestionnaireResponse.answers('crp') }}"
     - author: "{{ %Author }}"
@@ -43,7 +44,7 @@ body:
             reference: "Patient/{{ %patientId }}"
             display: "{{ %patientName }}"
           encounter:
-            reference: "Encounter/{{ %encounterId }}"
+            reference: "{{ %encounterRef }}"
           effectiveDateTime: "{{ %measuredAt }}"
           valueQuantity:
             value: "{{ %il6 }}"
@@ -72,7 +73,7 @@ body:
             reference: "Patient/{{ %patientId }}"
             display: "{{ %patientName }}"
           encounter:
-            reference: "Encounter/{{ %encounterId }}"
+            reference: "{{ %encounterRef }}"
           effectiveDateTime: "{{ %measuredAt }}"
           valueQuantity:
             value: "{{ %crp }}"
