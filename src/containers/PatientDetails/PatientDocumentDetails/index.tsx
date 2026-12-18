@@ -34,9 +34,10 @@ interface Props {
     launchContextParameters?: ParametersParameter[];
     maxWidth?: number | string;
 
-    /* Navigation after the actions, by default they go back in the browser history */
+    /* Called after an edit is saved, the document is shown again */
     onEditSuccess?: () => void;
-    onEditCancel?: () => void;
+
+    /* Navigation after the document is deleted, by default it goes back in the browser history */
     onDelete?: () => void;
 }
 
@@ -310,9 +311,11 @@ function PatientDocumentDetailsFormDataContent(props: {
 }
 
 export function PatientDocumentDetails(props: Props) {
-    const { patient, hideControls, launchContextParameters, maxWidth, onEditSuccess, onEditCancel, onDelete } = props;
+    const { patient, hideControls, launchContextParameters, maxWidth, onEditSuccess, onDelete } = props;
     const { response, manager } = usePatientDocumentDetails(patient.id);
     const navigate = useNavigate();
+
+    const returnToDocument = () => navigate('.', { replace: true });
 
     return (
         <RenderRemoteData
@@ -359,14 +362,11 @@ export function PatientDocumentDetails(props: Props) {
                                                     questionnaireResponse={questionnaireResponse}
                                                     questionnaireId={questionnaireResponse.questionnaire}
                                                     onSuccess={() => {
-                                                        if (onEditSuccess) {
-                                                            manager.reload();
-                                                            onEditSuccess();
-                                                        } else {
-                                                            navigate(-2);
-                                                        }
+                                                        manager.reload();
+                                                        onEditSuccess?.();
+                                                        returnToDocument();
                                                     }}
-                                                    onCancel={onEditCancel}
+                                                    onCancel={returnToDocument}
                                                     autoSave={true}
                                                     launchContextParameters={launchContextParameters}
                                                     maxWidth={maxWidth}

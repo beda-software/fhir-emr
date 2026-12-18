@@ -1,6 +1,6 @@
 import { Trans } from '@lingui/macro';
 import { Patient } from 'fhir/r4b';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 
 import { WithId } from '@beda.software/fhir-react';
 
@@ -17,19 +17,12 @@ interface PatientDocumentTabProps {
 /** Content of the `documents/:qrId` tab */
 export function PatientDocumentTab({ patient, reload }: PatientDocumentTabProps) {
     const { qrId } = useParams<{ qrId: string }>();
-    const navigate = useNavigate();
     const closeTab = useCloseTab();
-
-    const openDocument = () => navigate('.', { replace: true });
 
     return (
         <PatientDocumentDetails
             patient={patient}
-            onEditSuccess={() => {
-                reload();
-                openDocument();
-            }}
-            onEditCancel={openDocument}
+            onEditSuccess={reload}
             onDelete={() => {
                 reload();
                 closeTab(`documents/${qrId}`);
