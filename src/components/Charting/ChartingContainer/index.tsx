@@ -10,6 +10,9 @@ import { S } from './styles';
 interface PageChartingContainerProps extends PageContainerProps {
     chartingHeader?: React.ReactNode;
     chartingContent?: React.ReactNode;
+
+    /* With `collapsed`, the title row is shown only while the charting panel is not visible */
+    titleVisibility?: 'always' | 'collapsed';
 }
 
 export function PageChartingContainer(props: PageChartingContainerProps) {
@@ -23,6 +26,7 @@ export function PageChartingContainer(props: PageChartingContainerProps) {
         titleRightElement,
         chartingContent,
         chartingHeader,
+        titleVisibility = 'always',
     } = props;
 
     const { chartingPanelActive, toggleChartingPanel } = usePageChartingContainer();
@@ -32,12 +36,10 @@ export function PageChartingContainer(props: PageChartingContainerProps) {
             {chartingContent ? (
                 <S.ChartingPanel>
                     <S.Sider width={chartingPanelActive ? '240' : '8'}>
-                        {chartingPanelActive && (
-                            <>
-                                {chartingHeader ? chartingHeader : null}
-                                {chartingContent}
-                            </>
-                        )}
+                        <S.ChartingPanelContent $chartingPanelActive={chartingPanelActive}>
+                            {chartingHeader ? chartingHeader : null}
+                            {chartingContent}
+                        </S.ChartingPanelContent>
                     </S.Sider>
 
                     <S.ChartingPanelTogglerWrapper $chartingPanelActive={chartingPanelActive}>
@@ -53,7 +55,7 @@ export function PageChartingContainer(props: PageChartingContainerProps) {
 
             <Layout>
                 <LayoutStyle.HeaderContainer maxWidth={maxWidth} $variant={layoutVariant}>
-                    <LayoutStyle.Header>
+                    <S.TitleRow $hidden={titleVisibility === 'collapsed' && chartingPanelActive}>
                         <LayoutStyle.HeaderLeftColumn>
                             {titleLeftElement ? (
                                 titleLeftElement
@@ -64,7 +66,7 @@ export function PageChartingContainer(props: PageChartingContainerProps) {
                         {titleRightElement && (
                             <LayoutStyle.HeaderRightColumn>{titleRightElement}</LayoutStyle.HeaderRightColumn>
                         )}
-                    </LayoutStyle.Header>
+                    </S.TitleRow>
                     {headerContent}
                 </LayoutStyle.HeaderContainer>
 

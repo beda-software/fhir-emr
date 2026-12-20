@@ -8,6 +8,7 @@ import {
     OverviewCard,
     PrepareFunction,
 } from 'src/containers/PatientDetails/PatientOverviewDynamic/components/StandardCard/types';
+import { useSharedReload } from 'src/contexts/shared-reload';
 import { getFHIRResources } from 'src/services/fhir';
 
 export function useStandardCard<T extends Resource>(
@@ -37,6 +38,7 @@ export function useStandardCard<T extends Resource>(
             },
         );
     }, []);
+    const reload = useSharedReload(() => void manager.softReloadAsync());
 
-    return { response, manager, countNumber };
+    return { response, reload, countNumber };
 }

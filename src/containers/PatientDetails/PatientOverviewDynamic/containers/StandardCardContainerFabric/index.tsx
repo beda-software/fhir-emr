@@ -22,7 +22,7 @@ interface StandardCardContainerWrapperProps<T extends Resource> extends Containe
 function StandardCardContainerWrapper<T extends Resource>(props: StandardCardContainerWrapperProps<T>) {
     const { patient, widgetInfo, prepareFunction, cardProps } = props;
 
-    const { response, manager, countNumber } = useStandardCard(patient, widgetInfo.query!, prepareFunction);
+    const { response, reload, countNumber } = useStandardCard(patient, widgetInfo.query!, prepareFunction);
 
     return (
         <RenderRemoteData remoteData={response} renderLoading={Spinner}>
@@ -30,7 +30,7 @@ function StandardCardContainerWrapper<T extends Resource>(props: StandardCardCon
                 <StandardCard
                     card={card as OverviewCard<T>}
                     patient={patient}
-                    reload={manager.reload}
+                    reload={reload}
                     seeAllThreshold={countNumber}
                     {...cardProps}
                 />
