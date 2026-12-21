@@ -327,7 +327,7 @@ msgstr ""
 msgid "Allergy & Intolerance"
 msgstr ""
 
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:226
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:235
 msgid "Amend"
 msgstr ""
 
@@ -365,11 +365,11 @@ msgstr ""
 msgid "Appointment successfully rescheduled"
 msgstr ""
 
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:221
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:230
 msgid "Are you sure you want to amend the document?"
 msgstr ""
 
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:252
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:261
 msgid "Are you sure you want to delete the document?"
 msgstr ""
 
@@ -524,6 +524,10 @@ msgstr ""
 #: src/controls/GroupTable/index.tsx:65
 #~ msgid "Collapse all"
 #~ msgstr ""
+
+#: src/components/Charting/ChartingContainer/index.tsx:46
+msgid "Collapse charting panel"
+msgstr ""
 
 #: src/containers/DocumentsList/ChooseDocumentToCreateModal/categories.ts:16
 msgid "Common"
@@ -699,7 +703,7 @@ msgstr ""
 msgid "Default"
 msgstr ""
 
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:257
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:266
 #: src/containers/QuestionnaireBuilder/QuestionnaireItemSettings/index.tsx:140
 msgid "Delete"
 msgstr ""
@@ -772,7 +776,7 @@ msgstr "Черновик"
 msgid "Draft key not provided"
 msgstr ""
 
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:59
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:58
 msgid "Draft successfully deleted"
 msgstr ""
 
@@ -794,7 +798,7 @@ msgstr ""
 
 #: src/containers/EncounterDetails/AIScribe/index.tsx:217
 #: src/containers/HealthcareServiceList/index.tsx:65
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:267
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:279
 #: src/containers/PatientDetails/PatientOverviewDynamic/components/EditPatient/index.tsx:23
 #: src/containers/PatientList/index.tsx:97
 #: src/containers/PatientList/index.tsx:135
@@ -862,7 +866,7 @@ msgstr "введено по ошибке"
 msgid "Entered in error"
 msgstr ""
 
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:65
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:64
 msgid "Error deleting a draft"
 msgstr ""
 
@@ -870,13 +874,17 @@ msgstr ""
 msgid "Error saving a draft:"
 msgstr ""
 
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:89
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:88
 msgid "Error while amending the document"
 msgstr ""
 
 #: src/controls/GroupTable/index.tsx:65
 #~ msgid "Expand all"
 #~ msgstr ""
+
+#: src/components/Charting/ChartingContainer/index.tsx:46
+msgid "Expand charting panel"
+msgstr ""
 
 #: src/containers/MedicationManagementDetail/index.tsx:85
 msgid "Expiration date"
@@ -1012,7 +1020,7 @@ msgstr ""
 msgid "Here will be your questionnaire"
 msgstr ""
 
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:242
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:251
 msgid "History"
 msgstr ""
 
@@ -1235,8 +1243,8 @@ msgstr "Имя"
 msgid "New Appointment"
 msgstr ""
 
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:223
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:254
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:232
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:263
 #: src/containers/QuestionnaireBuilder/QuestionnaireItemSettings/index.tsx:137
 #: src/utils/questionnaire.ts:54
 msgid "No"
@@ -1474,7 +1482,7 @@ msgstr "Врач"
 msgid "Practitioners"
 msgstr "Врачи"
 
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:213
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:222
 msgid "Prepare for print"
 msgstr ""
 
@@ -1912,11 +1920,11 @@ msgstr ""
 msgid "Thank you!"
 msgstr ""
 
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:111
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:110
 msgid "The document does not exist"
 msgstr ""
 
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:83
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:82
 msgid "The document successfully amended"
 msgstr ""
 
@@ -2114,8 +2122,8 @@ msgstr ""
 msgid "y.o."
 msgstr ""
 
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:222
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:253
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:231
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:262
 #: src/containers/QuestionnaireBuilder/QuestionnaireItemSettings/index.tsx:136
 #: src/utils/questionnaire.ts:54
 msgid "Yes"
