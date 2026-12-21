@@ -17,6 +17,10 @@ export const S = {
             display: none;
         }
     `,
+    ChartingPanelContent: styled.div<{ $chartingPanelActive: boolean }>`
+        display: ${({ $chartingPanelActive }) => ($chartingPanelActive ? 'block' : 'none')};
+        height: 100%;
+    `,
     ChartingPanelTogglerWrapper: styled.div<{ $chartingPanelActive: boolean }>`
         position: absolute;
         right: 0;

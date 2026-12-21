@@ -32,12 +32,10 @@ export function PageChartingContainer(props: PageChartingContainerProps) {
             {chartingContent ? (
                 <S.ChartingPanel>
                     <S.Sider width={chartingPanelActive ? '240' : '8'}>
-                        {chartingPanelActive && (
-                            <>
-                                {chartingHeader ? chartingHeader : null}
-                                {chartingContent}
-                            </>
-                        )}
+                        <S.ChartingPanelContent $chartingPanelActive={chartingPanelActive}>
+                            {chartingHeader ? chartingHeader : null}
+                            {chartingContent}
+                        </S.ChartingPanelContent>
                     </S.Sider>
 
                     <S.ChartingPanelTogglerWrapper $chartingPanelActive={chartingPanelActive}>
