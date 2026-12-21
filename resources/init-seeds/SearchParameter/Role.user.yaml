@@ -1,0 +1,13 @@
+id: Role.user
+resourceType: SearchParameter
+base:
+  - Role
+expression: "Role.user"
+status: active
+url: https://fhir.emr.beda.software/SearchParameter/Role.user
+name: user
+type: reference
+target:
+  - User
+description: "Search for Role resources by their user."
+code: user

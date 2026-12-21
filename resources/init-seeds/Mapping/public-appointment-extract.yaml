@@ -26,8 +26,7 @@ body:
           - resource:
               resourceType: Appointment
               participant:
-                - actor:
-                    reference: "{{ %QuestionnaireResponse.answers('practitioner-role') }}"
+                - actor: "{{ %QuestionnaireResponse.answers('practitioner-role') }}"
                   status: accepted
               status: proposed
               start: "{{ %QuestionnaireResponse.answers('date-time-slot') }}"
