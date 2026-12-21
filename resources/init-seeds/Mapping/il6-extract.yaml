@@ -3,6 +3,10 @@ id: il6-extract
 type: FHIRPath
 body:
   "{% assign %}":
+    - qrId: "{{ %QuestionnaireResponse.id }}"
+    - qrVersion: "{{ %QuestionnaireResponse.meta.versionId }}"
+    - qrLastUpdated: "{{ iif(%QuestionnaireResponse.meta.lastUpdated.exists(), %QuestionnaireResponse.meta.lastUpdated, %QuestionnaireResponse.answers('dateTime')) }}"
+    - author: "{{ %Author }}"
     - observationId: "{{ %ProvenanceBundle.entry.resource.target.where(resourceType='Observation').id.distinct().first() }}"
 
   resourceType: Bundle
@@ -37,3 +41,40 @@ body:
           unit: pg/ml
           system: http://unitsofmeasure.org
           code: pg/ml
+
+    - request:
+        url: /Provenance
+        method: POST
+      resource:
+        resourceType: Provenance
+        target:
+          - uri: "{{ 'urn:uuid:observation-id' }}"
+        recorded: "{{ iif(%qrLastUpdated.exists(), %qrLastUpdated, now()) }}"
+        activity:
+          "{% if %observationId.exists() %}":
+            coding:
+              - system: "http://terminology.hl7.org/CodeSystem/v3-DataOperation"
+                code: "UPDATE"
+                display: "revise"
+          "{% else %}":
+            coding:
+              - system: "http://terminology.hl7.org/CodeSystem/v3-DataOperation"
+                code: "CREATE"
+                display: "create"
+
+        "{% merge %}":
+          - "{% if %author.exists() %}":
+              agent:
+                - who:
+                    reference: "{{ %author.resourceType }}/{{ %author.id }}"
+                    "{% merge %}":
+                      - "{% if %author.resourceType = 'Organization' and %author.name.exists() %}":
+                          display: "{{ %author.name }}"
+                      - "{% if %author.resourceType != 'Organization' and %author.name.first().given.first().exists() and %author.name.first().family.exists() %}":
+                          display: "{{ %author.name.first().given.first() + ' ' + %author.name.first().family }}"
+
+          - "{% if %qrId.exists() %}":
+              entity:
+                - role: source
+                  what:
+                    uri: "QuestionnaireResponse/{{ %qrId }}{{ iif(%qrVersion.exists(), '/_history/' + %qrVersion, '') }}"

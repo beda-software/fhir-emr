@@ -16,6 +16,7 @@ export function useGeneralInformationDashboard(patient: Patient) {
         const response = await getFHIRResources<Observation>('Observation', {
             subject: patient.id,
             code: bmiCode,
+            'status:not': 'entered-in-error',
             _sort: ['-_lastUpdated'],
             _count: 1,
         });

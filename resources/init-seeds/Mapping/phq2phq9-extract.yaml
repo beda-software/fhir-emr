@@ -5,6 +5,7 @@ body:
   "{% assign %}":
     - qrLastUpdated: "{{ iif(%QuestionnaireResponse.meta.lastUpdated.exists(), %QuestionnaireResponse.meta.lastUpdated, %QuestionnaireResponse.answers('dateTime')) }}"
     - conditionId: "{{ %ProvenanceBundle.entry.resource.target.where(resourceType='Condition').id.distinct().first() }}"
+    - observationId: "{{ %ProvenanceBundle.entry.resource.target.where(resourceType='Observation').id.distinct().first() }}"
     - author: "{{ %Author }}"
     - patientId: "{{ %QuestionnaireResponse.answers('patientId') }}"
     - patientName: "{{ %QuestionnaireResponse.answers('patientName') }}"
@@ -15,8 +16,12 @@ body:
   type: transaction
   entry:
     - request:
-        url: /Observation
-        method: POST
+        "{% if %observationId.exists() %}":
+          url: "/Observation/{{ %observationId }}"
+          method: PUT
+        "{% else %}":
+          url: /Observation
+          method: POST
       fullUrl: "{{ 'urn:uuid:observation-id' }}"
       resource:
         resourceType: Observation
@@ -64,9 +69,10 @@ body:
         resourceType: Provenance
         target:
           - uri: "{{ 'urn:uuid:condition-id' }}"
+          - uri: "{{ 'urn:uuid:observation-id' }}"
         recorded: "{{ %qrLastUpdated }}"
         activity:
-          "{% if %conditionId.exists() %}":
+          "{% if %observationId.exists() %}":
             coding:
               - code: UPDATE
                 display: revise

@@ -1,7 +1,7 @@
-import { Organization, Patient, Practitioner } from 'fhir/r4b';
+import { Organization, Patient, Practitioner, Reference } from 'fhir/r4b';
 
 import { User } from '@beda.software/aidbox-types';
-import { WithId } from '@beda.software/fhir-react';
+import { getReference, WithId } from '@beda.software/fhir-react';
 
 import {
     sharedAuthorizedOrganization,
@@ -9,6 +9,8 @@ import {
     sharedAuthorizedPractitioner,
     sharedAuthorizedUser,
 } from 'src/sharedState';
+
+import { compileAsFirst } from './fhirpath';
 
 export enum Role {
     Patient = 'patient',
@@ -44,4 +46,16 @@ export function selectCurrentUserRoleResource(): WithId<Patient> | WithId<Practi
         [Role.Practitioner]: (practitioner) => practitioner,
         [Role.Receptionist]: (practitioner) => practitioner,
     });
+}
+
+export function getCurrentUserReference(): Reference {
+    const user = selectCurrentUserRoleResource();
+    const display =
+        user.resourceType === 'Organization'
+            ? user.name
+            : compileAsFirst<typeof user, string>(
+                  `${user.resourceType}.name.given.first() + ' ' + ${user.resourceType}.name.family`,
+              )(user);
+
+    return getReference(user, display);
 }

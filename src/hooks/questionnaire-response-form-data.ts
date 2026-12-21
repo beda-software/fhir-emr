@@ -18,8 +18,7 @@ import { RemoteDataResult, failure, isFailure, isSuccess, success } from '@beda.
 
 import { extractDraftUnversionedKey } from 'src/hooks';
 import { getFHIRResource, saveFHIRResource, service, updateFHIRResource } from 'src/services/fhir';
-import { compileAsFirst } from 'src/utils/fhirpath';
-import { selectCurrentUserRoleResource } from 'src/utils/role';
+import { getCurrentUserReference } from 'src/utils/role';
 
 export { type QuestionnaireResponseFormSaveResponse } from '@beda.software/fhir-questionnaire/components';
 
@@ -91,13 +90,6 @@ export const persistWithProvenanceSaveService: QuestionnaireResponseSaveService 
     qr: FHIRQuestionnaireResponse,
 ) => {
     const qrSaveResponse = await saveFHIRResource<FHIRQuestionnaireResponse>(qr);
-    const author = selectCurrentUserRoleResource();
-    const authorDisplay =
-        author.resourceType === 'Organization'
-            ? author.name
-            : compileAsFirst<typeof author, string>(
-                  `${author.resourceType}.name.given.first() + ' ' + ${author.resourceType}.name.family`,
-              )(author);
     if (isSuccess(qrSaveResponse)) {
         const provenanceResponse = await saveFHIRResource<Provenance>({
             resourceType: 'Provenance',
@@ -110,7 +102,7 @@ export const persistWithProvenanceSaveService: QuestionnaireResponseSaveService 
             recorded: qrSaveResponse.data.meta!.lastUpdated!,
             agent: [
                 {
-                    who: getReference(author, authorDisplay),
+                    who: getCurrentUserReference(),
                 },
             ],
             activity: {
