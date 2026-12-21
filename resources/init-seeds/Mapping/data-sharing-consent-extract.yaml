@@ -6,8 +6,7 @@ body:
     - qrId: "{{ %QuestionnaireResponse.id }}"
     - qrVersion: "{{ %QuestionnaireResponse.meta.versionId }}"
     - qrLastUpdated: "{{ %QuestionnaireResponse.meta.lastUpdated }}"
-    - consentID:
-        "{% if %ProvenanceBundle.entry.count() > 0 %}": "{{ %Provenance.target.where(resourceType='Consent').id }}"
+    - consentID: "{{ %ProvenanceBundle.entry.resource.target.where(resourceType='Consent').id.distinct().first() }}"
     - practitioner: "{{ %QuestionnaireResponse.answers('practitioner') }}"
     - provision: "{{ %QuestionnaireResponse.answers('provision') }}"
     - dateStart: "{{ %QuestionnaireResponse.answers('date-start') }}"

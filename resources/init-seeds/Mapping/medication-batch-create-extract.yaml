@@ -1,43 +1,26 @@
+resourceType: Mapping
+id: medication-batch-create-extract
+type: FHIRPath
 body:
-  $let:
-    system: >-
-      $
-      fhirpath("QuestionnaireResponse.repeat(item).where(linkId='system').answer.valueString").0
-    display: >-
-      $
-      fhirpath("QuestionnaireResponse.repeat(item).where(linkId='display').answer.valueString").0
-    code: >-
-      $
-      fhirpath("QuestionnaireResponse.repeat(item).where(linkId='code').answer.valueString").0
-    batchNumber: >-
-      $
-      fhirpath("QuestionnaireResponse.repeat(item).where(linkId='batch-number').answer.valueString").0
-    itemsNumber: >-
-      $
-      fhirpath("QuestionnaireResponse.repeat(item).where(linkId='items-number').answer.valueInteger").0
-    expirationDate: >-
-      $
-      fhirpath("QuestionnaireResponse.repeat(item).where(linkId='expiration-date').answer.valueDate").0
-  $body:
-    type: transaction
-    entry:
-      $map: $ range(0, itemsNumber, 1)
-      $body:
+  "{% assign %}":
+    - itemsNumber: "{{ %QuestionnaireResponse.answers('items-number') }}"
+
+  resourceType: Bundle
+  type: transaction
+  entry:
+    # Counts down from itemsNumber - 1 to 0, one Medication per step
+    - "{% for index in %itemsNumber.repeat(iif($this > 0, $this - 1, {})) %}":
         request:
           url: /Medication
           method: POST
         resource:
+          resourceType: Medication
+          status: active
           code:
             coding:
-              - code: $ code
-                display: $ display
-                system: $ system
+              - code: "{{ %QuestionnaireResponse.answers('code') }}"
+                display: "{{ %QuestionnaireResponse.answers('display') }}"
+                system: "{{ %QuestionnaireResponse.answers('system') }}"
           batch:
-            lotNumber: $ batchNumber
-            expirationDate: $ expirationDate
-          status: active
-          resourceType: Medication
-    resourceType: Bundle
-type: JUTE
-id: medication-batch-create-extract
-resourceType: Mapping
+            lotNumber: "{{ %QuestionnaireResponse.answers('batch-number') }}"
+            expirationDate: "{{ %QuestionnaireResponse.answers('expiration-date') }}"

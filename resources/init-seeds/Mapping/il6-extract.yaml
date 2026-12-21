@@ -1,90 +1,80 @@
-body:
-  $let:
-    qrId: $ fhirpath("QuestionnaireResponse.id")
-    qrVersion: $ fhirpath("QuestionnaireResponse.meta.versionId")
-    qrLastUpdated: >-
-      $ fhirpath("QuestionnaireResponse.meta.lastUpdated") || fhirpath("QuestionnaireResponse.repeat(item).where(linkId='dateTime').answer.valueDateTime").0
-    observationId: $ fhirpath("Provenance.target.where(resourceType='Observation').id").0
-    author: $ Author
-    patientId: >-
-      $
-      fhirpath("QuestionnaireResponse.repeat(item).where(linkId='patientId').answer.valueString").0
-    patientName: >-
-      $
-      fhirpath("QuestionnaireResponse.repeat(item).where(linkId='patientName').answer.valueString").0
-    il6: >-
-      $
-      fhirpath("QuestionnaireResponse.repeat(item).where(linkId='il6-level').answer.valueDecimal").0
-    dateTime: >-
-      $
-      fhirpath("QuestionnaireResponse.repeat(item).where(linkId='dateTime').answer.valueDateTime").0
-  $body:
-    resourceType: Bundle
-    type: transaction
-    entry:
-      - request:
-          $if: $ observationId
-          $then:
-            url: $ "/Observation/" + observationId
-            method: PUT
-          $else:
-            url: /Observation
-            method: POST
-        fullUrl: $ "urn:uuid:observation-id"
-        resource:
-          status: final
-          category:
-            - coding:
-                - system: "http://terminology.hl7.org/CodeSystem/observation-category"
-                  code: "laboratory"
-          code:
-            coding:
-              - system: "http://loinc.org"
-                code: "LP16474-6"
-                display: "IL-6"
-          subject:
-            id: $ patientId
-            display: $ patientName
-            resourceType: Patient
-          effective:
-            dateTime: $ dateTime
-          value:
-            Quantity:
-              value: $ il6
-              unit: "pg/ml"
-              system: "http://unitsofmeasure.org"
-              code: "pg/ml"
-          resourceType: Observation
-      - request:
-          url: /Provenance
-          method: POST
-        resource:
-          resourceType: Provenance
-          target:
-            - uri: $ "urn:uuid:observation-id"
-          recorded: $ qrLastUpdated
-          activity:
-            $if: $ observationId
-            $then:
-              coding:
-                - code: "UPDATE"
-                  display: "revise"
-                  system: "http://terminology.hl7.org/CodeSystem/v3-DataOperation"
-            $else:
-              coding:
-                - code: "CREATE"
-                  display: "create"
-                  system: "http://terminology.hl7.org/CodeSystem/v3-DataOperation"
-          agent:
-            - who:
-                reference: $ author.resourceType + "/" + author.id
-                display:
-                  $switch: $ author.resourceType
-                  Organization: $ author.name
-                  $default: $ author.name.0.given.0 + " " + author.name.0.family
-          entity:
-            - role: source
-              what:
-                uri: $ "QuestionnaireResponse/" + qrId + "/_history/" + qrVersion
-id: il6-extract
 resourceType: Mapping
+id: il6-extract
+type: FHIRPath
+body:
+  "{% assign %}":
+    - qrId: "{{ %QuestionnaireResponse.id }}"
+    - qrVersion: "{{ %QuestionnaireResponse.meta.versionId }}"
+    - qrLastUpdated: "{{ iif(%QuestionnaireResponse.meta.lastUpdated.exists(), %QuestionnaireResponse.meta.lastUpdated, %QuestionnaireResponse.answers('dateTime')) }}"
+    - author: "{{ %Author }}"
+    - observationId: "{{ %ProvenanceBundle.entry.resource.target.where(resourceType='Observation').id.distinct().first() }}"
+
+  resourceType: Bundle
+  type: transaction
+  entry:
+    - request:
+        "{% if %observationId.exists() %}":
+          url: "/Observation/{{ %observationId }}"
+          method: PUT
+        "{% else %}":
+          url: /Observation
+          method: POST
+      fullUrl: "{{ 'urn:uuid:observation-id' }}"
+      resource:
+        resourceType: Observation
+        status: final
+        category:
+          - coding:
+              - system: http://terminology.hl7.org/CodeSystem/observation-category
+                code: laboratory
+        code:
+          coding:
+            - system: http://loinc.org
+              code: LP16474-6
+              display: IL-6
+        subject:
+          reference: "Patient/{{ %QuestionnaireResponse.answers('patientId') }}"
+          display: "{{ %QuestionnaireResponse.answers('patientName') }}"
+        effectiveDateTime: "{{ %QuestionnaireResponse.answers('dateTime') }}"
+        valueQuantity:
+          value: "{{ %QuestionnaireResponse.answers('il6-level') }}"
+          unit: pg/ml
+          system: http://unitsofmeasure.org
+          code: pg/ml
+
+    - request:
+        url: /Provenance
+        method: POST
+      resource:
+        resourceType: Provenance
+        target:
+          - uri: "{{ 'urn:uuid:observation-id' }}"
+        recorded: "{{ iif(%qrLastUpdated.exists(), %qrLastUpdated, now()) }}"
+        activity:
+          "{% if %observationId.exists() %}":
+            coding:
+              - system: "http://terminology.hl7.org/CodeSystem/v3-DataOperation"
+                code: "UPDATE"
+                display: "revise"
+          "{% else %}":
+            coding:
+              - system: "http://terminology.hl7.org/CodeSystem/v3-DataOperation"
+                code: "CREATE"
+                display: "create"
+
+        "{% merge %}":
+          - "{% if %author.exists() %}":
+              agent:
+                - who:
+                    reference: "{{ %author.resourceType }}/{{ %author.id }}"
+                    "{% merge %}":
+                      - "{% if %author.resourceType = 'Organization' and %author.name.exists() %}":
+                          display: "{{ %author.name }}"
+                      - "{% if %author.resourceType != 'Organization' and %author.name.first().given.first().exists() and %author.name.first().family.exists() %}":
+                          display: "{{ %author.name.first().given.first() + ' ' + %author.name.first().family }}"
+
+          - "{% if %qrId.exists() %}":
+              entity:
+                - role: source
+                  what:
+                    uri: "QuestionnaireResponse/{{ %qrId }}{{ iif(%qrVersion.exists(), '/_history/' + %qrVersion, '') }}"

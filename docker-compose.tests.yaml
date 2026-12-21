@@ -74,6 +74,9 @@ services:
       - ./resources:/app/resources
       - ./resources/init-bundles:/app/resources/init-bundles
 
+  fhirpath_mapping:
+    image: bedasoftware/fhirpath-extract:0.2.0
+
   questionnaire-fce-fhir-converter:
     image: bedasoftware/questionnaire-fce-fhir-converter:latest
     healthcheck:

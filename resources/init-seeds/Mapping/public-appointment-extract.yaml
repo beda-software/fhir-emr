@@ -1,41 +1,37 @@
-body:
-  $let:
-    firstName: $ fhirpath("QuestionnaireResponse.repeat(item).where(linkId='first-name').answer.valueString").0
-    lastName: $ fhirpath("QuestionnaireResponse.repeat(item).where(linkId='last-name').answer.valueString").0
-    mobile: $ fhirpath("QuestionnaireResponse.repeat(item).where(linkId='mobile').answer.valueString").0
-    practitionerRole: $ fhirpath("QuestionnaireResponse.repeat(item).where(linkId='practitioner-role').answer.valueReference").0
-    startDateTime: $ fhirpath("QuestionnaireResponse.repeat(item).where(linkId='date-time-slot').answer.valueDateTime").0
-    serviceTypeCoding: $ fhirpath("QuestionnaireResponse.repeat(item).where(linkId='service-type').answer.valueCoding").0
-  $body:
-    type: transaction
-    entry:
-      - request:
-          url: /Appointment/$book
-          method: POST
-        resource:
-          resourceType: Bundle
-          entry:
-            - resource:
-                resourceType: Patient
-                name:
-                  - given:
-                      - $ firstName
-                    family: $ lastName
-                telecom:
-                  - value: $ mobile
-                    system: phone
-            - resource:
-                resourceType: Appointment
-                participant:
-                  - actor:
-                      reference: $ practitionerRole
-                    status: accepted
-                status: proposed
-                start: $ startDateTime
-                serviceType:
-                  - text: $ serviceTypeCoding.display
-                    coding:
-                      - $ serviceTypeCoding
-    resourceType: Bundle
-id: public-appointment-extract
 resourceType: Mapping
+id: public-appointment-extract
+type: FHIRPath
+body:
+  "{% assign %}":
+    - serviceTypeCoding: "{{ %QuestionnaireResponse.answers('service-type') }}"
+
+  resourceType: Bundle
+  type: transaction
+  entry:
+    - request:
+        url: /Appointment/$book
+        method: POST
+      resource:
+        resourceType: Bundle
+        entry:
+          - resource:
+              resourceType: Patient
+              name:
+                - given:
+                    - "{{ %QuestionnaireResponse.answers('first-name') }}"
+                  family: "{{ %QuestionnaireResponse.answers('last-name') }}"
+              telecom:
+                - value: "{{ %QuestionnaireResponse.answers('mobile') }}"
+                  system: phone
+          - resource:
+              resourceType: Appointment
+              participant:
+                - actor:
+                    reference: "{{ %QuestionnaireResponse.answers('practitioner-role') }}"
+                  status: accepted
+              status: proposed
+              start: "{{ %QuestionnaireResponse.answers('date-time-slot') }}"
+              serviceType:
+                - text: "{{ %serviceTypeCoding.display }}"
+                  coding:
+                    - "{{ %serviceTypeCoding }}"

@@ -6,8 +6,7 @@ body:
     - qrId: "{{ %QuestionnaireResponse.id }}"
     - qrVersion: "{{ %QuestionnaireResponse.meta.versionId }}"
     - qrLastUpdated: "{{ iif(%QuestionnaireResponse.meta.lastUpdated.exists(), %QuestionnaireResponse.meta.lastUpdated, %QuestionnaireResponse.answers('dateTime')) }}"
-    - observationId:
-        "{% if %ProvenanceBundle.entry.count() > 0 %}": "{{ %Provenance.target.where(resourceType='Observation').id }}"
+    - observationId: "{{ %ProvenanceBundle.entry.resource.target.where(resourceType='Observation').id.distinct().first() }}"
     - patientId: "{{ %QuestionnaireResponse.answers('patientId') }}"
     - patientName: "{{ %QuestionnaireResponse.answers('patientName') }}"
     - crp: "{{ %QuestionnaireResponse.answers('crp-level') }}"
