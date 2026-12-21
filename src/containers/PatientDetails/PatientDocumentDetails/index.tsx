@@ -4,16 +4,7 @@ import { Button, notification } from 'antd';
 import classNames from 'classnames';
 import { Encounter, ParametersParameter, Patient, Provenance, QuestionnaireResponse } from 'fhir/r4b';
 import { ReactElement, useContext } from 'react';
-import {
-    Navigate,
-    NavigateFunction,
-    Outlet,
-    Route,
-    Routes,
-    useLocation,
-    useNavigate,
-    useParams,
-} from 'react-router-dom';
+import { Navigate, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { QuestionnaireResponseFormData } from 'sdc-qrf';
 
 import { extractBundleResources, RenderRemoteData, useService, WithId } from '@beda.software/fhir-react';
@@ -40,21 +31,29 @@ import { PatientDocumentDetailsReadonlyContext, PatientDocumentDetailsWrapperCon
 import { ExternalDocumentView } from './ExternalDocumentView';
 import s from './PatientDocumentDetails.module.scss';
 
-interface Props {
+export interface PatientDocumentDetailsProps {
     patient: WithId<Patient>;
     hideControls?: boolean;
     launchContextParameters?: ParametersParameter[];
     maxWidth?: number | string;
+    onEditSuccess?: () => void;
+
+    /* Replaces the default going back in history after a draft is deleted */
+    onDelete?: () => void;
 }
 
-const deleteDraft = async (navigate: NavigateFunction, qrId?: string) => {
+interface EditLocationState {
+    openedFromDocument?: boolean;
+}
+
+const deleteDraft = async (onDelete: () => void, qrId?: string) => {
     if (!qrId) {
         console.error('QuestionnaireResponse ID does not exist');
         return;
     }
     const response = await deleteDocument(qrId);
     if (isSuccess(response)) {
-        navigate(-1);
+        onDelete();
         notification.success({
             message: t`Draft successfully deleted`,
         });
@@ -122,9 +121,10 @@ function PatientDocumentDetailsReadonly(props: {
     encounter?: Encounter;
     provenance?: WithId<Provenance>;
     hideControls?: boolean;
+    onDelete?: () => void;
 }) {
     const location = useLocation();
-    const { formData, reload, provenance, hideControls } = props;
+    const { formData, reload, provenance, hideControls, onDelete } = props;
 
     const patientId = location.pathname.split('/')[2];
     const qrId = formData.context.questionnaireResponse.id;
@@ -149,6 +149,7 @@ function PatientDocumentDetailsReadonly(props: {
                         questionnaireResponse={formData.context.questionnaireResponse}
                         provenance={provenance}
                         reload={reload}
+                        onDelete={onDelete}
                         enabledControls={
                             hideControls
                                 ? {
@@ -175,6 +176,7 @@ interface PatientDocumentDetailsReadonlyButtonsProps {
     provenance?: WithId<Provenance>;
     printUrl?: string;
     reload?: () => void;
+    onDelete?: () => void;
     enabledControls?: {
         print?: boolean;
         amend?: boolean;
@@ -195,7 +197,14 @@ export function PatientDocumentDetailsReadonlyButtons(props: PatientDocumentDeta
     const location = useLocation();
     const navigate = useNavigate();
 
-    const { questionnaireResponse, provenance, reload, printUrl, enabledControls: initialEnabledControls = {} } = props;
+    const {
+        questionnaireResponse,
+        provenance,
+        reload,
+        onDelete = () => navigate(-1),
+        printUrl,
+        enabledControls: initialEnabledControls = {},
+    } = props;
     const enabledControls = { ...enabledControlsDefault, ...initialEnabledControls };
 
     const qrCompleted = questionnaireResponse.status === 'completed';
@@ -247,7 +256,7 @@ export function PatientDocumentDetailsReadonlyButtons(props: PatientDocumentDeta
                 <>
                     {enabledControls.delete ? (
                         <ConfirmActionButton
-                            action={() => deleteDraft(navigate, qrId)}
+                            action={() => deleteDraft(onDelete, qrId)}
                             qrId={qrId}
                             title={t`Are you sure you want to delete the document?`}
                             okText={t`Yes`}
@@ -261,7 +270,10 @@ export function PatientDocumentDetailsReadonlyButtons(props: PatientDocumentDeta
                     {enabledControls.edit ? (
                         <Button
                             type="primary"
-                            onClick={() => navigate(`${location.pathname}/edit`)}
+                            onClick={() => {
+                                const state: EditLocationState = { openedFromDocument: true };
+                                navigate(`${location.pathname}/edit`, { state });
+                            }}
                             className={s.button}
                         >
                             <Trans>Edit</Trans>
@@ -308,10 +320,45 @@ function PatientDocumentDetailsFormDataContent(props: {
     );
 }
 
-export function PatientDocumentDetails(props: Props) {
-    const { patient, hideControls, launchContextParameters, maxWidth } = props;
-    const { response, manager } = usePatientDocumentDetails(patient.id);
+function PatientDocumentDetailsEdit(props: {
+    questionnaireResponse: WithId<QuestionnaireResponse>;
+    launchContextParameters?: ParametersParameter[];
+    maxWidth?: number | string;
+    onSuccess: () => void;
+}) {
+    const { questionnaireResponse, launchContextParameters, maxWidth, onSuccess } = props;
     const navigate = useNavigate();
+    const location = useLocation();
+
+    const returnToDocument = () => {
+        const state = location.state as EditLocationState | null;
+        if (state?.openedFromDocument) {
+            navigate(-1);
+            return;
+        }
+        // Opened directly, the previous history entry may be outside the app
+        navigate('..', { relative: 'path', replace: true });
+    };
+
+    return (
+        <PatientDocument
+            questionnaireResponse={questionnaireResponse}
+            questionnaireId={questionnaireResponse.questionnaire}
+            onSuccess={() => {
+                returnToDocument();
+                onSuccess();
+            }}
+            onCancel={returnToDocument}
+            autoSave={true}
+            launchContextParameters={launchContextParameters}
+            maxWidth={maxWidth}
+        />
+    );
+}
+
+export function PatientDocumentDetails(props: PatientDocumentDetailsProps) {
+    const { patient, hideControls, launchContextParameters, maxWidth, onEditSuccess, onDelete } = props;
+    const { response, manager } = usePatientDocumentDetails(patient.id);
 
     return (
         <RenderRemoteData
@@ -347,6 +394,7 @@ export function PatientDocumentDetails(props: Props) {
                                                     reload={manager.reload}
                                                     provenance={provenance}
                                                     hideControls={hideControls}
+                                                    onDelete={onDelete}
                                                 />
                                             }
                                         />
@@ -356,13 +404,14 @@ export function PatientDocumentDetails(props: Props) {
                                                 isEnteredInError(questionnaireResponse) ? (
                                                     <Navigate to=".." relative="path" replace />
                                                 ) : (
-                                                    <PatientDocument
+                                                    <PatientDocumentDetailsEdit
                                                         questionnaireResponse={questionnaireResponse}
-                                                        questionnaireId={questionnaireResponse.questionnaire}
-                                                        onSuccess={() => navigate(-2)}
-                                                        autoSave={true}
                                                         launchContextParameters={launchContextParameters}
                                                         maxWidth={maxWidth}
+                                                        onSuccess={() => {
+                                                            manager.reload();
+                                                            onEditSuccess?.();
+                                                        }}
                                                     />
                                                 )
                                             }
