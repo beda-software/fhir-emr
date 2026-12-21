@@ -8,7 +8,7 @@ import { RenderBundleResourceContext } from 'src/components/RenderBundleResource
 import { Tabs } from 'src/components/Tabs';
 
 import { DetailPageProps, PageTabsProps } from './types';
-export type { Tab } from './types';
+export type { Tab, TabContext } from './types';
 
 export function PageTabs<R extends Resource, Extra = unknown>({ tabs }: PageTabsProps<R, Extra>) {
     const location = useLocation();
