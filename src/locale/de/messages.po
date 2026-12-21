@@ -391,7 +391,7 @@ msgstr "Allergien"
 msgid "Allergy & Intolerance"
 msgstr "Allergie & Unverträglichkeit"
 
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:217
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:226
 msgid "Amend"
 msgstr "Berichtigen"
 
@@ -429,11 +429,11 @@ msgstr "Termin erfolgreich erstellt"
 msgid "Appointment successfully rescheduled"
 msgstr "Termin erfolgreich verschoben"
 
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:212
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:221
 msgid "Are you sure you want to amend the document?"
 msgstr "Möchten Sie das Dokument wirklich berichtigen?"
 
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:243
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:252
 msgid "Are you sure you want to delete the document?"
 msgstr "Möchten Sie das Dokument wirklich löschen?"
 
@@ -484,7 +484,7 @@ msgid "Batch Number"
 msgstr "Chargennummer"
 
 #: src/components/BaseQuestionnaireResponseForm/widgets/QuestionDateTime.stories.tsx:37
-#: src/containers/PatientDetails/PatientOverviewDynamic/containers/GeneralIInformationDashboardContainer/hooks.ts:31
+#: src/containers/PatientDetails/PatientOverviewDynamic/containers/GeneralIInformationDashboardContainer/hooks.ts:32
 #: src/containers/PatientList/index.tsx:59
 msgid "Birth date"
 msgstr "Geburtsdatum"
@@ -493,7 +493,7 @@ msgstr "Geburtsdatum"
 msgid "Blood pressure"
 msgstr "Blutdruck"
 
-#: src/containers/PatientDetails/PatientOverviewDynamic/containers/GeneralIInformationDashboardContainer/hooks.ts:41
+#: src/containers/PatientDetails/PatientOverviewDynamic/containers/GeneralIInformationDashboardContainer/hooks.ts:42
 msgid "BMI"
 msgstr "BMI"
 
@@ -550,7 +550,7 @@ msgid "Choose status"
 msgstr "Status wählen"
 
 #: src/components/QuestionnaireResponseFormDraft/index.tsx:75
-#: src/containers/PatientDetails/PatientDocument/index.tsx:106
+#: src/containers/PatientDetails/PatientDocument/index.tsx:108
 msgid "Clear draft from local storage and reset form"
 msgstr "Entwurf aus lokalem Speicher löschen und Formular zurücksetzen"
 
@@ -729,8 +729,8 @@ msgstr ""
 #: src/containers/PatientDetails/PatientResources/utils.tsx:139
 #: src/containers/PatientDetails/PatientResources/utils.tsx:183
 #: src/containers/PatientDetails/PatientResources/utils.tsx:218
-#: src/containers/PatientDetails/PatientResources/utils.tsx:263
-#: src/containers/PatientDetails/PatientResources/utils.tsx:314
+#: src/containers/PatientDetails/PatientResources/utils.tsx:268
+#: src/containers/PatientDetails/PatientResources/utils.tsx:319
 #: src/containers/Prescriptions/index.tsx:131
 msgid "Date"
 msgstr "Datum"
@@ -747,7 +747,7 @@ msgstr "Hinzugefügt am"
 msgid "Date collected"
 msgstr "Entnahmedatum"
 
-#: src/containers/PatientDetails/PatientResources/utils.tsx:398
+#: src/containers/PatientDetails/PatientResources/utils.tsx:403
 msgid "Date created"
 msgstr "Erstellungsdatum"
 
@@ -763,7 +763,7 @@ msgstr "Deaktivieren"
 msgid "Default"
 msgstr "Standard"
 
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:248
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:257
 #: src/containers/QuestionnaireBuilder/QuestionnaireItemSettings/index.tsx:140
 msgid "Delete"
 msgstr "Löschen"
@@ -836,7 +836,7 @@ msgstr "Entwurf"
 msgid "Draft key not provided"
 msgstr "Entwurfsschlüssel nicht angegeben"
 
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:50
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:59
 msgid "Draft successfully deleted"
 msgstr "Entwurf erfolgreich gelöscht"
 
@@ -858,7 +858,7 @@ msgstr "Dauer (Minuten)"
 
 #: src/containers/EncounterDetails/AIScribe/index.tsx:217
 #: src/containers/HealthcareServiceList/index.tsx:65
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:258
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:267
 #: src/containers/PatientDetails/PatientOverviewDynamic/components/EditPatient/index.tsx:23
 #: src/containers/PatientList/index.tsx:97
 #: src/containers/PatientList/index.tsx:135
@@ -880,7 +880,7 @@ msgid "Edit practitioner data"
 msgstr "Behandlerdaten bearbeiten"
 
 #: src/containers/App/DefaultUserWithNoRoles.tsx:26
-#: src/containers/PatientDetails/PatientOverviewDynamic/containers/GeneralIInformationDashboardContainer/hooks.ts:49
+#: src/containers/PatientDetails/PatientOverviewDynamic/containers/GeneralIInformationDashboardContainer/hooks.ts:50
 msgid "Email"
 msgstr "E-Mail"
 
@@ -926,7 +926,7 @@ msgstr "fälschlich eingegeben"
 msgid "Entered in error"
 msgstr "Fälschlich eingegeben"
 
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:56
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:65
 msgid "Error deleting a draft"
 msgstr "Fehler beim Löschen des Entwurfs"
 
@@ -934,7 +934,7 @@ msgstr "Fehler beim Löschen des Entwurfs"
 msgid "Error saving a draft:"
 msgstr "Fehler beim Speichern des Entwurfs:"
 
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:80
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:89
 msgid "Error while amending the document"
 msgstr "Fehler beim Berichtigen des Dokuments"
 
@@ -1076,7 +1076,7 @@ msgstr "Hilfetext"
 msgid "Here will be your questionnaire"
 msgstr "Hier erscheint Ihr Fragebogen"
 
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:233
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:242
 msgid "History"
 msgstr "Verlauf"
 
@@ -1299,8 +1299,8 @@ msgstr "Name"
 msgid "New Appointment"
 msgstr "Neuer Termin"
 
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:214
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:245
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:223
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:254
 #: src/containers/QuestionnaireBuilder/QuestionnaireItemSettings/index.tsx:137
 #: src/utils/questionnaire.ts:54
 msgid "No"
@@ -1356,7 +1356,7 @@ msgstr "Zahl (Standard)"
 msgid "Number of Encounters"
 msgstr "Anzahl Behandlungskontakte"
 
-#: src/containers/PatientDetails/PatientResources/utils.tsx:282
+#: src/containers/PatientDetails/PatientResources/utils.tsx:287
 msgid "Observations"
 msgstr "Beobachtungen"
 
@@ -1503,7 +1503,7 @@ msgid "Period Pain Severity & Score"
 msgstr "Periodenschmerz-Schwere & -Wert"
 
 #: src/containers/App/DefaultUserWithNoRoles.tsx:32
-#: src/containers/PatientDetails/PatientOverviewDynamic/containers/GeneralIInformationDashboardContainer/hooks.ts:45
+#: src/containers/PatientDetails/PatientOverviewDynamic/containers/GeneralIInformationDashboardContainer/hooks.ts:46
 msgid "Phone number"
 msgstr "Telefonnummer"
 
@@ -1524,7 +1524,7 @@ msgstr "Bitte wenden Sie sich an den Administrator, um Ihrem Benutzer eine Rolle
 #: src/containers/InvoiceDetails/index.tsx:41
 #: src/containers/InvoiceList/index.tsx:55
 #: src/containers/PatientDetails/PatientOverviewDynamic/components/StandardCard/prepare.tsx:172
-#: src/containers/PatientDetails/PatientResources/utils.tsx:273
+#: src/containers/PatientDetails/PatientResources/utils.tsx:278
 msgid "Practitioner"
 msgstr "Behandler"
 
@@ -1534,7 +1534,7 @@ msgstr "Behandler"
 msgid "Practitioners"
 msgstr "Behandler"
 
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:204
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:213
 msgid "Prepare for print"
 msgstr "Druckvorbereitung"
 
@@ -1776,7 +1776,7 @@ msgstr "Uhrzeit wählen"
 msgid "Serum creatinin"
 msgstr "Serumkreatinin"
 
-#: src/containers/PatientDetails/PatientResources/utils.tsx:372
+#: src/containers/PatientDetails/PatientResources/utils.tsx:377
 msgid "Service Requests"
 msgstr "Leistungsanfragen"
 
@@ -1792,7 +1792,7 @@ msgstr "Passwort festlegen"
 msgid "Severe"
 msgstr "Schwer"
 
-#: src/containers/PatientDetails/PatientOverviewDynamic/containers/GeneralIInformationDashboardContainer/hooks.ts:37
+#: src/containers/PatientDetails/PatientOverviewDynamic/containers/GeneralIInformationDashboardContainer/hooks.ts:38
 msgid "Sex"
 msgstr "Geschlecht"
 
@@ -1876,7 +1876,7 @@ msgstr "Videoanruf starten"
 #: src/containers/InvoiceList/index.tsx:85
 #: src/containers/PatientDetails/PatientOverviewDynamic/components/StandardCard/prepare.tsx:385
 #: src/containers/PatientDetails/PatientResources/utils.tsx:167
-#: src/containers/PatientDetails/PatientResources/utils.tsx:409
+#: src/containers/PatientDetails/PatientResources/utils.tsx:414
 #: src/containers/Prescriptions/index.tsx:47
 #: src/containers/Prescriptions/index.tsx:125
 #: src/containers/QuestionnaireBuilder/QuestionnaireSaveForm/index.tsx:85
@@ -1968,11 +1968,11 @@ msgstr "Vielen Dank für das Ausfüllen des Fragebogens. Sie können diese Seite
 msgid "Thank you!"
 msgstr "Vielen Dank!"
 
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:102
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:111
 msgid "The document does not exist"
 msgstr "Das Dokument existiert nicht"
 
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:74
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:83
 msgid "The document successfully amended"
 msgstr "Das Dokument wurde erfolgreich berichtigt"
 
@@ -2028,8 +2028,8 @@ msgstr "Uhrzeit ohne Sekunden"
 #: src/containers/PatientDetails/PatientOverviewDynamic/components/PatientNoteListCard/NoteList/index.tsx:33
 #: src/containers/PatientDetails/PatientOverviewDynamic/components/StandardCard/prepare.tsx:255
 #: src/containers/PatientDetails/PatientResources/utils.tsx:207
-#: src/containers/PatientDetails/PatientResources/utils.tsx:298
-#: src/containers/PatientDetails/PatientResources/utils.tsx:386
+#: src/containers/PatientDetails/PatientResources/utils.tsx:303
+#: src/containers/PatientDetails/PatientResources/utils.tsx:391
 #: src/containers/QuestionnaireBuilder/QuestionnaireSaveForm/index.tsx:54
 msgid "Title"
 msgstr "Titel"
@@ -2046,7 +2046,7 @@ msgstr "Heute"
 msgid "Total"
 msgstr "Gesamt"
 
-#: src/components/DashboardCard/creatinine.tsx:100
+#: src/components/DashboardCard/creatinine.tsx:101
 msgid "Total {0}"
 msgstr "Gesamt {0}"
 
@@ -2066,7 +2066,11 @@ msgstr "Dienstag"
 msgid "Type"
 msgstr "Typ"
 
-#: src/components/RenderBundleResourceContext/index.tsx:45
+#: src/components/RenderBundleResourceContext/hooks.ts:56
+msgid "Unable to refresh {resourceType}"
+msgstr ""
+
+#: src/components/RenderBundleResourceContext/index.tsx:52
 msgid "Unable to resolve Bundle context for {resourceType}"
 msgstr "Bundle-Kontext für {resourceType} konnte nicht aufgelöst werden"
 
@@ -2120,7 +2124,7 @@ msgid "Username"
 msgstr "Benutzername"
 
 #: src/containers/PatientDetails/PatientOrders/index.tsx:64
-#: src/containers/PatientDetails/PatientResources/utils.tsx:325
+#: src/containers/PatientDetails/PatientResources/utils.tsx:330
 msgid "Value"
 msgstr "Wert"
 
@@ -2166,8 +2170,8 @@ msgstr "Willkommen bei"
 msgid "y.o."
 msgstr "J."
 
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:213
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:244
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:222
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:253
 #: src/containers/QuestionnaireBuilder/QuestionnaireItemSettings/index.tsx:136
 #: src/utils/questionnaire.ts:54
 msgid "Yes"

@@ -1,20 +1,16 @@
 import { t } from '@lingui/macro';
 import { Typography } from 'antd';
 import { Bundle, ParametersParameter, Resource } from 'fhir/r4b';
-import { useMemo } from 'react';
 
 import { ClinicalContext } from '@beda.software/fhir-questionnaire';
-import { RenderRemoteData, WithId } from '@beda.software/fhir-react';
+import { RenderRemoteData, SearchParams, WithId } from '@beda.software/fhir-react';
 
-import { DetailPageProps } from 'src/uberComponents/ResourceDetailPage/types';
+import { DetailPageProps, TabContext } from 'src/uberComponents/ResourceDetailPage/types';
 import { RecordType } from 'src/uberComponents/ResourceListPage/types';
-import { getRecordClinicalContextDefault } from 'src/uberComponents/ResourceListPage/utils';
 
-import { useRenderBundleResourceContext } from './hooks';
+import { useBundleResourceLoader, useRenderBundleResourceContext, useStableClinicalContext } from './hooks';
 
-export type BundleRecordContext<R extends Resource> = RecordType<WithId<R>> & {
-    reload: () => void;
-};
+export type BundleRecordContext<R extends Resource> = TabContext<WithId<R>>;
 
 export interface RenderBundleResourceContextProps<R extends Resource>
     extends Pick<
@@ -24,10 +20,21 @@ export interface RenderBundleResourceContextProps<R extends Resource>
     children: (context: BundleRecordContext<R>) => JSX.Element;
 }
 
+export interface BundleResourceLoaderProps<R extends Resource>
+    extends Omit<RenderBundleResourceContextProps<R>, 'getSearchParams'> {
+    searchParams: SearchParams;
+}
+
 export function RenderBundleResourceContext<R extends Resource>(props: RenderBundleResourceContextProps<R>) {
+    const { loaderProps, loaderKey } = useRenderBundleResourceContext<R>(props);
+
+    return <BundleResourceLoader<R> key={loaderKey} {...loaderProps} />;
+}
+
+function BundleResourceLoader<R extends Resource>(props: BundleResourceLoaderProps<R>) {
     const { resourceType, extractPrimaryResource, getClinicalContext, children } = props;
 
-    const { response, manager, extractPrimaryResourceDefault } = useRenderBundleResourceContext<R>(props);
+    const { response, reload, extractPrimaryResourceDefault } = useBundleResourceLoader<R>(props);
 
     return (
         <RenderRemoteData remoteData={response}>
@@ -49,7 +56,7 @@ export function RenderBundleResourceContext<R extends Resource>(props: RenderBun
                 const context: BundleRecordContext<R> = {
                     resource,
                     bundle: bundle as Bundle,
-                    reload: () => manager.reload(),
+                    reload,
                 };
 
                 return (
@@ -71,10 +78,7 @@ function RenderBundleResourceContextContent<R extends Resource>({
     getClinicalContext?: (context: RecordType<R>) => ParametersParameter[];
     children: (context: BundleRecordContext<R>) => JSX.Element;
 }) {
-    const clinicalContextParams = useMemo(
-        () => (getClinicalContext ? getClinicalContext(context) : getRecordClinicalContextDefault(context)),
-        [context, getClinicalContext],
-    );
+    const clinicalContextParams = useStableClinicalContext(context, getClinicalContext);
 
     return <ClinicalContext context={clinicalContextParams}>{children(context)}</ClinicalContext>;
 }

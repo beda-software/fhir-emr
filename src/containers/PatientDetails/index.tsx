@@ -1,4 +1,4 @@
-import { CarePlan, Encounter, Patient } from 'fhir/r4b';
+import { CarePlan, Encounter, ParametersParameter, Patient } from 'fhir/r4b';
 import { Outlet, Route, Routes, useNavigate } from 'react-router-dom';
 import styled from 'styled-components';
 
@@ -198,14 +198,14 @@ function PatientDetailsContent({
     );
 }
 
+const defaultPatientClinicalContext: ParametersParameter[] = [
+    { name: 'Encounter', resource: { resourceType: 'Encounter' } as Encounter },
+    ...provenanceContext([]),
+];
+
 export const PatientDetails = (props: PatientDetailsProps) => {
     return (
-        <ClinicalContext
-            context={[
-                { name: 'Encounter', resource: { resourceType: 'Encounter' } as Encounter },
-                ...provenanceContext([]),
-            ]}
-        >
+        <ClinicalContext context={defaultPatientClinicalContext}>
             <RenderBundleResourceContext<Patient>
                 resourceType="Patient"
                 getSearchParams={({ id }) => ({ _id: id!, _revinclude: 'CarePlan:subject' })}
