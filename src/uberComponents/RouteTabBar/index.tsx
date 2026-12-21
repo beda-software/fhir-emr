@@ -1,69 +1,73 @@
 import { Badge } from 'antd';
 import { Resource } from 'fhir/r4b';
-import _ from 'lodash';
 import React from 'react';
-import { Link, Route, Routes, useNavigate, useParams } from 'react-router-dom';
+import { Link, Route, Routes } from 'react-router-dom';
+
+import { WithId } from '@beda.software/fhir-react';
 
 import { Tabs } from 'src/components/Tabs';
 
-import { useRouteTabBar } from './hooks';
+import { RouteTabsContext, TabPathContext } from './context';
+import { useRouteTabBar, useRouteTabs, useRouteTabsContext, useTabContentKey } from './hooks';
 import { S } from './styles';
-import { RouteTabBarProps, RouteTabContentProps } from './types';
+import { RouteTab, RouteTabContentProps, RouteTabsProps } from './types';
 export { useCloseTab } from './hooks';
-export type { RouteTab, RouteTabBarProps, RouteTabContentProps } from './types';
+export type { RouteTab, RouteTabContentProps, RouteTabParams, RouteTabsProps } from './types';
 
 /**
- * A page's tab bar backed by routes, like `PageTabs`, plus closable tabs.
- * Render it under a route ending in `/*`, with `RouteTabContent` for the content.
+ * Route-backed tabs like `PageTabs`, plus closable tabs. Render it under a route ending in `/*`,
+ * with `RouteTabBar` and `RouteTabContent` anywhere inside.
  */
-export function RouteTabBar<R extends Resource, Extra = unknown>({ tabs }: RouteTabBarProps<R, Extra>) {
-    const navigate = useNavigate();
-    const { visibleTabs, activePath, closeTab } = useRouteTabBar<R, Extra>(tabs);
+export function RouteTabs<R extends Resource>({ tabs, children }: RouteTabsProps<R>) {
+    const value = useRouteTabs(tabs);
+
+    return <RouteTabsContext.Provider value={value}>{children}</RouteTabsContext.Provider>;
+}
+
+export function RouteTabBar() {
+    const { type, visibleTabs, activePath, getHref, onTabClick, onEdit } = useRouteTabBar();
 
     return (
         <Tabs
-            type={tabs.some(({ closable }) => closable) ? 'editable-card' : 'card'}
+            type={type}
             hideAdd
             boxShadow={false}
             activeKey={activePath}
-            items={visibleTabs.map(({ tab, path, params }) => ({
-                key: path,
+            items={visibleTabs.map(({ tab, resolvedPath, params }) => ({
+                key: resolvedPath,
                 closable: Boolean(tab.closable),
                 label: (
                     <S.TabLabel>
                         {/* The link navigates itself, `onTabClick` would add a second history entry */}
-                        <Link to={path} onClick={(event) => event.stopPropagation()}>
+                        <Link to={getHref(resolvedPath)} onClick={(event) => event.stopPropagation()}>
                             {tab.getLabel?.(params) ?? tab.label}
                         </Link>
                         <Badge count={tab.count} size="small" />
                     </S.TabLabel>
                 ),
             }))}
-            onTabClick={(path) => navigate(path)}
-            onEdit={(path, action) => {
-                if (action === 'remove' && typeof path === 'string') {
-                    closeTab(path);
-                }
-            }}
+            onTabClick={onTabClick}
+            onEdit={onEdit}
         />
     );
 }
 
-/* Remounts the content when the route params change, so tabs of one route do not share state */
 function TabContent({ children }: { children: JSX.Element }) {
-    const params = _.omit(useParams(), '*');
+    const { activePath } = useRouteTabsContext();
 
-    return <React.Fragment key={JSON.stringify(params)}>{children}</React.Fragment>;
+    return (
+        <TabPathContext.Provider key={useTabContentKey()} value={activePath}>
+            {children}
+        </TabPathContext.Provider>
+    );
 }
 
-/** Renders the content of the active tab of a `RouteTabBar` */
-export function RouteTabContent<R extends Resource, Extra = unknown>({
-    tabs,
-    context,
-}: RouteTabContentProps<R, Extra>) {
+export function RouteTabContent<R extends Resource>({ context }: RouteTabContentProps<R>) {
+    const { tabs } = useRouteTabsContext();
+
     return (
         <Routes>
-            {tabs.map(({ path, component }) => (
+            {(tabs as Array<RouteTab<WithId<R>>>).map(({ path, component }) => (
                 <React.Fragment key={path}>
                     <Route path={'/' + path} element={<TabContent key={path}>{component(context)}</TabContent>} />
                     <Route

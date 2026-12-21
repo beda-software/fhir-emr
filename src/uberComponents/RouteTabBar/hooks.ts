@@ -1,76 +1,84 @@
-import { Resource } from 'fhir/r4b';
-import { useCallback, useEffect, useState } from 'react';
+import _ from 'lodash';
+import { useContext, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 
-import { WithId } from '@beda.software/fhir-react';
+import { AnyRouteTab, RouteTabsContext, RouteTabsContextValue, TabPathContext } from './context';
+import { getBasePath, joinPath, matchTab, TabMatch } from './utils';
 
-import { RouteTab } from './types';
-import { matchTab, TabMatch } from './utils';
-
-interface CloseTabState {
-    closedTabPath?: string;
-}
-
-/**
- * Lets the content of a tab close it, for example after its resource is deleted. Opens the first tab.
- * `path` is the tab's path with the params filled in.
- */
-export function useCloseTab() {
-    const navigate = useNavigate();
-
-    return useCallback(
-        (path: string) => {
-            const state: CloseTabState = { closedTabPath: path };
-            navigate('..', { replace: true, state });
-        },
-        [navigate],
-    );
-}
-
-export function useRouteTabBar<R extends Resource, Extra = unknown>(tabs: Array<RouteTab<WithId<R>, Extra>>) {
-    type PageTab = RouteTab<WithId<R>, Extra>;
-
+export function useRouteTabs(tabs: AnyRouteTab[]): RouteTabsContextValue {
     const { '*': relativePath = '' } = useParams();
+    const { pathname } = useLocation();
     const navigate = useNavigate();
-    const location = useLocation();
-    const closedTabPath = (location.state as CloseTabState | null)?.closedTabPath;
+    const basePath = getBasePath(pathname, relativePath);
+    const getHref = (path: string) => joinPath(basePath, path);
 
-    const activeTab = matchTab<PageTab>(tabs, relativePath);
-    const activePath = activeTab?.path ?? '';
-    const closableActivePath = activeTab?.tab.closable ? activePath : undefined;
+    const activeTab = matchTab(tabs, relativePath);
+    const activePath = activeTab?.resolvedPath ?? '';
 
-    const [visitedPaths, setVisitedPaths] = useState<string[]>([]);
-    const openedPaths =
-        closableActivePath && !visitedPaths.includes(closableActivePath)
-            ? [...visitedPaths, closableActivePath]
-            : visitedPaths;
-
-    useEffect(() => {
-        if (closableActivePath) {
-            setVisitedPaths((paths) => (paths.includes(closableActivePath) ? paths : [...paths, closableActivePath]));
-        }
-    }, [closableActivePath]);
-
-    useEffect(() => {
-        if (closedTabPath) {
-            setVisitedPaths((paths) => paths.filter((path) => path !== closedTabPath));
-        }
-    }, [closedTabPath, location.key]);
+    const [openedPaths, setOpenedPaths] = useState<string[]>([]);
+    if (activeTab?.tab.closable && !openedPaths.includes(activePath)) {
+        setOpenedPaths([...openedPaths, activePath]);
+    }
 
     const permanentTabs = tabs
         .filter(({ closable }) => !closable)
-        .map((tab): TabMatch<PageTab> => ({ tab, path: tab.path ?? '', params: {} }));
-    const openedTabs = openedPaths.flatMap((path) => matchTab<PageTab>(tabs, path) ?? []);
+        .map((tab): TabMatch<AnyRouteTab> => ({ tab, resolvedPath: tab.path ?? '', params: {} }));
+    const openedTabs = openedPaths.flatMap((path) => matchTab(tabs, path) ?? []);
     const visibleTabs = [...permanentTabs, ...openedTabs];
 
     const closeTab = (path: string) => {
-        setVisitedPaths(openedPaths.filter((openedPath) => openedPath !== path));
+        setOpenedPaths((paths) => paths.filter((openedPath) => openedPath !== path));
 
         if (path === activePath) {
-            const index = visibleTabs.findIndex((visibleTab) => visibleTab.path === path);
-            navigate(visibleTabs[index - 1]?.path ?? '');
+            const index = visibleTabs.findIndex(({ resolvedPath }) => resolvedPath === path);
+            navigate(getHref(visibleTabs[index - 1]?.resolvedPath ?? ''), { replace: true });
         }
     };
 
-    return { visibleTabs, activePath, closeTab };
+    return { tabs, visibleTabs, activePath, getHref, closeTab };
+}
+
+export function useRouteTabsContext() {
+    const value = useContext(RouteTabsContext);
+
+    if (!value) {
+        throw new Error('RouteTabBar and RouteTabContent must be rendered inside RouteTabs');
+    }
+
+    return value;
+}
+
+export function useRouteTabBar() {
+    const { tabs, visibleTabs, activePath, getHref, closeTab } = useRouteTabsContext();
+    const navigate = useNavigate();
+
+    return {
+        type: tabs.some(({ closable }) => closable) ? ('editable-card' as const) : ('card' as const),
+        visibleTabs,
+        activePath,
+        getHref,
+        onTabClick: (path: string) => navigate(getHref(path)),
+        onEdit: (path: unknown, action: 'add' | 'remove') => {
+            if (action === 'remove' && typeof path === 'string') {
+                closeTab(path);
+            }
+        },
+    };
+}
+
+/* Keyed by the route params, so tabs of one route do not share state */
+export function useTabContentKey() {
+    return JSON.stringify(_.omit(useParams(), '*'));
+}
+
+/** Lets the content of a tab close it, for example after its resource is deleted */
+export function useCloseTab() {
+    const { closeTab } = useRouteTabsContext();
+    const path = useContext(TabPathContext);
+
+    if (path === undefined) {
+        throw new Error('useCloseTab must be called inside RouteTabContent');
+    }
+
+    return () => closeTab(path);
 }

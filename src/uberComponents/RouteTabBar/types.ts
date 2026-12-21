@@ -5,13 +5,15 @@ import { WithId } from '@beda.software/fhir-react';
 
 import { Tab, TabContext } from '../ResourceDetailPage/types';
 
-export type RouteTab<R extends Resource, Extra = unknown> = Tab<
+export type RouteTabParams = Readonly<Record<string, string | undefined>>;
+
+export type RouteTab<R extends Resource> = Tab<
     R,
     {
         /* Label built from the route params in `path`, such as `encounters/:encounterId` */
-        getLabel?: (params: Readonly<Record<string, string | undefined>>) => ReactNode;
+        getLabel?: (params: RouteTabParams) => ReactNode;
 
-        /* Badge after the label, hidden when empty or 0 */
+        /* Shown as a badge, hidden at 0 */
         count?: number;
 
         /**
@@ -19,14 +21,14 @@ export type RouteTab<R extends Resource, Extra = unknown> = Tab<
          * With params in `path`, every visited route gets its own tab.
          */
         closable?: boolean;
-    } & Extra
+    }
 >;
 
-export interface RouteTabBarProps<R extends Resource, Extra = unknown> {
-    tabs: Array<RouteTab<WithId<R>, Extra>>;
+export interface RouteTabsProps<R extends Resource> {
+    tabs: Array<RouteTab<WithId<R>>>;
+    children: ReactNode;
 }
 
-export interface RouteTabContentProps<R extends Resource, Extra = unknown> {
-    tabs: Array<RouteTab<WithId<R>, Extra>>;
+export interface RouteTabContentProps<R extends Resource> {
     context: TabContext<WithId<R>>;
 }

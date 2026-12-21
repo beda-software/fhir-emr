@@ -4,7 +4,7 @@ import { Link, MemoryRouter, Route, Routes, useLocation } from 'react-router-dom
 
 import { withColorSchemeDecorator } from 'src/storybook/decorators';
 
-import { RouteTab, RouteTabBar } from './index';
+import { RouteTab, RouteTabBar, RouteTabs } from './index';
 
 const tabs: Array<RouteTab<Patient>> = [
     { label: 'Overview', path: '', component: () => <></> },
@@ -23,15 +23,15 @@ function Page() {
     const { pathname } = useLocation();
 
     return (
-        <>
-            <RouteTabBar tabs={tabs} />
+        <RouteTabs tabs={tabs}>
+            <RouteTabBar />
             <p data-testid="pathname">{pathname}</p>
             <p>
                 <Link to="allergies">Open allergies</Link> | <Link to="encounters/1">Open encounter 1</Link> |{' '}
                 <Link to="encounters/2">Open encounter 2</Link> |{' '}
                 <Link to="encounters/2/documents/5">Open a document in encounter 2</Link>
             </p>
-        </>
+        </RouteTabs>
     );
 }
 
