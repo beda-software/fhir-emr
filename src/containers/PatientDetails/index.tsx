@@ -21,6 +21,7 @@ import { HMBDiagnosticDashboard } from './HMBDiagnostic';
 import { PatientApps } from './PatientApps';
 import { PatientDetailsTabs } from './PatientDetailsTabs';
 import { PatientDocument } from './PatientDocument';
+import { provenanceContext } from './PatientDocument/provenanceContext';
 import { PatientDocumentDetails } from './PatientDocumentDetails';
 import { PatientDocuments } from './PatientDocuments';
 import { PatientOverview } from './PatientOverviewDynamic';
@@ -199,7 +200,12 @@ function PatientDetailsContent({
 
 export const PatientDetails = (props: PatientDetailsProps) => {
     return (
-        <ClinicalContext context={[{ name: 'Encounter', resource: { resourceType: 'Encounter' } as Encounter }]}>
+        <ClinicalContext
+            context={[
+                { name: 'Encounter', resource: { resourceType: 'Encounter' } as Encounter },
+                ...provenanceContext([]),
+            ]}
+        >
             <RenderBundleResourceContext<Patient>
                 resourceType="Patient"
                 getSearchParams={({ id }) => ({ _id: id!, _revinclude: 'CarePlan:subject' })}

@@ -125,7 +125,9 @@ export function usePatientDocument(props: Props): {
     const { parameters: clinicalParams } = useClinicalContext();
 
     const [response, manager] = useService<PatientDocumentData>(async () => {
-        const provenances = getParameters(clinicalParams, 'Provenance')?.map((p) => p.resource as WithId<Provenance>);
+        const provenances = getParameters(clinicalParams, 'Provenance')
+            ?.map((p) => p.resource as WithId<Provenance>)
+            .filter((provenance) => provenance.id);
         const lastProvenance = provenances.sort((a, b) => b.recorded.localeCompare(a.recorded))[0];
 
         const formInitialParams = prepareFormInitialParams({
