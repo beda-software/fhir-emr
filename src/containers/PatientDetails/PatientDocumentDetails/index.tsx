@@ -31,17 +31,19 @@ import { PatientDocumentDetailsReadonlyContext, PatientDocumentDetailsWrapperCon
 import { ExternalDocumentView } from './ExternalDocumentView';
 import s from './PatientDocumentDetails.module.scss';
 
-interface Props {
+export interface PatientDocumentDetailsProps {
     patient: WithId<Patient>;
     hideControls?: boolean;
     launchContextParameters?: ParametersParameter[];
     maxWidth?: number | string;
-
-    /* Called after an edit is saved, the document is shown again */
     onEditSuccess?: () => void;
 
-    /* Navigation after the document is deleted, by default it goes back in the browser history */
+    /* Replaces the default going back in history after a draft is deleted */
     onDelete?: () => void;
+}
+
+interface EditLocationState {
+    openedFromDocument?: boolean;
 }
 
 const deleteDraft = async (onDelete: () => void, qrId?: string) => {
@@ -268,7 +270,10 @@ export function PatientDocumentDetailsReadonlyButtons(props: PatientDocumentDeta
                     {enabledControls.edit ? (
                         <Button
                             type="primary"
-                            onClick={() => navigate(`${location.pathname}/edit`)}
+                            onClick={() => {
+                                const state: EditLocationState = { openedFromDocument: true };
+                                navigate(`${location.pathname}/edit`, { state });
+                            }}
                             className={s.button}
                         >
                             <Trans>Edit</Trans>
@@ -315,12 +320,45 @@ function PatientDocumentDetailsFormDataContent(props: {
     );
 }
 
-export function PatientDocumentDetails(props: Props) {
+function PatientDocumentDetailsEdit(props: {
+    questionnaireResponse: WithId<QuestionnaireResponse>;
+    launchContextParameters?: ParametersParameter[];
+    maxWidth?: number | string;
+    onSuccess: () => void;
+}) {
+    const { questionnaireResponse, launchContextParameters, maxWidth, onSuccess } = props;
+    const navigate = useNavigate();
+    const location = useLocation();
+
+    const returnToDocument = () => {
+        const state = location.state as EditLocationState | null;
+        if (state?.openedFromDocument) {
+            navigate(-1);
+            return;
+        }
+        // Opened directly, the previous history entry may be outside the app
+        navigate('..', { relative: 'path', replace: true });
+    };
+
+    return (
+        <PatientDocument
+            questionnaireResponse={questionnaireResponse}
+            questionnaireId={questionnaireResponse.questionnaire}
+            onSuccess={() => {
+                returnToDocument();
+                onSuccess();
+            }}
+            onCancel={returnToDocument}
+            autoSave={true}
+            launchContextParameters={launchContextParameters}
+            maxWidth={maxWidth}
+        />
+    );
+}
+
+export function PatientDocumentDetails(props: PatientDocumentDetailsProps) {
     const { patient, hideControls, launchContextParameters, maxWidth, onEditSuccess, onDelete } = props;
     const { response, manager } = usePatientDocumentDetails(patient.id);
-    const navigate = useNavigate();
-
-    const returnToDocument = () => navigate('.', { replace: true });
 
     return (
         <RenderRemoteData
@@ -366,18 +404,14 @@ export function PatientDocumentDetails(props: Props) {
                                                 isEnteredInError(questionnaireResponse) ? (
                                                     <Navigate to=".." relative="path" replace />
                                                 ) : (
-                                                    <PatientDocument
+                                                    <PatientDocumentDetailsEdit
                                                         questionnaireResponse={questionnaireResponse}
-                                                        questionnaireId={questionnaireResponse.questionnaire}
+                                                        launchContextParameters={launchContextParameters}
+                                                        maxWidth={maxWidth}
                                                         onSuccess={() => {
                                                             manager.reload();
                                                             onEditSuccess?.();
-                                                            returnToDocument();
                                                         }}
-                                                        onCancel={returnToDocument}
-                                                        autoSave={true}
-                                                        launchContextParameters={launchContextParameters}
-                                                        maxWidth={maxWidth}
                                                     />
                                                 )
                                             }
