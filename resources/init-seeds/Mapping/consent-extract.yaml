@@ -40,6 +40,10 @@ body:
           - coding:
               - code: INFAO
                 system: http://terminology.hl7.org/CodeSystem/v3-ActCode
+        policyRule:
+          coding:
+            - code: "{{ iif(%provision.code = 'permit', 'OPTIN', 'OPTOUT') }}"
+              system: http://terminology.hl7.org/CodeSystem/v3-ActCode
         provision:
           data:
             - meaning: instance
