@@ -5,10 +5,15 @@ import { SearchParams, WithId } from '@beda.software/fhir-react';
 
 import { RecordType } from '../ResourceListPage/types';
 
+export type TabContext<R extends Resource> = RecordType<R> & {
+    /* Refetches the page's data; the tab stays mounted */
+    reload: () => void;
+};
+
 export type Tab<R extends Resource, Extra = unknown> = {
     label: string;
     path?: string;
-    component: (context: RecordType<R>) => JSX.Element;
+    component: (context: TabContext<R>) => JSX.Element;
 } & Extra;
 
 export interface DetailPageProps<R extends Resource> {
