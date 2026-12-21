@@ -341,7 +341,7 @@ msgstr "Alergias"
 msgid "Allergy & Intolerance"
 msgstr ""
 
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:226
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:235
 msgid "Amend"
 msgstr "Modificar"
 
@@ -379,11 +379,11 @@ msgstr "Agendamiento creado exitosamente"
 msgid "Appointment successfully rescheduled"
 msgstr "Cita reprogramada con éxito"
 
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:221
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:230
 msgid "Are you sure you want to amend the document?"
 msgstr "¿Estás seguro de que quieres modificar el documento?"
 
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:252
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:261
 msgid "Are you sure you want to delete the document?"
 msgstr "¿Estás seguro de que quieres eliminar el documento?"
 
@@ -563,6 +563,10 @@ msgstr "Columna (predeterminado)"
 #: src/controls/GroupTable/index.tsx:65
 #~ msgid "Collapse all"
 #~ msgstr ""
+
+#: src/components/Charting/ChartingContainer/index.tsx:46
+msgid "Collapse charting panel"
+msgstr ""
 
 #: src/containers/DocumentsList/ChooseDocumentToCreateModal/categories.ts:16
 msgid "Common"
@@ -750,7 +754,7 @@ msgstr "Desactivar"
 msgid "Default"
 msgstr "Predeterminado"
 
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:257
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:266
 #: src/containers/QuestionnaireBuilder/QuestionnaireItemSettings/index.tsx:140
 msgid "Delete"
 msgstr "Eliminar"
@@ -835,7 +839,7 @@ msgstr "Borrador"
 msgid "Draft key not provided"
 msgstr "No se proporcionó la clave de borrador"
 
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:59
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:58
 msgid "Draft successfully deleted"
 msgstr "Borrador eliminado exitosamente"
 
@@ -865,7 +869,7 @@ msgstr "Duración (minutos)"
 
 #: src/containers/EncounterDetails/AIScribe/index.tsx:217
 #: src/containers/HealthcareServiceList/index.tsx:65
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:267
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:279
 #: src/containers/PatientDetails/PatientOverviewDynamic/components/EditPatient/index.tsx:23
 #: src/containers/PatientList/index.tsx:97
 #: src/containers/PatientList/index.tsx:135
@@ -949,7 +953,7 @@ msgstr "ingresado erróneamente"
 msgid "Entered in error"
 msgstr "Ingresado erróneamente"
 
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:65
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:64
 msgid "Error deleting a draft"
 msgstr "Error al eliminar un borrador"
 
@@ -957,7 +961,7 @@ msgstr "Error al eliminar un borrador"
 msgid "Error saving a draft:"
 msgstr "Error al guardar el borrador:"
 
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:89
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:88
 msgid "Error while amending the document"
 msgstr "Error mientras se modifica el documento"
 
@@ -969,6 +973,10 @@ msgstr "Error mientras se modifica el documento"
 #: src/controls/GroupTable/index.tsx:65
 #~ msgid "Expand all"
 #~ msgstr ""
+
+#: src/components/Charting/ChartingContainer/index.tsx:46
+msgid "Expand charting panel"
+msgstr ""
 
 #: src/containers/MedicationManagement/index.tsx:124
 #~ msgid "Expiration"
@@ -1138,7 +1146,7 @@ msgstr "Texto de ayuda"
 msgid "Here will be your questionnaire"
 msgstr "Aquí estará su cuestionario"
 
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:242
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:251
 msgid "History"
 msgstr "Historial"
 
@@ -1402,8 +1410,8 @@ msgstr "Nombre"
 msgid "New Appointment"
 msgstr "Nuevo agendamiento"
 
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:223
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:254
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:232
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:263
 #: src/containers/QuestionnaireBuilder/QuestionnaireItemSettings/index.tsx:137
 #: src/utils/questionnaire.ts:54
 msgid "No"
@@ -1654,7 +1662,7 @@ msgstr "Profesional"
 msgid "Practitioners"
 msgstr "Profesionales"
 
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:213
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:222
 msgid "Prepare for print"
 msgstr "Preparar para imprimir"
 
@@ -2124,11 +2132,11 @@ msgstr "Gracias por completar el cuestionario. Ahora puedes cerrar esta página.
 msgid "Thank you!"
 msgstr "¡Gracias!"
 
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:111
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:110
 msgid "The document does not exist"
 msgstr "El documento no existe"
 
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:83
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:82
 msgid "The document successfully amended"
 msgstr "El documento fue modificado exitosamente"
 
@@ -2336,8 +2344,8 @@ msgstr "Bienvenido a"
 msgid "y.o."
 msgstr "años"
 
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:222
-#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:253
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:231
+#: src/containers/PatientDetails/PatientDocumentDetails/index.tsx:262
 #: src/containers/QuestionnaireBuilder/QuestionnaireItemSettings/index.tsx:136
 #: src/utils/questionnaire.ts:54
 msgid "Yes"

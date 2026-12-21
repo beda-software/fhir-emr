@@ -1,4 +1,5 @@
 import { LeftOutlined, RightOutlined } from '@ant-design/icons';
+import { t } from '@lingui/macro';
 import { Layout } from 'antd';
 
 import { PageContainerProps } from 'src/components';
@@ -33,14 +34,16 @@ export function PageChartingContainer(props: PageChartingContainerProps) {
                 <S.ChartingPanel>
                     <S.Sider width={chartingPanelActive ? '240' : '8'}>
                         <S.ChartingPanelContent $chartingPanelActive={chartingPanelActive}>
-                            {chartingHeader ? chartingHeader : null}
+                            {chartingHeader}
                             {chartingContent}
                         </S.ChartingPanelContent>
                     </S.Sider>
 
                     <S.ChartingPanelTogglerWrapper $chartingPanelActive={chartingPanelActive}>
                         <S.ChartingPanelToggler
-                            $chartingPanelActive={chartingPanelActive}
+                            type="button"
+                            aria-expanded={chartingPanelActive}
+                            aria-label={chartingPanelActive ? t`Collapse charting panel` : t`Expand charting panel`}
                             onClick={toggleChartingPanel}
                         >
                             {chartingPanelActive ? <LeftOutlined /> : <RightOutlined />}

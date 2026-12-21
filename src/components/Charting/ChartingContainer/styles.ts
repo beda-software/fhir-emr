@@ -25,7 +25,7 @@ export const S = {
         position: absolute;
         right: 0;
     `,
-    ChartingPanelToggler: styled.div<{ $chartingPanelActive: boolean }>`
+    ChartingPanelToggler: styled.button`
         position: fixed;
         top: 50%;
         margin-left: -1px;
@@ -43,5 +43,8 @@ export const S = {
         border-top: 1px solid ${({ theme }) => theme.neutral.dividers};
         border-right: 1px solid ${({ theme }) => theme.neutral.dividers};
         border-bottom: 1px solid ${({ theme }) => theme.neutral.dividers};
+        border-left: none;
+        padding: 0;
+        font: inherit;
     `,
 };
