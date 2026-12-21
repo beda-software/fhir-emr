@@ -1,4 +1,4 @@
-import { Bundle, ParametersParameter, Provenance, QuestionnaireResponse } from 'fhir/r4b';
+import { Provenance, QuestionnaireResponse } from 'fhir/r4b';
 import { ReactNode } from 'react';
 
 import { ClinicalContext } from '@beda.software/fhir-questionnaire';
@@ -7,6 +7,8 @@ import { isSuccess, success } from '@beda.software/remote-data';
 
 import { Spinner } from 'src/components/Spinner';
 import { getProvenanceByEntity } from 'src/services/provenance';
+
+import { provenanceContext } from './provenanceContext';
 
 export function ProvenanceClinicalContext({
     questionnaireResponse,
@@ -20,7 +22,7 @@ export function ProvenanceClinicalContext({
 
     const [response] = useService(async () => {
         if (!qrId) {
-            return success({ context: [] as ParametersParameter[] });
+            return success({ context: provenanceContext([]) });
         }
 
         const uri = `${resourceType}/${qrId}`;
@@ -29,27 +31,8 @@ export function ProvenanceClinicalContext({
             return provenanceResponse;
         }
 
-        const provenances = provenanceResponse.data;
-        const latestSortedProvenances = [...provenances].sort((a, b) => b.recorded.localeCompare(a.recorded));
-        const latestProvenance = latestSortedProvenances[0];
-
-        const provenanceBundle: Bundle<WithId<Provenance>> = {
-            resourceType: 'Bundle',
-            type: 'collection',
-            entry: provenances.map((provenance) => ({ resource: provenance })),
-        };
-
-        const context: ParametersParameter[] = [
-            ...(latestProvenance ? [{ name: 'Provenance', resource: latestProvenance }] : []),
-            ...(provenances.length ? [{ name: 'ProvenanceBundle', resource: provenanceBundle }] : []),
-        ];
-
-        return success({ context });
+        return success({ context: provenanceContext(provenanceResponse.data) });
     }, [qrId, resourceType]);
-
-    if (!qrId) {
-        return <>{children}</>;
-    }
 
     return (
         <RenderRemoteData remoteData={response} renderLoading={Spinner}>

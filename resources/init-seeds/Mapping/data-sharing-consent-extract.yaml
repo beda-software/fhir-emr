@@ -6,7 +6,7 @@ body:
     - qrId: "{{ %QuestionnaireResponse.id }}"
     - qrVersion: "{{ %QuestionnaireResponse.meta.versionId }}"
     - qrLastUpdated: "{{ %QuestionnaireResponse.meta.lastUpdated }}"
-    - consentID: "{{ iif(%ProvenanceBundle.resource.entry.count() > 0, %ProvenanceBundle.resource.entry.target.where(resourceType='Consent').id, false) }}"
+    - consentID: "{{ %ProvenanceBundle.entry.resource.target.where(resourceType='Consent').id.distinct().first() }}"
     - practitioner: "{{ %QuestionnaireResponse.answers('practitioner') }}"
     - provision: "{{ %QuestionnaireResponse.answers('provision') }}"
     - dateStart: "{{ %QuestionnaireResponse.answers('date-start') }}"
@@ -21,7 +21,7 @@ body:
   entry:
     - fullUrl: "urn:uuid:consent-id"
       request:
-        "{% if %consentID.exists() and %consentID %}":
+        "{% if %consentID.exists() %}":
           url: "{{ '/Consent/' + %consentID }}"
           method: PATCH
         "{% else %}":

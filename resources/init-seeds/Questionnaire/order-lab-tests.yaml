@@ -29,6 +29,13 @@ item:
     initialExpression:
       language: text/fhirpath
       expression: "%Patient.name.first().given.first() + ' ' + %Patient.name.first().family"
+  - text: EncounterId
+    type: string
+    linkId: encounterId
+    hidden: true
+    initialExpression:
+      language: text/fhirpath
+      expression: "%Encounter.id"
   - type: group
     linkId: cbc
     text: Complete blood count (CBC)
