@@ -1,21 +1,16 @@
 import { t } from '@lingui/macro';
 import { Typography } from 'antd';
 import { Bundle, ParametersParameter, Resource } from 'fhir/r4b';
-import { useMemo } from 'react';
-import { useParams } from 'react-router-dom';
 
 import { ClinicalContext } from '@beda.software/fhir-questionnaire';
 import { RenderRemoteData, SearchParams, WithId } from '@beda.software/fhir-react';
 
-import { DetailPageProps } from 'src/uberComponents/ResourceDetailPage/types';
+import { DetailPageProps, TabContext } from 'src/uberComponents/ResourceDetailPage/types';
 import { RecordType } from 'src/uberComponents/ResourceListPage/types';
-import { getRecordClinicalContextDefault } from 'src/uberComponents/ResourceListPage/utils';
 
-import { useBundleResourceLoader } from './hooks';
+import { useBundleResourceLoader, useRenderBundleResourceContext, useStableClinicalContext } from './hooks';
 
-export type BundleRecordContext<R extends Resource> = RecordType<WithId<R>> & {
-    reload: () => void;
-};
+export type BundleRecordContext<R extends Resource> = TabContext<WithId<R>>;
 
 export interface RenderBundleResourceContextProps<R extends Resource>
     extends Pick<
@@ -31,18 +26,9 @@ export interface BundleResourceLoaderProps<R extends Resource>
 }
 
 export function RenderBundleResourceContext<R extends Resource>(props: RenderBundleResourceContextProps<R>) {
-    const { getSearchParams, ...rest } = props;
-    const params = useParams();
-    const searchParams = getSearchParams(params);
+    const { loaderProps, loaderKey } = useRenderBundleResourceContext<R>(props);
 
-    // Another resource means a new instance: no stale data on screen, and late responses are dropped
-    return (
-        <BundleResourceLoader<R>
-            key={JSON.stringify([rest.resourceType, searchParams])}
-            {...rest}
-            searchParams={searchParams}
-        />
-    );
+    return <BundleResourceLoader<R> key={loaderKey} {...loaderProps} />;
 }
 
 function BundleResourceLoader<R extends Resource>(props: BundleResourceLoaderProps<R>) {
@@ -92,10 +78,7 @@ function RenderBundleResourceContextContent<R extends Resource>({
     getClinicalContext?: (context: RecordType<R>) => ParametersParameter[];
     children: (context: BundleRecordContext<R>) => JSX.Element;
 }) {
-    const currentParams = getClinicalContext ? getClinicalContext(context) : getRecordClinicalContextDefault(context);
-    const currentParamsKey = JSON.stringify(currentParams);
-    // Forms reload when the context changes, so it changes only with its content
-    const clinicalContextParams = useMemo(() => currentParams, [currentParamsKey]);
+    const clinicalContextParams = useStableClinicalContext(context, getClinicalContext);
 
     return <ClinicalContext context={clinicalContextParams}>{children(context)}</ClinicalContext>;
 }

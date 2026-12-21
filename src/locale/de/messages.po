@@ -2066,11 +2066,11 @@ msgstr "Dienstag"
 msgid "Type"
 msgstr "Typ"
 
-#: src/components/RenderBundleResourceContext/hooks.ts:26
+#: src/components/RenderBundleResourceContext/hooks.ts:56
 msgid "Unable to refresh {resourceType}"
 msgstr ""
 
-#: src/components/RenderBundleResourceContext/index.tsx:66
+#: src/components/RenderBundleResourceContext/index.tsx:52
 msgid "Unable to resolve Bundle context for {resourceType}"
 msgstr "Bundle-Kontext für {resourceType} konnte nicht aufgelöst werden"
 

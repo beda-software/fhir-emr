@@ -6,6 +6,7 @@ import { useParams } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useClinicalContext } from '@beda.software/fhir-questionnaire';
+import { WithId } from '@beda.software/fhir-react';
 import { failure, RemoteDataResult, success } from '@beda.software/remote-data';
 
 vi.mock('src/services/fhir', () => ({
@@ -15,7 +16,9 @@ vi.mock('src/services/fhir', () => ({
 import { BundleRecordContext, RenderBundleResourceContext } from 'src/components/RenderBundleResourceContext';
 import { getFHIRResources } from 'src/services/fhir';
 
-function patientBundle(id: string, family: string): Bundle<Patient> {
+type PatientBundleResult = RemoteDataResult<Bundle<WithId<Patient>>>;
+
+function patientBundle(id: string, family: string): Bundle<WithId<Patient>> {
     return {
         resourceType: 'Bundle',
         type: 'searchset',
@@ -65,8 +68,8 @@ function PatientPage() {
     );
 }
 
-function mockResponse(result: RemoteDataResult<Bundle<Patient>>) {
-    vi.mocked(getFHIRResources).mockResolvedValueOnce(result as never);
+function mockResponse(result: PatientBundleResult) {
+    vi.mocked(getFHIRResources).mockResolvedValueOnce(result);
 }
 
 describe('RenderBundleResourceContext', () => {
@@ -80,8 +83,8 @@ describe('RenderBundleResourceContext', () => {
         render(<PatientPage />);
         await screen.findByText('Smith');
 
-        const reloadResponse = deferred<RemoteDataResult<Bundle<Patient>>>();
-        vi.mocked(getFHIRResources).mockReturnValueOnce(reloadResponse.promise as never);
+        const reloadResponse = deferred<PatientBundleResult>();
+        vi.mocked(getFHIRResources).mockReturnValueOnce(reloadResponse.promise);
         fireEvent.click(screen.getByText('reload'));
 
         expect(screen.getByText('Smith')).toBeInTheDocument();
@@ -116,8 +119,8 @@ describe('RenderBundleResourceContext', () => {
         const { rerender } = render(<PatientPage />);
         await screen.findByText('Smith');
 
-        const otherResponse = deferred<RemoteDataResult<Bundle<Patient>>>();
-        vi.mocked(getFHIRResources).mockReturnValueOnce(otherResponse.promise as never);
+        const otherResponse = deferred<PatientBundleResult>();
+        vi.mocked(getFHIRResources).mockReturnValueOnce(otherResponse.promise);
         vi.mocked(useParams).mockReturnValue({ id: 'p2' });
         rerender(<PatientPage />);
 
@@ -140,5 +143,25 @@ describe('RenderBundleResourceContext', () => {
 
         expect(getFHIRResources).toHaveBeenCalledTimes(2);
         expect(onClinicalContext).toHaveBeenCalledTimes(1);
+    });
+
+    it('applies only the latest reload when an older one resolves last', async () => {
+        mockResponse(success(patientBundle('p1', 'Smith')));
+        render(<PatientPage />);
+        await screen.findByText('Smith');
+
+        const olderResponse = deferred<PatientBundleResult>();
+        const newerResponse = deferred<PatientBundleResult>();
+        vi.mocked(getFHIRResources)
+            .mockReturnValueOnce(olderResponse.promise)
+            .mockReturnValueOnce(newerResponse.promise);
+        fireEvent.click(screen.getByText('reload'));
+        fireEvent.click(screen.getByText('reload'));
+
+        await act(async () => newerResponse.resolve(success(patientBundle('p1', 'Newer'))));
+        await act(async () => olderResponse.resolve(success(patientBundle('p1', 'Older'))));
+
+        expect(screen.getByText('Newer')).toBeInTheDocument();
+        expect(screen.queryByText('Older')).not.toBeInTheDocument();
     });
 });
