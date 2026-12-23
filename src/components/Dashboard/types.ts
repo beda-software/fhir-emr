@@ -10,7 +10,6 @@ export interface Query {
 export interface WidgetProps {
     patient: Patient;
     widgetInfo: WidgetInfo;
-    /* Reloads the page's resource */
     reload?: () => void;
 }
 
@@ -31,6 +30,5 @@ export interface Dashboard {
 export interface ContainerProps {
     patient: Patient;
     widgetInfo: WidgetInfo;
-    /* Reloads the page's resource */
     reload?: () => void;
 }
