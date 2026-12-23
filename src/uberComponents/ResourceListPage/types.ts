@@ -77,7 +77,9 @@ export interface ResourceListProps<R extends Resource, Extra = unknown, Link = s
      *
      * NOTE: Theoretically getHeaderActions can accept all resources Bundle
      */
-    getHeaderActions?: () => Array<QuestionnaireActionType<Extra> | NavigationActionType<Link>>;
+    getHeaderActions?: (
+        manager: TableManager,
+    ) => Array<QuestionnaireActionType<Extra> | NavigationActionType<Link> | CustomActionType>;
 
     /**
      * Batch actions that are available when rows are selected
@@ -85,7 +87,10 @@ export interface ResourceListProps<R extends Resource, Extra = unknown, Link = s
      *
      * Accepts selected resources Bundle
      */
-    getBatchActions?: (selectedResourcesBundle: Bundle<R>) => Array<QuestionnaireActionType<Extra> | CustomActionType>;
+    getBatchActions?: (
+        selectedResourcesBundle: Bundle<R>,
+        manager: TableManager,
+    ) => Array<QuestionnaireActionType<Extra> | CustomActionType>;
 
     /**
      * Default launch context that will be added to all questionnaires

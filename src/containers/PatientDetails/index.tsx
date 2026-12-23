@@ -82,7 +82,7 @@ function PatientDetailsRoutes({
                 >
                     {!patientDetailsProps.isDefaultRoutesDisabled && (
                         <>
-                            <Route path="/" element={<PatientOverview patient={patient} />} />
+                            <Route path="/" element={<PatientOverview patient={patient} reload={reload} />} />
                             <Route
                                 path="/encounters"
                                 element={

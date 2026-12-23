@@ -6,23 +6,24 @@ import { S } from 'src/containers/PatientDetails/PatientOverviewDynamic/PatientO
 
 interface Props {
     patient: Patient;
+    reload?: () => void;
 }
 
-export function PatientOverview({ patient }: Props) {
+export function PatientOverview({ patient, reload }: Props) {
     const patientDashboard = useDashboard();
 
     return (
         <S.Container>
-            <Dashboards widgets={patientDashboard.top} patient={patient} />
+            <Dashboards widgets={patientDashboard.top} patient={patient} reload={reload} />
             <S.Cards>
                 <S.Column>
-                    <Dashboards widgets={patientDashboard.left} patient={patient} />
+                    <Dashboards widgets={patientDashboard.left} patient={patient} reload={reload} />
                 </S.Column>
                 <S.Column>
-                    <Dashboards widgets={patientDashboard.right} patient={patient} />
+                    <Dashboards widgets={patientDashboard.right} patient={patient} reload={reload} />
                 </S.Column>
             </S.Cards>
-            <Dashboards widgets={patientDashboard.bottom} patient={patient} />
+            <Dashboards widgets={patientDashboard.bottom} patient={patient} reload={reload} />
         </S.Container>
     );
 }

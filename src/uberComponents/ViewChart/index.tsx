@@ -25,7 +25,7 @@ export function ViewChart<TRow extends ReferenceChartRow>(props: ViewChartProps<
         renderChart,
     } = props;
 
-    const [rows] = useViewChartRows<TRow>(source, { parameters, sort });
+    const [rows, { reload }] = useViewChartRows<TRow>(source, { parameters, sort });
 
     return (
         <RenderRemoteData
@@ -45,7 +45,7 @@ export function ViewChart<TRow extends ReferenceChartRow>(props: ViewChartProps<
                     />
                 );
 
-                return <>{renderChart ? renderChart(element, config, data) : element}</>;
+                return <>{renderChart ? renderChart(element, config, data, { reload }) : element}</>;
             }}
         </RenderRemoteData>
     );
