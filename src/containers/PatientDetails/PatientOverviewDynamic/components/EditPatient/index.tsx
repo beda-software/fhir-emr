@@ -12,8 +12,9 @@ import { usePatientReload } from 'src/containers/PatientDetails/Dashboard/contex
 import { S } from 'src/containers/PatientDetails/PatientOverviewDynamic/PatientOverview.styles';
 import { getCurrentLocale } from 'src/services/i18n';
 
-export function EditPatient() {
-    const reload = usePatientReload();
+export function EditPatient(props: { reload?: () => void }) {
+    const patientReload = usePatientReload();
+    const reload = props.reload ?? patientReload;
 
     return (
         <ModalTrigger

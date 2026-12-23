@@ -13,14 +13,15 @@ interface Props {
         value?: string | number;
     }[];
     patient: Patient;
+    reload?: () => void;
 }
 
-export function GeneralInformationDashboard({ patientDetails, patient }: Props) {
+export function GeneralInformationDashboard({ patientDetails, patient, reload }: Props) {
     const role = selectCurrentUserRoleResource();
     return (
         <DashboardCard
             title={t`General Information`}
-            extra={role.resourceType !== 'Patient' ? <EditPatient /> : null}
+            extra={role.resourceType !== 'Patient' ? <EditPatient reload={reload} /> : null}
             icon={<ContactsOutlined />}
         >
             <S.DetailsRow>

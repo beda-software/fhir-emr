@@ -140,8 +140,8 @@ export function ResourceListPage<R extends Resource>({
         currentSorter,
         onChange: onChangeColumnFilter,
     });
-    const headerActions = getHeaderActions?.() ?? [];
-    const batchActions = getBatchActions?.(selectedResourcesBundle) ?? [];
+    const headerActions = getHeaderActions?.({ reload }) ?? [];
+    const batchActions = getBatchActions?.(selectedResourcesBundle, { reload }) ?? [];
 
     return (
         <PageContainer
@@ -171,6 +171,8 @@ export function ResourceListPage<R extends Resource>({
                                     <HeaderNavigationAction action={action} />
                                 </React.Fragment>
                             );
+                        } else if (isCustomAction(action)) {
+                            return <React.Fragment key={index}>{action.control}</React.Fragment>;
                         }
                     })}
                 </Flex>

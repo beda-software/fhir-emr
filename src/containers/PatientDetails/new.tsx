@@ -94,7 +94,7 @@ const tabs: Array<Tab<Patient>> = [
     {
         path: '',
         label: 'Overview',
-        component: ({ resource }) => <PatientOverview patient={resource} />,
+        component: ({ resource, reload }) => <PatientOverview patient={resource} reload={reload} />,
     },
     {
         path: 'encounter',

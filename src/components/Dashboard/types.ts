@@ -10,6 +10,7 @@ export interface Query {
 export interface WidgetProps {
     patient: Patient;
     widgetInfo: WidgetInfo;
+    reload?: () => void;
 }
 
 export type DashboardAreas = 'top' | 'right' | 'left' | 'bottom';
@@ -29,4 +30,5 @@ export interface Dashboard {
 export interface ContainerProps {
     patient: Patient;
     widgetInfo: WidgetInfo;
+    reload?: () => void;
 }
