@@ -262,7 +262,7 @@ item:
                     iif(%RR.first() <= 5, 'red-zone',
                       iif(%RR.first() <= 10, 'yellow-zone',
                         iif(%RR.first() <= 25, {},
-                          iif(%RR.first() <= 30, 'yellow-zone', 'red-zone')))),
+                          iif(%RR.first() < 30, 'yellow-zone', 'red-zone')))),
                     {}
                   )
               - name: RRModificationGroup
@@ -535,7 +535,7 @@ item:
                     iif(%SystolicBP.first() <= 80, 'red-zone',
                       iif(%SystolicBP.first() <= 90, 'yellow-zone',
                         iif(%SystolicBP.first() <= 140, {},
-                          iif(%SystolicBP.first() <= 160, 'yellow-zone', 'red-zone')))),
+                          iif(%SystolicBP.first() < 160, 'yellow-zone', 'red-zone')))),
                     {}
                   )
               - name: SystolicBPModificationGroup
@@ -651,7 +651,7 @@ item:
                     iif(%DiastolicBP.first() <= 40, 'red-zone',
                       iif(%DiastolicBP.first() <= 50, 'yellow-zone',
                         iif(%DiastolicBP.first() <= 90, {},
-                          iif(%DiastolicBP.first() <= 110, 'yellow-zone', 'red-zone')))),
+                          iif(%DiastolicBP.first() < 110, 'yellow-zone', 'red-zone')))),
                     {}
                   )
               - name: DiastolicBPModificationGroup
@@ -767,7 +767,7 @@ item:
                     iif(%HR.first() <= 40, 'red-zone',
                       iif(%HR.first() <= 50, 'yellow-zone',
                         iif(%HR.first() <= 110, {},
-                          iif(%HR.first() <= 140, 'yellow-zone', 'red-zone')))),
+                          iif(%HR.first() < 140, 'yellow-zone', 'red-zone')))),
                     {}
                   )
               - name: HRModificationGroup
@@ -1021,7 +1021,7 @@ item:
                     iif(%Temp.first() <= 35.5, 'red-zone',
                       iif(%Temp.first() <= 36.0, 'yellow-zone',
                         iif(%Temp.first() <= 37.5, {},
-                          iif(%Temp.first() <= 38.5, 'yellow-zone', 'red-zone')))),
+                          iif(%Temp.first() < 38.5, 'yellow-zone', 'red-zone')))),
                     {}
                   )
               - name: TempModificationGroup
